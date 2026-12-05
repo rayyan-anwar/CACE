@@ -13,7 +13,7 @@ def export_report(data, directory="reports", hardware=None, redact=True):
         "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "environment": {"os": platform.system(), "os_release": platform.release(), "python": platform.python_version()},
-        "hardware": {key: (hardware or {}).get(key) for key in ("cpu_model", "logical_cores", "physical_cores", "ram_total_gb", "gpu_name", "gpu_vendor", "vram_total_mb", "driver_version", "cuda_available", "cuda_runtime", "torch_version", "backend")} if hardware else {},
+        "hardware": {key: (hardware or {}).get(key) for key in ("cpu_model", "logical_cores", "physical_cores", "ram_total_gb", "gpu_name", "gpu_vendor", "vram_total_mb", "driver_version", "cuda_available", "cuda_runtime", "torch_version", "backend", "gpu_adapters", "gpu_detection_source")} if hardware else {},
         "benchmark": data,
     }
     if redact:
