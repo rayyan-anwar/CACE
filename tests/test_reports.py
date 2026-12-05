@@ -17,7 +17,7 @@ def test_export_is_versioned_and_redacted(tmp_path, monkeypatch):
     )
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["schema"] == "cace.compatibility-report"
-    assert data["schema_version"] == "1.0"
+    assert data["schema_version"] == "1.1"
     assert data["source_revision"] == "test-revision"
     assert data["environment"]["machine"]
     assert data["hardware"]["gpu_vendor"] == "AMD"
