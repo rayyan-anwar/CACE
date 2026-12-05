@@ -1,5 +1,8 @@
 # CACE | Compute Analysis & Evaluation
 
+**Project author:** Rayyan Anwar  
+**Source attribution:** Copyright (c) 2026 Rayyan Anwar
+
 CACE is an open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. It inspects available device capabilities and runs CPU workloads locally. NVIDIA CUDA workloads are optional and require compatible hardware, drivers and a CUDA-enabled PyTorch build.
 
 **Website:** https://rayyan-anwar.github.io/CACE/
@@ -8,6 +11,7 @@ CACE is an open-source, browser-first computing analysis platform with an option
 
 - **[Download the complete repository as ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip)**
 - [Browse source code](https://github.com/rayyan-anwar/CACE)
+- Published GitHub releases include a portable Windows source ZIP and SHA-256 checksum when a release is published.
 
 ### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
@@ -21,7 +25,7 @@ The browser version uses browser-visible APIs. CPU vector-add runs in a Web Work
 2. Download and extract the ZIP.
 3. On Windows, run `setup_cace.bat` once, then `run_cace.bat`.
 
-The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`; AMD, Intel and Apple adapters are inventoried but are not treated as CUDA devices. CPU workloads remain the fallback.
+The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`; AMD, Intel and Apple adapters are inventoried but are not treated as CUDA devices. CPU workloads remain the fallback.
 
 ## Available now
 - Responsive desktop, tablet and mobile website.
@@ -30,7 +34,10 @@ The local dashboard uses native operating-system tools where available to list g
 - Median, best and worst execution time, throughput and correctness checksum.
 - Downloadable JSON browser benchmark report.
 - Local Python dashboard for CPU/CUDA benchmarks, system monitoring and a small randomly initialized PyTorch inference demo.
-- Best-effort graphics-adapter inventory across Windows, Linux and macOS.
+- Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
+- Conservative CPU/CUDA memory preflight checks.
+- Versioned, privacy-filtered local compatibility and benchmark reports.
+- Portable Windows source ZIP build and SHA-256 checksum automation for published GitHub releases.
 
 ## Honest limitations
 - Browser benchmarks are indicative, not laboratory-grade. Background load, throttling, thermal state and power settings affect results.
@@ -38,29 +45,29 @@ The local dashboard uses native operating-system tools where available to list g
 - WebGPU support depends on browser, OS, driver and secure context (HTTPS or localhost).
 - The local CUDA engine supports NVIDIA CUDA through compatible PyTorch only. Detecting an AMD/Intel/Apple adapter does not mean the CUDA engine can use it.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
-- A native signed installer and real-device compatibility certification are not yet provided. The Python dashboard currently runs from source in a local environment.
+- The Windows package is a portable source bundle, not a native executable installer. A signed installer and real-device compatibility certification are not yet provided. The Python dashboard runs locally from source.
 
 ## Pending task tracker
 
-Tasks are deliberately split by what can be completed in code/CI and what requires access to physical hardware or paid signing credentials. Do not mark hardware validation as complete based only on simulated CI.
+Tasks are split by what can be completed in code/CI and what requires physical hardware or paid signing credentials. Simulated CI is not physical-device certification.
 
 ### Software tasks
-- [ ] Add detailed per-device capability report: CPU, RAM, adapter/vendor, driver visibility, backend availability and evidence source.
-- [x] Add conservative CPU/CUDA memory preflight checks and graceful CUDA fallback. Timeouts remain a future improvement.
-- [ ] Add a real local AI model loading path with model selection, explicit download/storage consent, memory checks and CPU fallback. Keep optional; do not bundle large model weights.
+- [x] Add detailed per-device capability report with CPU/RAM, adapter/vendor, backend availability and detection evidence.
+- [x] Add conservative CPU/CUDA memory preflight checks and graceful CUDA fallback. Hard cancellation/timeouts remain a future improvement.
+- [ ] Add a trusted local AI model loading path with model selection, explicit download/storage consent, memory checks and CPU fallback. Deferred until a safe model format and execution boundary are defined; no model weights are bundled.
 - [x] Add exportable local hardware/benchmark report with schema version and explicit unavailable values.
 - [x] Restrict exported hardware fields and exclude diagnostic notes/host identifiers. Reports remain local; sharing is manual.
-- [x] Include OS, Python, hardware/backend and benchmark workload metadata. Exact source revision and run-condition capture remain future improvements.
-- [ ] Expand automated tests for missing OS tools, malformed command output, multiple adapters, no-GPU systems and CUDA-unavailable systems. Preflight and report schema tests are now included.
-- [ ] Add packaging/build automation for a Windows desktop release; retain a source-run option.
-- [ ] Add release documentation and a checksum for downloadable artifacts.
+- [x] Include OS, Python, hardware/backend and workload metadata. Exact source revision and full run-condition capture remain future improvements.
+- [x] Add tests for missing native tools, malformed NVIDIA output, multiple adapters, CUDA-unavailable fallback, preflight and report schema. Physical hardware coverage remains separate.
+- [x] Add Windows portable source-package build automation; it retains the source-run option and does not claim to be a native installer.
+- [x] Add release workflow that creates a SHA-256 checksum and attaches the portable package to published GitHub releases.
 
 ### Hardware and release validation
 - [ ] Validate browser CPU benchmark on real Windows, Linux, macOS, Android and iOS devices/browsers where available.
 - [ ] Validate WebGPU on real supported integrated and discrete GPUs; record browser, OS and driver versions.
 - [ ] Validate NVIDIA CUDA execution on a real NVIDIA device with compatible driver and CUDA-enabled PyTorch.
 - [ ] Verify AMD, Intel and Apple GPU inventory against real devices; do not claim compute execution unless a supported backend is implemented and tested.
-- [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence.
+- [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence on physical devices.
 - [ ] Produce and test a signed Windows installer. Requires a code-signing certificate; unsigned local builds can be tested before that.
 - [ ] Establish a repeatable compatibility test matrix and publish only verified results.
 
@@ -82,10 +89,10 @@ python -m pip install -r requirements-cpu.txt
 python -m pytest -q
 node --check web/app.js
 ```
-Tests cover the Python code and browser app's static integration contract. They do not simulate physical GPUs or replace testing on real devices.
+Tests cover Python code, browser integration contracts and the Windows portable package build. They do not simulate physical GPUs or replace testing on real devices.
 
 ## Privacy
 Browser analysis and local dashboard workloads run on the user's device. No accounts, analytics, cookies, telemetry endpoint or automatic upload are included. Review downloaded or manually submitted reports before sharing.
 
 ## License
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md).
