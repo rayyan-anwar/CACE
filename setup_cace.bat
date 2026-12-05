@@ -24,7 +24,8 @@ echo Installing CPU-safe base dependencies...
 pip install -r requirements-cpu.txt
 echo.
 echo Optional PyTorch install for the local AI demo:
-echo NVIDIA GPU is NOT required. CPU benchmarks work without PyTorch.\necho Optional CPU-only PyTorch: pip install torch --index-url https://download.pytorch.org/whl/cpu
+echo NVIDIA GPU is NOT required. CPU benchmarks work without PyTorch.
+echo Optional CPU-only PyTorch: pip install torch --index-url https://download.pytorch.org/whl/cpu
 echo For NVIDIA CUDA, use the current official PyTorch selector:
 echo https://pytorch.org/get-started/locally/
 echo Select Windows / Pip / Python / a CUDA build supported by your NVIDIA driver.
