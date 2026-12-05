@@ -25,6 +25,8 @@ class HardwareInfo:
     torch_version: str | None
     backend: str
     notes: list[str]
+    gpu_adapters: list[dict]
+    gpu_detection_source: str | None
 
 
 def _command_output(command: list[str], timeout: int = 5) -> str:
@@ -59,21 +61,28 @@ def _system_gpus() -> list[str]:
     return []
 
 
+def _parse_nvidia_smi(output: str) -> list[dict]:
+    devices = []
+    for line in output.splitlines():
+        parts = [part.strip() for part in line.split(",")]
+        if len(parts) < 3:
+            continue
+        try:
+            devices.append({"name": parts[0], "vram": int(float(parts[1])), "driver": parts[2]})
+        except (TypeError, ValueError):
+            continue
+    return devices
+
+
 def _nvidia_smi():
     exe = shutil.which("nvidia-smi")
     if not exe:
-        return None
+        return []
     output = _command_output([
         exe, "--query-gpu=name,memory.total,driver_version",
         "--format=csv,noheader,nounits",
     ], timeout=4)
-    if not output:
-        return None
-    try:
-        name, mem, driver = [part.strip() for part in output.splitlines()[0].split(",")[:3]]
-        return {"name": name, "vram": int(float(mem)), "driver": driver}
-    except (IndexError, TypeError, ValueError):
-        return None
+    return _parse_nvidia_smi(output)
 
 
 def _vendor(name: str | None) -> str | None:
@@ -93,12 +102,29 @@ def _vendor(name: str | None) -> str | None:
 def detect_hardware() -> HardwareInfo:
     notes = []
     cpu = platform.processor() or platform.machine() or "Unknown CPU"
-    smi = _nvidia_smi()
+    smi_devices = _nvidia_smi()
     gpu_names = _system_gpus()
-    if smi and smi["name"] not in gpu_names:
-        gpu_names.insert(0, smi["name"])
-    gpu_name = "; ".join(dict.fromkeys(gpu_names)) or None
-    gpu_vendor = _vendor(gpu_name)
+    for device in smi_devices:
+        if device["name"] not in gpu_names:
+            gpu_names.append(device["name"])
+    gpu_names = list(dict.fromkeys(gpu_names))
+    gpu_name = "; ".join(gpu_names) or None
+    gpu_vendor = _vendor(gpu_names[0]) if len(gpu_names) == 1 else ("Multiple" if gpu_names else None)
+    system = platform.system()
+    source = {"Windows": "Windows PowerShell/CIM", "Linux": "lspci", "Darwin": "system_profiler"}.get(system)
+    adapters = [
+        {"name": name, "vendor": _vendor(name), "evidence": source or "OS adapter inventory"}
+        for name in gpu_names
+    ]
+    adapters.extend(
+        {"name": d["name"], "vendor": "NVIDIA", "evidence": "nvidia-smi"}
+        for d in smi_devices if not any(a["name"] == d["name"] for a in adapters)
+    )
+    vram = smi_devices[0]["vram"] if smi_devices else None
+    driver = smi_devices[0]["driver"] if smi_devices else None
+    evidence = [source] if gpu_names and source else []
+    if smi_devices:
+        evidence.append("nvidia-smi")
 
     try:
         import torch
@@ -107,19 +133,19 @@ def detect_hardware() -> HardwareInfo:
         cuda_runtime = torch.version.cuda
         if cuda_ok:
             try:
-                gpu_name = torch.cuda.get_device_name(0)
-                gpu_vendor = _vendor(gpu_name)
+                cuda_name = torch.cuda.get_device_name(0)
+                if not any(a["name"] == cuda_name for a in adapters):
+                    adapters.append({"name": cuda_name, "vendor": _vendor(cuda_name), "evidence": "PyTorch CUDA"})
+                gpu_name = "; ".join(dict.fromkeys([*gpu_names, cuda_name]))
+                gpu_vendor = _vendor(cuda_name) if not gpu_names else ("Multiple" if len(set([*gpu_names, cuda_name])) > 1 else _vendor(cuda_name))
                 vram = int(torch.cuda.get_device_properties(0).total_memory / 1024**2)
+                evidence.append("PyTorch CUDA")
             except Exception as exc:
                 notes.append(f"PyTorch CUDA query failed: {exc}")
-                vram = (smi or {}).get("vram")
-        else:
-            vram = (smi or {}).get("vram")
-            if gpu_vendor == "NVIDIA":
-                notes.append("NVIDIA adapter detected, but this PyTorch build cannot access CUDA.")
+        elif gpu_vendor == "NVIDIA":
+            notes.append("NVIDIA adapter detected, but this PyTorch build cannot access CUDA.")
     except Exception as exc:
         torch_version, cuda_ok, cuda_runtime = None, False, None
-        vram = (smi or {}).get("vram")
         notes.append(f"PyTorch unavailable: {exc}")
 
     if not gpu_name:
@@ -134,12 +160,14 @@ def detect_hardware() -> HardwareInfo:
         gpu_name=gpu_name,
         gpu_vendor=gpu_vendor,
         vram_total_mb=vram,
-        driver_version=(smi or {}).get("driver"),
+        driver_version=driver,
         cuda_available=cuda_ok,
         cuda_runtime=str(cuda_runtime) if cuda_runtime else None,
         torch_version=torch_version,
         backend="CUDA" if cuda_ok else "CPU",
         notes=notes,
+        gpu_adapters=adapters,
+        gpu_detection_source=", ".join(dict.fromkeys(evidence)) or None,
     )
 
 
