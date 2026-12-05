@@ -73,7 +73,7 @@ def main():
             if result.get("cuda_error"):
                 st.warning("CUDA not benchmarked: " + result["cuda_error"])
             if st.button("Export benchmark report"):
-                p = export_report(result)
+                p = export_report(result, hardware=hw.__dict__)
                 st.success(f"Saved locally: {p}")
         st.divider()
         st.subheader("Vector processing")
