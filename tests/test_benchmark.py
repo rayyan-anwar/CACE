@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Rayyan Anwar
 import pytest
 
 from benchmark.runner import run_matmul, run_vector
