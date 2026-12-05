@@ -1,4 +1,5 @@
 """Versioned, local-only CACE report export."""
+# Copyright (c) 2026 Rayyan Anwar
 import json
 import platform
 from datetime import datetime, timezone
