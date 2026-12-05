@@ -33,9 +33,9 @@ The local dashboard uses native operating-system tools where available to list g
 - Optional WebGPU vector-add benchmark.
 - Median, best and worst execution time, throughput and correctness checksum.
 - Downloadable JSON browser benchmark report.
-- Local Python dashboard for CPU/CUDA benchmarks, system monitoring and a small randomly initialized PyTorch inference demo.
+- Local Python dashboard for CPU/CUDA benchmarks, system monitoring, a PyTorch inference demo and optional safe local model inference.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
-- Conservative CPU/CUDA memory preflight checks and cooperative CPU benchmark time limits.
+- Conservative CPU/CUDA memory preflight checks and hard process-level time limits for CPU and optional CUDA benchmark workers.
 - Versioned, privacy-filtered local compatibility and benchmark reports.
 - Portable Windows source ZIP build and SHA-256 checksum automation for published GitHub releases.
 
@@ -44,7 +44,8 @@ The local dashboard uses native operating-system tools where available to list g
 - Browser APIs do not expose exact CPU model, physical core count, VRAM or GPU temperature consistently.
 - WebGPU support depends on browser, OS, driver and secure context (HTTPS or localhost).
 - The optional local CUDA engine supports NVIDIA CUDA through compatible PyTorch only. Detecting an AMD/Intel/Apple adapter does not mean the CUDA engine can use it. CACE remains fully usable in CPU mode without NVIDIA hardware.
-- CPU benchmark time limits are cooperative checkpoints. A NumPy/BLAS native operation already executing cannot be forcibly interrupted by Python; this is not a hard process kill.
+- Python dashboard benchmarks run in isolated worker processes. The parent terminates the worker at the configured deadline; GPU driver-level faults may still outlive application-level recovery.
+- Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
 - The Windows package is a portable source bundle, not a native executable installer. A signed installer and real-device compatibility certification are not yet provided. The Python dashboard runs locally from source.
 
@@ -55,8 +56,8 @@ Tasks are split by what can be completed in code/CI and what requires physical h
 ### Software tasks
 - [x] Add detailed per-device capability report with CPU/RAM, adapter/vendor, backend availability and detection evidence.
 - [x] Add conservative CPU/CUDA memory preflight checks and graceful CUDA fallback.
-- [x] Add configurable cooperative CPU benchmark time limits and timeout regression tests. Native NumPy/BLAS calls cannot be forcibly stopped mid-operation.
-- [ ] Add a trusted local AI model loading path with model selection, explicit download/storage consent, memory checks and CPU fallback. Intentionally deferred until a safe model format and execution boundary are defined; no untrusted pickle-based model loading.
+- [x] Add process-isolated CPU and optional CUDA benchmark workers with hard parent-enforced timeouts and regression tests.
+- [x] Add a safe local CACE MLP v1 `.safetensors` loader with fixed architecture, tensor-key/shape/finite-value validation, 128 MiB file cap, parameter/memory caps, CPU fallback and explicit unload. Arbitrary model architectures and pickle formats remain unsupported.
 - [x] Add exportable local hardware/benchmark report with schema version and explicit unavailable values.
 - [x] Restrict exported hardware fields and exclude diagnostic notes/host identifiers. Reports remain local; sharing is manual.
 - [x] Include OS, Python, hardware/backend and workload metadata. Exact source revision and full run-condition capture remain future improvements.
@@ -90,10 +91,12 @@ Visit http://localhost:8000.
 ## Development checks
 ```powershell
 python -m pip install -r requirements-cpu.txt
+# Optional local model inference (requires PyTorch):
+python -m pip install -r requirements-ai.txt
 python -m pytest -q
 node --check web/app.js
 ```
-Tests cover Python code, browser integration contracts and the Windows portable package build. They do not simulate physical GPUs or replace testing on real devices.
+Tests cover Python code, browser integration contracts and the Windows portable package build. The CI matrix covers Windows, Linux and macOS software environments; it does not simulate physical GPUs or replace testing on real devices.
 
 ## Privacy
 Browser analysis and local dashboard workloads run on the user's device. No accounts, analytics, cookies, telemetry endpoint or automatic upload are included. Review downloaded or manually submitted reports before sharing.
