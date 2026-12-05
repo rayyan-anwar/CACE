@@ -64,7 +64,7 @@ def main():
         st.caption("Measurements run locally. CPU is the default backend; NVIDIA CUDA is optional.")
         size = st.slider("Square matrix dimension", 128, 2048, 512, 128)
         repeats = st.select_slider("Timed repetitions", options=[1, 3, 5, 7], value=3)
-        timeout_seconds = st.number_input("CPU benchmark time limit (seconds)", 5, 600, 120, 15)
+        timeout_seconds = st.number_input("Benchmark time limit (seconds)", 5, 600, 120, 15)
         if st.button("▶ Run matrix benchmark", type="primary"):
             try:
                 with st.spinner("Running CPU and available CUDA workloads…"):
