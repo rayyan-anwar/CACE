@@ -18,12 +18,12 @@ CACE is an open-source, browser-first computing analysis platform with an option
 2. Press **Analyze device**.
 3. Choose **Light** or **Standard**, run the benchmark and download the JSON report.
 
-The browser version uses browser-visible APIs. CPU vector-add runs in a Web Worker; WebGPU is optional. A browser cannot inspect every physical hardware property or execute CUDA.
+The browser version uses browser-visible APIs. CPU vector-add runs in a cancellable Web Worker with a 45-second hard timeout; WebGPU is optional. A browser cannot inspect every physical hardware property or execute CUDA.
 
 ### Local Python dashboard
 1. Install Python 3.11 or newer.
 2. Download and extract the ZIP.
-3. On Windows, run `setup_cace.bat` once, then `run_cace.bat`.
+3. On Windows, run `setup_cace.bat` once, then `run_cace.bat`. For optional safe local model inference, activate the environment and install `requirements-ai.txt`.
 
 The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`; AMD, Intel and Apple adapters are inventoried but are not treated as CUDA devices. CPU workloads remain the fallback.
 
@@ -45,7 +45,7 @@ The local dashboard uses native operating-system tools where available to list g
 - WebGPU support depends on browser, OS, driver and secure context (HTTPS or localhost).
 - The optional local CUDA engine supports NVIDIA CUDA through compatible PyTorch only. Detecting an AMD/Intel/Apple adapter does not mean the CUDA engine can use it. CACE remains fully usable in CPU mode without NVIDIA hardware.
 - Python dashboard benchmarks run in isolated worker processes. The parent terminates the worker at the configured deadline; GPU driver-level faults may still outlive application-level recovery.
-- Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
+- Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout: `fc1.weight`, `fc1.bias`, `fc2.weight`, `fc2.bias`. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
 - The Windows package is a portable source bundle, not a native executable installer. A signed installer and real-device compatibility certification are not yet provided. The Python dashboard runs locally from source.
 
