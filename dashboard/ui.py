@@ -8,7 +8,7 @@ from benchmark.runner import run_matmul, run_vector
 from ai_engine.accelerator import device_info, tensor_demo
 from reports.export import export_report
 
-st.set_page_config(page_title="CACE | CUDA AI Computing Engine", page_icon="⚡",
+st.set_page_config(page_title="CACE | Compute Analysis & Evaluation", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
 
 
@@ -24,7 +24,7 @@ def main():
     </style>
     """, unsafe_allow_html=True)
     st.sidebar.markdown("# ⚡ CACE")
-    st.sidebar.caption("CUDA AI Computing Engine")
+    st.sidebar.caption("CPU-first compute workspace")
     page = st.sidebar.radio("WORKSPACE", ["Overview", "Benchmarks", "AI Accelerator",
                                            "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
@@ -32,7 +32,7 @@ def main():
     hw = detect_hardware()
 
     if page == "Overview":
-        st.markdown('<div class="hero"><h1>CUDA AI Computing Engine</h1><p class="muted">GPU-aware compute workspace · Local-first performance engineering</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="hero"><h1>Compute Analysis & Evaluation</h1><p class="muted">CPU-first performance workspace · GPU acceleration is optional</p></div>', unsafe_allow_html=True)
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Active backend", hw.backend)
         c2.metric("Logical CPU cores", hw.logical_cores)
@@ -52,7 +52,7 @@ def main():
                 st.dataframe(pd.DataFrame(hw.gpu_adapters), use_container_width=True, hide_index=True)
             st.write(f"VRAM: {hw.vram_total_mb} MB" if hw.vram_total_mb else "VRAM: unavailable")
             st.write(f"CUDA available: {'Yes' if hw.cuda_available else 'No'}")
-        st.info("CACE automatically uses CPU for supported operations when CUDA is unavailable.")
+        st.info("CPU mode is fully supported. NVIDIA CUDA is optional and is not required to analyze the device or run CPU benchmarks.")
         st.subheader("Quick system snapshot")
         m = system_metrics()
         a, b = st.columns(2)
@@ -61,12 +61,12 @@ def main():
 
     elif page == "Benchmarks":
         st.title("Performance Benchmarks")
-        st.caption("Measurements are taken on this machine. CUDA timing includes synchronization; first-use compilation is warmed up.")
+        st.caption("Measurements run locally on this machine. CPU is the default backend; NVIDIA CUDA is tested only when a compatible NVIDIA GPU and CUDA-enabled PyTorch are available.")
         size = st.slider("Square matrix dimension", 128, 2048, 512, 128)
         repeats = st.select_slider("Timed repetitions", options=[1, 3, 5, 7], value=3)
         if st.button("▶ Run matrix benchmark", type="primary"):
             with st.spinner("Running CPU and available CUDA workloads…"):
-                result = run_matmul(size, repeats, try_cuda=True)
+                result = run_matmul(size, repeats, try_cuda=hw.cuda_available)
             st.session_state["last_benchmark"] = result
         result = st.session_state.get("last_benchmark")
         if result:
@@ -85,7 +85,7 @@ def main():
         vsize = st.select_slider("Vector elements", options=[100_000, 500_000, 1_000_000, 5_000_000], value=1_000_000)
         if st.button("Run vector benchmark"):
             with st.spinner("Running CPU and available CUDA vector workloads…"):
-                vr = run_vector(vsize, repeats)
+                vr = run_vector(vsize, repeats, try_cuda=hw.cuda_available)
             st.session_state["last_vector"] = vr
         vector_result = st.session_state.get("last_vector")
         if vector_result:
@@ -124,13 +124,13 @@ def main():
             z.metric("VRAM", f"{g['memory_used_mb']} / {g['memory_total_mb']} MB")
             st.metric("GPU power", f"{g['power_w']} W" if g["power_w"] is not None else "Unavailable")
         else:
-            st.warning("NVML GPU telemetry unavailable: " + str(g.get("reason")))
+            st.info("GPU telemetry is optional and currently supports NVIDIA NVML only. CPU and RAM monitoring remain available without an NVIDIA GPU.")
         st.caption("Snapshot refreshes when the page reruns. Use the browser refresh or Streamlit rerun control for another sample.")
 
     elif page == "Diagnostics":
         st.title("System Diagnostics")
         st.json(hw.__dict__)
-        st.subheader("Optional CUDA kernel support")
+        st.subheader("Optional NVIDIA CUDA kernel support")
         try:
             from cuda_engine.custom_kernels import numba_cuda_status
             st.json(numba_cuda_status())
@@ -148,7 +148,7 @@ def main():
         st.write("Benchmark matrix limit: 4096 × 4096")
         st.write("Vector limit: 10,000,000 elements")
         st.write("Data retention: benchmark exports are saved locally only.")
-        st.write("CUDA Toolkit is not required for PyTorch prebuilt CUDA wheels; NVIDIA driver compatibility is still required.")
+        st.write("NVIDIA GPU and CUDA are not required. CACE runs CPU benchmarks without them. AMD/Intel/Apple adapters are inventoried where the OS exposes them; native GPU compute is not claimed unless a supported backend is available.")
 
 
 if __name__ == "__main__":
