@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Rayyan Anwar
 import json
 
 from reports.export import export_report
