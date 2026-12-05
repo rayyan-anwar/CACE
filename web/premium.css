@@ -87,3 +87,45 @@ select:focus,textarea:focus{border-color:#4c86e8;box-shadow:0 0 0 3px #2563eb18}
  .hero-visual{opacity:.2}
 }
 @media(prefers-reduced-motion:reduce){.step-card,.guidance-card{transition:none}}
+
+
+/* Consistent premium light theme and restrained motion */
+:root{color-scheme:light;--bg:#f4f8ff;--surface:#fff;--surface-2:#edf4ff;--line:#d9e5f7;--text:#102448;--muted:#617493}
+body{background:linear-gradient(180deg,#f7faff 0%,#eef4ff 100%);color:var(--text)}
+.section{background:transparent}
+.benchmark-section{background:linear-gradient(180deg,#edf4ff,#f7faff);border-color:#dce7f7}
+.getting-started,.capability-section{background:linear-gradient(180deg,#f5f8ff,#edf4ff)}
+.panel,.step-card,.guidance-card,.feedback-form{color:#15345f}
+.run-panel select,.feedback-form select,.feedback-form textarea{background:#f8fbff;border-color:#d3e0f2;color:#17365f}
+.results-empty{border:1px dashed #cbdaf0;border-radius:14px;background:#f5f8fd}
+.empty-state{color:#7184a2}
+.metric-row strong,.cap-row b{overflow-wrap:anywhere}
+.device-verdict{display:grid;gap:5px;margin-top:18px;padding:15px 16px;border:1px solid #cfe1fb;border-radius:13px;background:linear-gradient(120deg,#edf5ff,#f7fbff);color:#234875}
+.device-verdict strong{font:700 13px var(--font-display);color:#174b9a}
+.device-verdict span{font-size:11px;line-height:1.65;color:#5c7393}
+.device-verdict[data-state="ready"]{border-color:#bde8d6;background:#effbf6}
+.device-verdict[data-state="limited"]{border-color:#f0dfb7;background:#fffaf0}
+.device-verdict[data-state="error"]{border-color:#f2caca;background:#fff5f5}
+#analyze-btn.is-analyzing{pointer-events:none;opacity:.8}
+#analyze-btn.is-analyzing span{display:inline-block;animation:cace-spin 1.1s linear infinite}
+.live-dot{animation:cace-pulse 2s ease-in-out infinite}
+.hero-glow{animation:cace-glow 8s ease-in-out infinite alternate}
+.visual-orbit{animation:cace-orbit 24s linear infinite}
+.orbit-b{animation-direction:reverse;animation-duration:32s}
+.visual-core{animation:cace-float 5s ease-in-out infinite}
+.float-chip{animation:cace-float 6s ease-in-out infinite}
+.chip-right{animation-delay:-2s}.chip-bottom{animation-delay:-4s}
+.hero h1,.hero-copy,.hero-actions,.hero-proof{animation:cace-rise .75s both}
+.hero-copy{animation-delay:.08s}.hero-actions{animation-delay:.16s}.hero-proof{animation-delay:.24s}
+.step-card,.guidance-card,.panel{transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.step-card:hover,.guidance-card:hover,.panel:hover{transform:translateY(-3px);border-color:#b8d0f2;box-shadow:0 20px 48px #1d4a8018}
+.button{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.button:active{transform:translateY(0) scale(.98)}
+@keyframes cace-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cace-pulse{0%,100%{box-shadow:0 0 0 0 #0f9f7850}50%{box-shadow:0 0 0 7px #0f9f7800}}
+@keyframes cace-spin{to{transform:rotate(360deg)}}
+@keyframes cace-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes cace-orbit{to{transform:rotate(360deg)}}
+@keyframes cace-glow{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.05)}}
+@media(max-width:760px){.benchmark-section{background:#f1f6ff}.device-verdict{padding:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

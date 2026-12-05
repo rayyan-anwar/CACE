@@ -77,7 +77,7 @@
     <section class="section" id="analyze">
       <div class="section-heading">
         <div><div class="eyebrow">01 / DEVICE PROFILE</div><h2>Know what your browser can do.</h2><p>See a simple summary of what your browser can safely tell us about this device.</p></div>
-        <button id="analyze-btn" class="button button-primary" type="button">Analyze device <span aria-hidden="true">↗</span></button>
+        <button id="analyze-btn" class="button button-primary" type="button">Analyze now <span aria-hidden="true">↗</span></button>
       </div>
       <div class="profile-grid">
         <article class="panel profile-panel">
@@ -95,7 +95,7 @@
             <div class="cap-row"><span>WebGPU acceleration</span><b class="muted">Not checked</b></div>
             <div class="cap-row"><span>Local AI model runtime</span><b class="muted">Not included</b></div>
           </div>
-          <p class="fine-print">WebGPU depends on browser, operating system, driver and secure-context support. A detected adapter does not guarantee every workload will run.</p>
+          <div class="device-verdict" id="device-verdict" aria-live="polite"><strong>Ready to check this device</strong><span>Press Analyze now to see which workloads are supported and which test size is recommended.</span></div><p class="fine-print">Browser checks are estimates. They cannot inspect every hardware limit, installed driver, thermal condition or native application requirement.</p>
         </article>
       </div>
       <div class="privacy-note"><span class="notice-icon">i</span><p><strong>Private by default.</strong> CACE does not request camera, microphone, location or file access. Analysis stays in your browser unless you choose to share a report.</p></div>
