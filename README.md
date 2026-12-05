@@ -18,7 +18,7 @@ CACE is an open-source, browser-first computing analysis platform with an option
 2. Press **Analyze device**.
 3. Choose **Light** or **Standard**, run the benchmark and download the JSON report.
 
-The browser version uses browser-visible APIs. CPU vector-add runs in a cancellable Web Worker with a 45-second hard timeout; WebGPU is optional. A browser cannot inspect every physical hardware property or execute CUDA.
+The browser version uses browser-visible APIs. CPU vector-add runs in a cancellable Web Worker with a 45-second hard timeout. WebGPU submissions have a 45-second deadline and release the device on timeout. A browser cannot inspect every physical hardware property or execute CUDA.
 
 ### Local Python dashboard
 1. Install Python 3.11 or newer.
