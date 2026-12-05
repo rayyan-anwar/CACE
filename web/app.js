@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Rayyan Anwar
-const $=id=>document.getElementById(id);let profile=null,latestReport=null;
+const $=id=>document.getElementById(id);let profile=null,latestReport=null,activeCpuWorker=null,cancelActiveBenchmark=null;
 function status(id,text,neutral=false){const el=$(id);el.textContent=text;el.className="status-pill"+(neutral?" neutral":"")}
 async function analyzeDevice(){const secure=window.isSecureContext;let gpu={supported:!!navigator.gpu,adapter:false,description:"Not available"};if(navigator.gpu&&secure){try{const adapter=await navigator.gpu.requestAdapter();gpu.adapter=!!adapter;if(adapter){const info=adapter.info||{};gpu.description=[info.vendor,info.architecture,info.device].filter(Boolean).join(" · ")||"Adapter detected; details hidden by browser"}else gpu.description="No compatible adapter returned"}catch(e){gpu.description="Detection failed: "+e.message}}else if(!secure)gpu.description="Requires HTTPS or localhost";
 const ua=navigator.userAgent;const browser=ua.includes("Edg/")?"Microsoft Edge":ua.includes("Chrome/")?"Chrome / Chromium":ua.includes("Firefox/")?"Firefox":ua.includes("Safari/")?"Safari":"Browser not identified";
