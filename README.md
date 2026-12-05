@@ -1,17 +1,25 @@
 # CACE | Compute Analysis & Evaluation
 
-CACE is a browser-first computing analysis platform. Users inspect browser-exposed device capabilities, run CPU and optional WebGPU workloads locally, download benchmark reports, and voluntarily submit feedback.
+CACE is an open-source, browser-first computing analysis platform. Users inspect browser-exposed device capabilities, run CPU and optional WebGPU workloads locally, download benchmark reports, and voluntarily submit feedback.
 
-**Website:** https://rayyan-anwar.github.io/CACE/ (available after GitHub Pages deployment)
+**Website:** https://rayyan-anwar.github.io/CACE/
+
+## Download the source code
+
+- **[Download the complete repository as ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip)**
+- [Browse the source on GitHub](https://github.com/rayyan-anwar/CACE)
+
+The ZIP link downloads a snapshot of the complete `main` branch. No account or software installation is required to download it.
 
 ## Available now
+- Responsive desktop, tablet and mobile website.
 - Browser capability profile using privacy-respecting APIs.
 - CPU vector-add benchmark executed in a Web Worker.
 - Optional GPU vector-add benchmark using WebGPU when a compatible adapter is available.
 - Median, best and worst execution time, throughput and correctness checksum.
 - Downloadable JSON benchmark report.
 - Feedback flow opens a prefilled GitHub issue for the user to review and submit.
-- Responsive interface; no account, backend or paid compute required.
+- No account, backend or paid compute required.
 
 ## Honest limitations
 - A browser cannot directly execute CUDA. WebGPU is a separate browser compute API.
@@ -44,6 +52,7 @@ The original local Streamlit/PyTorch prototype remains as an engineering referen
 ```powershell
 python -m pip install -r requirements-cpu.txt
 python -m pytest -q
+node --check web/app.js
 ```
 Tests validate the Python prototype and browser app's static integration contract. They do not simulate a physical GPU or replace testing on real WebGPU devices.
 
@@ -54,4 +63,4 @@ Tests validate the Python prototype and browser app's static integration contrac
 4. Hosted AI model/API integrations only when funding, privacy, security and usage-cost controls are ready.
 
 ## License
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).
