@@ -1,11 +1,177 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19"><meta name="description" content="CACE browser-first compute analysis, benchmarking and feedback."><title>CACE | Compute Analysis & Evaluation</title><link rel="stylesheet" href="./styles.css"><link rel="icon" href="./favicon.svg" type="image/svg+xml"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="CACE is an open-source browser-first device analysis and benchmarking lab. Test your device locally and download the source code.">
+  <meta property="og:title" content="CACE | Your device. Your data. Real performance.">
+  <meta property="og:description" content="Analyze device capabilities, run local CPU and optional WebGPU benchmarks, and explore the open-source code.">
+  <meta property="og:type" content="website">
+  <title>CACE | Compute Analysis & Evaluation</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
 <body>
-<header class="topbar"><a class="brand" href="./"><span class="brand-mark">C</span><span>CACE<small>COMPUTE ANALYSIS & EVALUATION</small></span></a><nav><a href="#analyze">Analyze</a><a href="#benchmarks">Run tests</a><a href="#feedback">Feedback</a><a href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noreferrer">GitHub ↗</a></nav></header>
-<main>
-<section class="hero"><div class="eyebrow"><i></i>BROWSER-FIRST COMPUTING LAB</div><h1>Understand your machine.<br><span>Measure what it can do.</span></h1><p class="hero-copy">Analyze browser capabilities, run real workloads on your own device, compare results and help improve the platform. No GPU purchase, local AI model or account required.</p><div class="hero-actions"><a class="button primary" href="#analyze">Analyze this device ↓</a><a class="button secondary" href="#benchmarks">Explore benchmarks</a></div><div class="hero-note">● Workloads run in your browser. Device data stays on your device unless you choose to share it.</div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div></section>
-<section class="section" id="analyze"><div class="section-heading"><div><div class="eyebrow">01 / DEVICE PROFILE</div><h2>Analyze your environment</h2><p>Browser-exposed capabilities only. Some hardware details are intentionally unavailable to websites.</p></div><button id="analyze-btn" class="button primary">Analyze device</button></div><div class="grid profile-grid"><article class="panel"><div class="panel-top"><span class="panel-icon">⌘</span><span class="status-pill" id="profile-status">Not analyzed</span></div><h3>Device profile</h3><div class="metric-list" id="device-profile"><div class="empty-state">Run device analysis to inspect this browser's available capabilities.</div></div></article><article class="panel"><div class="panel-top"><span class="panel-icon">◈</span><span class="status-pill neutral" id="webgpu-status">Checking</span></div><h3>Compute capabilities</h3><div class="capability" id="capability-list"><div class="cap-row"><span>JavaScript compute</span><b class="good">Available</b></div><div class="cap-row"><span>WebGPU acceleration</span><b class="muted">Not checked</b></div><div class="cap-row"><span>Local AI model runtime</span><b class="muted">Not included</b></div></div><p class="fine-print">WebGPU depends on browser, operating system, driver and secure-context support. A detected adapter does not guarantee every workload will run.</p></article></div><div class="notice"><b>i</b><p><strong>Privacy by default.</strong> CACE does not request camera, microphone, location or file access. Browser hardware details are estimates and may be reduced for privacy.</p></div></section>
-<section class="section" id="benchmarks"><div class="section-heading"><div><div class="eyebrow">02 / EXECUTION LAB</div><h2>Run a compute benchmark</h2><p>Run a CPU workload and, where supported, a WebGPU workload on your device.</p></div><span class="local-tag">LOCAL EXECUTION</span></div><div class="benchmark-layout"><article class="panel run-panel"><div class="panel-top"><span class="panel-icon">⚡</span><span class="status-pill neutral">Safe workload</span></div><h3>Vector addition</h3><p>Add two numeric arrays and measure execution time. This is a simple compute test, not an AI model benchmark.</p><label for="vector-size">Workload size</label><select id="vector-size"><option value="250000">250,000 elements · light</option><option value="1000000" selected>1,000,000 elements · standard</option><option value="2000000">2,000,000 elements · heavy</option></select><label for="repeats">Timed repetitions</label><select id="repeats"><option value="1">1 run</option><option value="3" selected>3 runs</option><option value="5">5 runs</option></select><button id="run-btn" class="button primary full">Run benchmark →</button><p class="fine-print">The benchmark may briefly use CPU or GPU resources. Close other heavy applications for more consistent results.</p></article><article class="panel"><div class="panel-top"><span class="panel-icon">▤</span><span class="status-pill neutral" id="run-status">Waiting for run</span></div><h3>Benchmark results</h3><div id="results" class="results-empty"><div class="result-graphic">⌁</div><p>Your measured results will appear here.</p></div><div id="result-actions" class="result-actions hidden"><button id="download-btn" class="button secondary">Download report ↓</button><button id="share-btn" class="button secondary">Prepare feedback ↗</button></div></article></div></section>
-<section class="section" id="evaluation"><div class="section-heading"><div><div class="eyebrow">03 / WORKLOAD GUIDANCE</div><h2>What can your device handle?</h2><p>Recommendations are based on detected capabilities and your benchmark, not guessed hardware specifications.</p></div></div><div class="grid three"><article class="panel guidance-card"><span class="guidance-icon">▦</span><h3>Browser applications</h3><p>Good fit for interactive tools, data dashboards and lightweight client-side processing.</p><span class="tag">No dedicated GPU required</span></article><article class="panel guidance-card"><span class="guidance-icon">◉</span><h3>GPU compute</h3><p>WebGPU workloads may run when your browser exposes a compatible adapter. CUDA is not available directly inside a normal web page.</p><span class="tag">WebGPU, if supported</span></article><article class="panel guidance-card"><span class="guidance-icon">✳</span><h3>AI model inference</h3><p>CACE does not currently host AI models or run a local model. Future integrations can use user-selected hosted APIs or an optional local runner.</p><span class="tag">Not enabled yet</span></article></div></section>
-<section class="section feedback-section" id="feedback"><div class="feedback-copy"><div class="eyebrow">04 / COMMUNITY SIGNAL</div><h2>Help us make computing more useful.</h2><p>Share a result, report a compatibility issue or suggest a workload. Your report is only shared when you choose to submit it.</p><div class="feedback-points"><span>✓ No account required</span><span>✓ Review before sharing</span><span>✓ Open-source project</span></div></div><form class="panel feedback-form" id="feedback-form"><label for="feedback-type">Feedback type</label><select id="feedback-type"><option>Benchmark result</option><option>Bug or compatibility issue</option><option>Feature suggestion</option><option>General feedback</option></select><label for="feedback-message">Your feedback</label><textarea id="feedback-message" rows="4" maxlength="2000" placeholder="What did you test? What happened? What should we improve?" required></textarea><label class="check-label"><input type="checkbox" id="include-report" checked> Include my latest benchmark and browser capability summary</label><button class="button primary full" type="submit">Review feedback on GitHub ↗</button><p class="fine-print">This opens a prefilled GitHub issue in a new tab. Review or edit it before submitting. No data is sent automatically.</p></form></section>
-</main><footer><a class="brand footer-brand" href="./"><span class="brand-mark">C</span><span>CACE<small>COMPUTE ANALYSIS & EVALUATION</small></span></a><p>Built for transparent, measurable computing. © <span id="footer-year"></span></p><a href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noreferrer">Source code ↗</a></footer><script src="./app.js" defer></script></body></html>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="CACE home">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span class="brand-name">CACE<small>COMPUTE ANALYSIS & EVALUATION</small></span>
+    </a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="#analyze">Analyze</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#feedback">Feedback</a>
+      <a class="nav-source" href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="button button-small button-primary nav-download" href="https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip" download>Download source <span aria-hidden="true">↓</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="live-dot"></span> BROWSER-FIRST COMPUTING LAB</div>
+        <h1>Your device.<br><span>Your data.</span><br>Real performance.</h1>
+        <p class="hero-copy">Understand what your machine can do. Run real workloads in your browser, measure the results, and help build a more transparent picture of everyday computing.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#analyze">Analyze this device <span aria-hidden="true">↘</span></a>
+          <a class="button button-quiet" href="https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip">Download source code <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-proof">
+          <span><i aria-hidden="true">✓</i> Runs on your device</span>
+          <span><i aria-hidden="true">✓</i> No account required</span>
+          <span><i aria-hidden="true">✓</i> Open source</span>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>
+          <div class="visual-core"><span class="core-mark">C</span><span class="core-caption">LOCAL COMPUTE</span></div>
+          <div class="float-chip chip-top"><span class="chip-dot"></span> CPU <b>READY</b></div>
+          <div class="float-chip chip-right">WEBGPU <b>OPTIONAL</b></div>
+          <div class="float-chip chip-bottom">DATA <b>STAYS LOCAL</b></div>
+        </div>
+      </div>
+      <div class="hero-bottom"><span>01 / DEVICE INTELLIGENCE</span><span>BUILT FOR THE OPEN WEB</span></div>
+    </section>
+
+    <section class="section" id="analyze">
+      <div class="section-heading">
+        <div><div class="eyebrow">01 / DEVICE PROFILE</div><h2>Know what your browser can do.</h2><p>Inspect available capabilities without guessing hidden hardware specifications.</p></div>
+        <button id="analyze-btn" class="button button-primary" type="button">Analyze device <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="profile-grid">
+        <article class="panel profile-panel">
+          <div class="panel-top"><span class="panel-icon">⌘</span><span class="status-pill" id="profile-status">Not analyzed</span></div>
+          <h3>Device profile</h3>
+          <p class="panel-copy">Browser-exposed system information.</p>
+          <div class="metric-list" id="device-profile"><div class="empty-state">Run device analysis to inspect this browser's available capabilities.</div></div>
+        </article>
+        <article class="panel profile-panel">
+          <div class="panel-top"><span class="panel-icon">◈</span><span class="status-pill neutral" id="webgpu-status">Checking</span></div>
+          <h3>Compute capabilities</h3>
+          <p class="panel-copy">Available browser execution paths.</p>
+          <div class="capability" id="capability-list">
+            <div class="cap-row"><span>JavaScript compute</span><b class="good">Available</b></div>
+            <div class="cap-row"><span>WebGPU acceleration</span><b class="muted">Not checked</b></div>
+            <div class="cap-row"><span>Local AI model runtime</span><b class="muted">Not included</b></div>
+          </div>
+          <p class="fine-print">WebGPU depends on browser, operating system, driver and secure-context support. A detected adapter does not guarantee every workload will run.</p>
+        </article>
+      </div>
+      <div class="privacy-note"><span class="notice-icon">i</span><p><strong>Private by default.</strong> CACE does not request camera, microphone, location or file access. Analysis stays in your browser unless you choose to share a report.</p></div>
+    </section>
+
+    <section class="section benchmark-section" id="benchmarks">
+      <div class="section-heading">
+        <div><div class="eyebrow">02 / EXECUTION LAB</div><h2>Put your machine to the test.</h2><p>Run a repeatable vector-add workload and compare local CPU and optional GPU execution.</p></div>
+        <span class="local-tag"><span class="live-dot"></span> LOCAL EXECUTION</span>
+      </div>
+      <div class="benchmark-layout">
+        <article class="panel run-panel">
+          <div class="panel-top"><span class="panel-icon">ϟ</span><span class="status-pill neutral">Safe workload</span></div>
+          <h3>Vector addition</h3>
+          <p class="panel-copy">Add two numeric arrays and measure execution time. This is a compute test, not an AI model benchmark.</p>
+          <label for="vector-size">Workload size</label>
+          <select id="vector-size"><option value="250000">250,000 elements · Light</option><option value="1000000" selected>1,000,000 elements · Standard</option><option value="2000000">2,000,000 elements · Heavy</option></select>
+          <label for="repeats">Timed repetitions</label>
+          <select id="repeats"><option value="1">1 run</option><option value="3" selected>3 runs</option><option value="5">5 runs</option></select>
+          <button id="run-btn" class="button button-primary full" type="button">Run benchmark <span aria-hidden="true">→</span></button>
+          <p class="fine-print">The benchmark may briefly use CPU or GPU resources. Close other heavy applications for more consistent results.</p>
+        </article>
+        <article class="panel results-panel">
+          <div class="panel-top"><span class="panel-icon">▤</span><span class="status-pill neutral" id="run-status">Waiting for run</span></div>
+          <h3>Benchmark results</h3>
+          <div id="results" class="results-empty"><div class="result-graphic">⌁</div><p>Your measured results will appear here.</p></div>
+          <div id="result-actions" class="result-actions hidden"><button id="download-btn" class="button button-secondary" type="button">Download report ↓</button><button id="share-btn" class="button button-secondary" type="button">Prepare feedback ↗</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="section-heading"><div><div class="eyebrow">03 / THE CACE WORKFLOW</div><h2>Simple, transparent, useful.</h2><p>From first check to shareable results, without sending your workloads to a remote server.</p></div></div>
+      <div class="steps-grid">
+        <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌘</div><h3>Analyze</h3><p>Check the browser and compute capabilities your device makes available.</p></article>
+        <article class="step-card"><span class="step-number">02</span><div class="step-icon">ϟ</div><h3>Benchmark</h3><p>Run a CPU workload and optional WebGPU test directly on your device.</p></article>
+        <article class="step-card"><span class="step-number">03</span><div class="step-icon">⇩</div><h3>Export</h3><p>Download a JSON report to keep, inspect or compare later.</p></article>
+        <article class="step-card"><span class="step-number">04</span><div class="step-icon">↗</div><h3>Contribute</h3><p>Review a feedback report and decide whether to share it with the project.</p></article>
+      </div>
+    </section>
+
+    <section class="section capability-section">
+      <div class="section-heading"><div><div class="eyebrow">04 / REALISTIC EXPECTATIONS</div><h2>What CACE can and cannot do.</h2><p>Clear boundaries make benchmark results more useful and trustworthy.</p></div></div>
+      <div class="capability-grid">
+        <article class="panel guidance-card"><span class="guidance-icon">▦</span><h3>Browser applications</h3><p>Useful for interactive tools, dashboards and lightweight client-side processing.</p><span class="tag">No dedicated GPU required</span></article>
+        <article class="panel guidance-card"><span class="guidance-icon">◉</span><h3>GPU compute</h3><p>WebGPU workloads may run when your browser exposes a compatible adapter. CUDA does not run directly inside a normal web page.</p><span class="tag">WebGPU, if supported</span></article>
+        <article class="panel guidance-card"><span class="guidance-icon">✳</span><h3>AI model inference</h3><p>CACE does not currently host AI models or run a local model. Future integrations will be added only with clear privacy and cost controls.</p><span class="tag">Not enabled yet</span></article>
+      </div>
+    </section>
+
+    <section class="section source-section" id="source">
+      <div class="source-card">
+        <div class="source-copy"><div class="eyebrow">OPEN SOURCE / MIT LICENSE</div><h2>Don't just use it.<br><span>Explore how it works.</span></h2><p>Get the complete CACE source code, run the website locally, inspect the benchmarks and help shape what comes next.</p>
+          <div class="source-actions"><a class="button button-primary" href="https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip">Download source ZIP <span aria-hidden="true">↓</span></a><a class="button button-secondary" href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noopener noreferrer">Browse repository <span aria-hidden="true">↗</span></a></div>
+          <div class="source-meta"><span>✓ Complete repository snapshot</span><span>✓ No sign-up required</span><span>✓ MIT licensed</span></div>
+        </div>
+        <div class="code-window" aria-label="Example source code preview"><div class="code-top"><span><i></i><i></i><i></i></span><b>web / app.js</b><span>JAVASCRIPT</span></div><pre><code><em>async function</em> <strong>runBenchmark</strong>() {
+  <em>const</em> size = Number(
+    document.getElementById(
+      <mark>"vector-size"</mark>
+    ).value
+  );
+
+  <em>const</em> result = <em>await</em>
+    cpuBenchmark(size, 3);
+
+  renderResults([result]);
+}</code></pre><div class="code-bottom"><span>RUNS IN YOUR BROWSER</span><span>OPEN SOURCE ↗</span></div></div>
+      </div>
+    </section>
+
+    <section class="section feedback-section" id="feedback">
+      <div class="feedback-copy"><div class="eyebrow">05 / COMMUNITY SIGNAL</div><h2>Help make computing more useful.</h2><p>Share a benchmark result, report a compatibility issue or suggest a workload. Your report is only shared when you choose to submit it.</p><div class="feedback-points"><span>✓ No account required</span><span>✓ Review before sharing</span><span>✓ Open-source project</span></div></div>
+      <form class="panel feedback-form" id="feedback-form">
+        <label for="feedback-type">Feedback type</label><select id="feedback-type"><option>Benchmark result</option><option>Bug or compatibility issue</option><option>Feature suggestion</option><option>General feedback</option></select>
+        <label for="feedback-message">Your feedback</label><textarea id="feedback-message" rows="4" maxlength="2000" placeholder="What did you test? What happened? What should we improve?" required></textarea>
+        <label class="check-label"><input type="checkbox" id="include-report" checked> Include my latest benchmark and browser capability summary</label>
+        <button class="button button-primary full" type="submit">Review feedback on GitHub <span aria-hidden="true">↗</span></button>
+        <p class="fine-print">This opens a prefilled GitHub issue in a new tab. Review or edit it before submitting. No data is sent automatically.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="./"><span class="brand-mark">C</span><span class="brand-name">CACE<small>COMPUTE ANALYSIS & EVALUATION</small></span></a>
+    <p>Built for transparent, measurable computing. © <span id="footer-year"></span></p>
+    <div class="footer-links"><a href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://github.com/rayyan-anwar/CACE/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a><a href="https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip">Download ZIP ↓</a></div>
+  </footer>
+  <script src="./app.js" defer></script>
+</body>
+</html>
