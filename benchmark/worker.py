@@ -1,15 +1,20 @@
 # Copyright (c) 2026 Rayyan Anwar
-"""Isolated CPU benchmark worker; parent process enforces a hard timeout."""
+"""Isolated benchmark worker; parent process enforces a hard timeout."""
 import json
 import sys
 
 
 def main():
     kind, size, repeats = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-    if kind == "matrix":
+    backend = "cuda" if kind.endswith("-cuda") else "cpu"
+    operation = kind.removesuffix("-cuda")
+    if backend == "cuda":
+        from cuda_engine.compute import timed_matmul, timed_vector_add
+        result = timed_matmul(size, repeats) if operation == "matrix" else timed_vector_add(size, repeats)
+    elif operation == "matrix":
         from cpu_engine.compute import timed_matmul
         result = timed_matmul(size, repeats, timeout_seconds=3600)
-    elif kind == "vector":
+    elif operation == "vector":
         import statistics
         import time
         import numpy as np
