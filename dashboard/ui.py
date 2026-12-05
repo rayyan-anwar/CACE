@@ -61,13 +61,19 @@ def main():
 
     elif page == "Benchmarks":
         st.title("Performance Benchmarks")
-        st.caption("Measurements run locally on this machine. CPU is the default backend; NVIDIA CUDA is tested only when a compatible NVIDIA GPU and CUDA-enabled PyTorch are available.")
+        st.caption("Measurements run locally. CPU is the default backend; NVIDIA CUDA is optional.")
         size = st.slider("Square matrix dimension", 128, 2048, 512, 128)
         repeats = st.select_slider("Timed repetitions", options=[1, 3, 5, 7], value=3)
+        timeout_seconds = st.number_input("CPU benchmark time limit (seconds)", 5, 600, 120, 15)
         if st.button("▶ Run matrix benchmark", type="primary"):
-            with st.spinner("Running CPU and available CUDA workloads…"):
-                result = run_matmul(size, repeats, try_cuda=hw.cuda_available)
-            st.session_state["last_benchmark"] = result
+            try:
+                with st.spinner("Running CPU and available CUDA workloads…"):
+                    result = run_matmul(size, repeats, try_cuda=hw.cuda_available,
+                                        timeout_seconds=int(timeout_seconds))
+                st.session_state["last_benchmark"] = result
+            except (TimeoutError, MemoryError, ValueError) as exc:
+                st.session_state.pop("last_benchmark", None)
+                st.error(str(exc))
         result = st.session_state.get("last_benchmark")
         if result:
             df = pd.DataFrame(result["results"])
@@ -84,14 +90,20 @@ def main():
         st.caption("CPU and CUDA results use the same element count and timed repetition count.")
         vsize = st.select_slider("Vector elements", options=[100_000, 500_000, 1_000_000, 5_000_000], value=1_000_000)
         if st.button("Run vector benchmark"):
-            with st.spinner("Running CPU and available CUDA vector workloads…"):
-                vr = run_vector(vsize, repeats, try_cuda=hw.cuda_available)
-            st.session_state["last_vector"] = vr
+            try:
+                with st.spinner("Running CPU and available CUDA vector workloads…"):
+                    vr = run_vector(vsize, repeats, try_cuda=hw.cuda_available,
+                                    timeout_seconds=int(timeout_seconds))
+                st.session_state["last_vector"] = vr
+            except (TimeoutError, MemoryError, ValueError) as exc:
+                st.session_state.pop("last_vector", None)
+                st.error(str(exc))
         vector_result = st.session_state.get("last_vector")
         if vector_result:
             st.dataframe(pd.DataFrame(vector_result["results"]), use_container_width=True, hide_index=True)
             if vector_result.get("cuda_error"):
                 st.warning("CUDA vector benchmark unavailable: " + vector_result["cuda_error"])
+        st.caption("Timeouts are checked between CPU operations. A native NumPy/BLAS operation already in progress cannot be forcibly interrupted.")
 
     elif page == "AI Accelerator":
         st.title("AI Accelerator")
