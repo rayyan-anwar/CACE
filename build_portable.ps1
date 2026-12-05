@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Rayyan Anwar
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$dist = Join-Path $root "dist"
+$stage = Join-Path $env:TEMP ("CACE-portable-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Force -Path $dist, $stage | Out-Null
+
+$items = @(
+  "app.py", "README.md", "LICENSE", "AUTHORSHIP.md",
+  "requirements-cpu.txt", "setup_cace.bat", "run_cace.bat",
+  "ai_engine", "benchmark", "core", "cpu_engine", "cuda_engine",
+  "dashboard", "monitoring", "reports", "web"
+)
+foreach ($item in $items) {
+  Copy-Item -Path (Join-Path $root $item) -Destination $stage -Recurse -Force
+}
+@"
+CACE
+Project author: Rayyan Anwar
+Copyright (c) 2026 Rayyan Anwar
+
+Run setup_cace.bat, then run_cace.bat.
+This is a portable source bundle, not a signed native installer.
+"@ | Set-Content -Path (Join-Path $stage "CACE-AUTHOR.txt") -Encoding UTF8
+
+$zip = Join-Path $dist "CACE-portable-source.zip"
+if (Test-Path $zip) { Remove-Item $zip -Force }
+Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -CompressionLevel Optimal
+$hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+"$hash  CACE-portable-source.zip" | Set-Content -Path (Join-Path $dist "CACE-portable-source.zip.sha256") -Encoding ASCII
+Remove-Item $stage -Recurse -Force
+Write-Host "Created $zip"
+Write-Host "SHA256 $hash"
