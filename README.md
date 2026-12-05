@@ -11,6 +11,14 @@ CACE is an open-source, browser-first computing analysis platform. Users inspect
 
 The ZIP link downloads a snapshot of the complete `main` branch. No account or software installation is required to download it.
 
+## Use CACE in three steps
+
+1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
+2. Press **Analyze device**. The page also performs this check automatically when it opens.
+3. Choose **Light** for a quick run or **Standard** for a longer run, press **Run benchmark**, then select **Download report** to save your results.
+
+No account, payment, app installation or coding knowledge is needed for the browser-based checks. The CPU test is the basic path; WebGPU is optional and depends on browser and device support.
+
 ## Available now
 - Responsive desktop, tablet and mobile website.
 - Browser capability profile using privacy-respecting APIs.
