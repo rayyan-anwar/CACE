@@ -1,10 +1,10 @@
 # Copyright (c) 2026 Rayyan Anwar
-import statistics
+import json
+import subprocess
+import sys
 import time
+from pathlib import Path
 
-import numpy as np
-
-from cpu_engine.compute import timed_matmul as cpu_matmul
 from core.preflight import preflight
 
 
@@ -14,9 +14,30 @@ def _deadline(timeout_seconds):
     return time.monotonic() + timeout_seconds
 
 
-def _check_timeout(deadline):
-    if time.monotonic() >= deadline:
-        raise TimeoutError("Benchmark time limit exceeded; reduce workload size or repetitions.")
+def _run_worker(kind, size, repeats, deadline):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("Benchmark time limit exceeded before the workload started.")
+    root = Path(__file__).resolve().parents[1]
+    try:
+        completed = subprocess.run(
+            [sys.executable, "-m", "benchmark.worker", kind, str(size), str(repeats)],
+            cwd=root, capture_output=True, text=True, timeout=remaining, check=True,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise TimeoutError(
+            f"{kind} benchmark exceeded its time limit; its worker process was terminated."
+        ) from exc
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(exc.stderr.strip() or f"{kind} benchmark worker failed.") from exc
+    try:
+        return json.loads(completed.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("Benchmark worker returned invalid output.") from exc
+
+
+def _run_cpu_worker(kind, size, repeats, deadline):
+    return _run_worker(kind, size, repeats, deadline)
 
 
 def run_matmul(size=512, repeats=3, try_cuda=True, timeout_seconds=120):
@@ -28,17 +49,14 @@ def run_matmul(size=512, repeats=3, try_cuda=True, timeout_seconds=120):
     cpu_check = preflight("matrix", size, "CPU")
     if not cpu_check["allowed"]:
         raise MemoryError(cpu_check["reason"])
-    _check_timeout(deadline)
-    results = [cpu_matmul(size, repeats, timeout_seconds=max(0.001, deadline - time.monotonic()))]
+    results = [_run_cpu_worker("matrix", size, repeats, deadline)]
     cuda_error = None
     if try_cuda:
         try:
-            _check_timeout(deadline)
             check = preflight("matrix", size, "CUDA")
             if not check["allowed"]:
                 raise MemoryError(check["reason"])
-            from cuda_engine.compute import timed_matmul as gpu_matmul
-            results.append(gpu_matmul(size, repeats))
+            results.append(_run_worker("matrix-cuda", size, repeats, deadline))
         except Exception as exc:
             cuda_error = str(exc)
     return {"results": results, "cuda_error": cuda_error, "preflight": cpu_check}
@@ -46,40 +64,21 @@ def run_matmul(size=512, repeats=3, try_cuda=True, timeout_seconds=120):
 
 def run_vector(size=1_000_000, repeats=3, try_cuda=True, timeout_seconds=120):
     if size < 1 or size > 10_000_000:
-        raise ValueError("Vector size must be between 1 and 10,000,000.")
+        raise ValueError("Vector size must be between 1 and 10,000,000 elements.")
     if repeats < 1:
         raise ValueError("Repeats must be at least 1.")
     deadline = _deadline(timeout_seconds)
     cpu_check = preflight("vector", size, "CPU")
     if not cpu_check["allowed"]:
         raise MemoryError(cpu_check["reason"])
-    _check_timeout(deadline)
-    rng = np.random.default_rng(7)
-    a, b = rng.random(size, dtype=np.float32), rng.random(size, dtype=np.float32)
-    samples = []
-    for _ in range(repeats):
-        _check_timeout(deadline)
-        start = time.perf_counter()
-        c = a + b
-        samples.append(time.perf_counter() - start)
-    _check_timeout(deadline)
-    seconds = statistics.median(samples)
-    results = [{
-        "backend": "CPU/NumPy", "seconds": seconds,
-        "best_seconds": min(samples), "worst_seconds": max(samples),
-        "million_elements_per_second": size / seconds / 1e6,
-        "size": size, "repeats": len(samples),
-        "checksum": float(c[:min(100, size)].sum()),
-    }]
+    results = [_run_cpu_worker("vector", size, repeats, deadline)]
     cuda_error = None
     if try_cuda:
         try:
-            _check_timeout(deadline)
             check = preflight("vector", size, "CUDA")
             if not check["allowed"]:
                 raise MemoryError(check["reason"])
-            from cuda_engine.compute import timed_vector_add
-            results.append(timed_vector_add(size, repeats))
+            results.append(_run_worker("vector-cuda", size, repeats, deadline))
         except Exception as exc:
             cuda_error = str(exc)
     return {"results": results, "cuda_error": cuda_error, "preflight": cpu_check}

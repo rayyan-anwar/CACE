@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Rayyan Anwar
+# Prefer CPU-only PyTorch wheels; no NVIDIA GPU or CUDA runtime is required.
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+-r requirements-cpu.txt
+torch>=2.2
+safetensors>=0.4.3

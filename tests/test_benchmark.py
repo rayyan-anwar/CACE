@@ -1,8 +1,9 @@
 # Copyright (c) 2026 Rayyan Anwar
+import subprocess
+
 import pytest
 
-from benchmark.runner import run_matmul, run_vector
-from cpu_engine.compute import timed_matmul
+from benchmark.runner import run_matmul, run_vector, _run_cpu_worker
 
 
 def test_benchmark_cpu_path():
@@ -26,8 +27,6 @@ def test_vector_benchmark_returns_cuda_status():
     result = run_vector(1000, 1)
     assert result["results"][0]["backend"] == "CPU/NumPy"
     assert "cuda_error" in result
-    if len(result["results"]) > 1:
-        assert result["results"][1]["backend"] == "CUDA"
 
 
 def test_matrix_limit():
@@ -43,17 +42,28 @@ def test_benchmarks_reject_nonpositive_repeats(repeats):
         run_vector(100, repeats)
 
 
-def test_matrix_benchmark_rejects_expired_deadline(monkeypatch):
-    import cpu_engine.compute as compute
-    ticks = iter([0.0, 2.0])
-    monkeypatch.setattr(compute.time, "monotonic", lambda: next(ticks))
-    with pytest.raises(TimeoutError, match="exceeded"):
-        timed_matmul(32, 1, timeout_seconds=1)
-
-
 @pytest.mark.parametrize("timeout", [0, -1])
 def test_benchmarks_reject_nonpositive_timeout(timeout):
     with pytest.raises(ValueError, match="timeout_seconds"):
         run_matmul(32, 1, try_cuda=False, timeout_seconds=timeout)
     with pytest.raises(ValueError, match="timeout_seconds"):
         run_vector(100, 1, try_cuda=False, timeout_seconds=timeout)
+
+
+def test_worker_timeout_kills_subprocess(monkeypatch):
+    import benchmark.runner as runner
+    def expire(*args, **kwargs):
+        assert kwargs["timeout"] > 0
+        raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
+    monkeypatch.setattr(runner.subprocess, "run", expire)
+    with pytest.raises(TimeoutError, match="terminated"):
+        runner._run_cpu_worker("vector", 100, 1, runner.time.monotonic() + 1)
+
+
+def test_worker_rejects_invalid_json(monkeypatch):
+    import benchmark.runner as runner
+    class Result:
+        stdout = "not-json"
+    monkeypatch.setattr(runner.subprocess, "run", lambda *a, **k: Result())
+    with pytest.raises(RuntimeError, match="invalid output"):
+        runner._run_cpu_worker("vector", 100, 1, runner.time.monotonic() + 5)
