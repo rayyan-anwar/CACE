@@ -1,12 +1,20 @@
-from monitoring.metrics import system_metrics, gpu_metrics
+from monitoring.metrics import gpu_metrics, system_metrics
+
 
 def test_system_metrics():
-    m=system_metrics()
-    assert 0 <= m["ram_percent"] <= 100
-    assert m["ram_total_gb"] > 0
+    metrics = system_metrics()
+    assert 0 <= metrics["ram_percent"] <= 100
+    assert metrics["ram_total_gb"] > 0
+
 
 def test_gpu_metrics_never_fabricates():
-    m=gpu_metrics()
-    assert "available" in m
-    if not m["available"]:
-        assert m["gpu_percent"] is None
+    metrics = gpu_metrics()
+    assert "available" in metrics
+    if not metrics["available"]:
+        assert metrics["gpu_percent"] is None
+
+
+def test_gpu_metrics_rejects_missing_device_without_fabricating():
+    metrics = gpu_metrics(device_index=9999)
+    assert metrics["available"] is False
+    assert metrics["gpu_percent"] is None
