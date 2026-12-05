@@ -29,6 +29,12 @@ def test_missing_native_tool_is_nonfatal(monkeypatch):
     assert _command_output(["missing-native-tool"]) == ""
 
 
+def test_missing_nvidia_smi_is_nonfatal(monkeypatch):
+    import core.hardware as hardware
+    monkeypatch.setattr(hardware.shutil, "which", lambda name: None)
+    assert hardware._nvidia_smi() == []
+
+
 def test_malformed_nvidia_smi_output_is_ignored():
     parsed = _parse_nvidia_smi("broken line\nNVIDIA RTX 4060, 8192, 555.1\nBad, not-a-number, driver")
     assert parsed == [{"name": "NVIDIA RTX 4060", "vram": 8192, "driver": "555.1"}]
