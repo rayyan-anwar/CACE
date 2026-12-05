@@ -12,7 +12,7 @@ This release implements hardware discovery, CPU computation, optional PyTorch CU
 
 - CPU model, logical/physical cores, RAM, NVIDIA GPU, VRAM, driver, PyTorch and CUDA detection.
 - CPU matrix multiplication, vector addition, reduction, and elementwise operations.
-- PyTorch CUDA matrix multiplication and vector addition when CUDA is available.
+- PyTorch CUDA matrix multiplication and vector addition when CUDA is available, with synchronized GPU benchmark timing.
 - Warm-up and `torch.cuda.synchronize()` around GPU timing.
 - CPU/GPU benchmark comparison in GFLOPS with local JSON export.
 - Local PyTorch neural-network inference demo (randomly initialized; no model download).
@@ -59,7 +59,7 @@ Without PyTorch, core CPU benchmarks and hardware/system monitoring still work; 
 
 ## Benchmarking
 
-Open **Benchmarks**, select a matrix dimension and repeat count, then run the benchmark. CPU results always run. CUDA results are added only when PyTorch reports CUDA available. The first GPU operation is warmed up and GPU work is synchronized before timing. The app reports the fastest measured sample, execution time and calculated GFLOPS. Results vary with thermal state, background load, BLAS libraries, precision and hardware.
+Open **Benchmarks**, select a matrix dimension or vector length and repeat count, then run the benchmark. CPU results always run. CUDA results are added only when PyTorch reports CUDA available; CUDA vector data is allocated on the GPU before timing so transfer overhead is not mixed into kernel throughput. The first GPU operation is warmed up and GPU work is synchronized before timing. The app reports the fastest measured sample, execution time and calculated GFLOPS. Results vary with thermal state, background load, BLAS libraries, precision and hardware.
 
 Do not compare results from different matrix sizes, precision modes, or machines as if they were equivalent. The current benchmark uses float32.
 

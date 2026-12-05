@@ -22,7 +22,7 @@ def run_matmul(size=512, repeats=3, try_cuda=True):
     return {"results": results, "cuda_error": cuda_error}
 
 
-def run_vector(size=1_000_000, repeats=3):
+def run_vector(size=1_000_000, repeats=3, try_cuda=True):
     if size < 1 or size > 10_000_000:
         raise ValueError("Vector size must be between 1 and 10,000,000.")
     if repeats < 1:
@@ -35,7 +35,7 @@ def run_vector(size=1_000_000, repeats=3):
         c = a + b
         samples.append(time.perf_counter() - start)
     seconds = statistics.median(samples)
-    return {
+    results = [{
         "backend": "CPU/NumPy",
         "seconds": seconds,
         "best_seconds": min(samples),
@@ -44,4 +44,12 @@ def run_vector(size=1_000_000, repeats=3):
         "size": size,
         "repeats": len(samples),
         "checksum": float(c[:min(100, size)].sum()),
-    }
+    }]
+    cuda_error = None
+    if try_cuda:
+        try:
+            from cuda_engine.compute import timed_vector_add
+            results.append(timed_vector_add(size, repeats))
+        except Exception as exc:
+            cuda_error = str(exc)
+    return {"results": results, "cuda_error": cuda_error}

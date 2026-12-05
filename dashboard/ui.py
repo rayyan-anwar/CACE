@@ -10,6 +10,7 @@ from reports.export import export_report
 st.set_page_config(page_title="CACE | CUDA AI Computing Engine", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
 
+
 def main():
     st.markdown("""
     <style>
@@ -31,13 +32,13 @@ def main():
 
     if page == "Overview":
         st.markdown('<div class="hero"><h1>CUDA AI Computing Engine</h1><p class="muted">GPU-aware compute workspace · Local-first performance engineering</p></div>', unsafe_allow_html=True)
-        c1,c2,c3,c4 = st.columns(4)
+        c1, c2, c3, c4 = st.columns(4)
         c1.metric("Active backend", hw.backend)
         c2.metric("Logical CPU cores", hw.logical_cores)
         c3.metric("System RAM", f"{hw.ram_total_gb} GB")
         c4.metric("NVIDIA GPU", hw.gpu_name or "Not detected")
         st.subheader("Hardware overview")
-        left,right = st.columns(2)
+        left, right = st.columns(2)
         with left:
             st.markdown("**CPU**")
             st.write(hw.cpu_model)
@@ -50,13 +51,15 @@ def main():
         st.info("CACE automatically uses CPU for supported operations when CUDA is unavailable.")
         st.subheader("Quick system snapshot")
         m = system_metrics()
-        a,b = st.columns(2); a.metric("CPU utilization", f"{m['cpu_percent']}%"); b.metric("RAM utilization", f"{m['ram_percent']}%")
+        a, b = st.columns(2)
+        a.metric("CPU utilization", f"{m['cpu_percent']}%")
+        b.metric("RAM utilization", f"{m['ram_percent']}%")
 
     elif page == "Benchmarks":
         st.title("Performance Benchmarks")
         st.caption("Measurements are taken on this machine. CUDA timing includes synchronization; first-use compilation is warmed up.")
         size = st.slider("Square matrix dimension", 128, 2048, 512, 128)
-        repeats = st.select_slider("Timed repetitions", options=[1,3,5,7], value=3)
+        repeats = st.select_slider("Timed repetitions", options=[1, 3, 5, 7], value=3)
         if st.button("▶ Run matrix benchmark", type="primary"):
             with st.spinner("Running CPU and available CUDA workloads…"):
                 result = run_matmul(size, repeats, try_cuda=True)
@@ -67,15 +70,24 @@ def main():
             st.dataframe(df, use_container_width=True, hide_index=True)
             fig = px.bar(df, x="backend", y="gflops", title="Measured matrix throughput (GFLOPS)")
             st.plotly_chart(fig, use_container_width=True)
-            if result.get("cuda_error"): st.warning("CUDA not benchmarked: " + result["cuda_error"])
+            if result.get("cuda_error"):
+                st.warning("CUDA not benchmarked: " + result["cuda_error"])
             if st.button("Export benchmark report"):
-                p = export_report(result); st.success(f"Saved locally: {p}")
+                p = export_report(result)
+                st.success(f"Saved locally: {p}")
         st.divider()
         st.subheader("Vector processing")
-        vsize = st.select_slider("Vector elements", options=[100_000,500_000,1_000_000,5_000_000], value=1_000_000)
+        st.caption("CPU and CUDA results use the same element count and timed repetition count.")
+        vsize = st.select_slider("Vector elements", options=[100_000, 500_000, 1_000_000, 5_000_000], value=1_000_000)
         if st.button("Run vector benchmark"):
-            vr = run_vector(vsize, repeats); st.json(vr)
+            with st.spinner("Running CPU and available CUDA vector workloads…"):
+                vr = run_vector(vsize, repeats)
             st.session_state["last_vector"] = vr
+        vector_result = st.session_state.get("last_vector")
+        if vector_result:
+            st.dataframe(pd.DataFrame(vector_result["results"]), use_container_width=True, hide_index=True)
+            if vector_result.get("cuda_error"):
+                st.warning("CUDA vector benchmark unavailable: " + vector_result["cuda_error"])
 
     elif page == "AI Accelerator":
         st.title("AI Accelerator")
@@ -89,18 +101,20 @@ def main():
             try:
                 with st.spinner("Executing tensor inference…"):
                     st.json(tensor_demo(int(batch), int(width)))
-            except Exception as exc: st.error(str(exc))
+            except Exception as exc:
+                st.error(str(exc))
         st.markdown("**Model loading:** external model loading is intentionally not enabled in this MVP; install/load trusted local PyTorch models in a future extension.")
 
     elif page == "Monitoring":
         st.title("System Monitoring")
-        m = system_metrics(); g = gpu_metrics()
-        a,b,c = st.columns(3)
+        m = system_metrics()
+        g = gpu_metrics()
+        a, b, c = st.columns(3)
         a.metric("CPU", f"{m['cpu_percent']}%")
         b.metric("RAM", f"{m['ram_percent']}%")
         c.metric("RAM used", f"{m['ram_used_gb']} / {m['ram_total_gb']} GB")
         if g["available"]:
-            x,y,z = st.columns(3)
+            x, y, z = st.columns(3)
             x.metric("GPU utilization", f"{g['gpu_percent']}%")
             y.metric("GPU temperature", f"{g['temperature_c']} °C" if g["temperature_c"] is not None else "Unavailable")
             z.metric("VRAM", f"{g['memory_used_mb']} / {g['memory_total_mb']} MB")
@@ -116,10 +130,13 @@ def main():
         try:
             from cuda_engine.custom_kernels import numba_cuda_status
             st.json(numba_cuda_status())
-        except Exception as exc: st.write(f"Numba CUDA status unavailable: {exc}")
+        except Exception as exc:
+            st.write(f"Numba CUDA status unavailable: {exc}")
         st.subheader("System notes")
-        for note in hw.notes: st.write("• " + note)
-        if not hw.notes: st.success("No hardware detection warnings reported.")
+        for note in hw.notes:
+            st.write("• " + note)
+        if not hw.notes:
+            st.success("No hardware detection warnings reported.")
 
     else:
         st.title("Settings")
@@ -128,6 +145,7 @@ def main():
         st.write("Vector limit: 10,000,000 elements")
         st.write("Data retention: benchmark exports are saved locally only.")
         st.write("CUDA Toolkit is not required for PyTorch prebuilt CUDA wheels; NVIDIA driver compatibility is still required.")
+
 
 if __name__ == "__main__":
     main()
