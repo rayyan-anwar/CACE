@@ -5,7 +5,7 @@ import pandas as pd
 from core.hardware import detect_hardware
 from monitoring.metrics import system_metrics, gpu_metrics
 from benchmark.runner import run_matmul, run_vector
-from ai_engine.accelerator import device_info, tensor_demo
+from ai_engine.accelerator import device_info, tensor_demo, load_safetensors_mlp, run_safetensors_demo
 from reports.export import export_report
 
 st.set_page_config(page_title="CACE | Compute Analysis & Evaluation", page_icon="⚡",
@@ -119,7 +119,34 @@ def main():
                     st.json(tensor_demo(int(batch), int(width)))
             except Exception as exc:
                 st.error(str(exc))
-        st.markdown("**Model loading:** external model loading is intentionally not enabled in this MVP; install/load trusted local PyTorch models in a future extension.")
+        st.divider()
+        st.subheader("Load a trusted local model")
+        st.caption("Only CACE MLP v1 .safetensors weights are accepted. Pickle-based .pt/.pth files are deliberately rejected.")
+        uploaded = st.file_uploader("Choose .safetensors weights", type=["safetensors"], key="safe-model-upload")
+        if uploaded is not None and st.button("Load safe model", key="load-safe-model"):
+            try:
+                model, metadata = load_safetensors_mlp(uploaded.getvalue())
+                st.session_state["cace_safe_model"] = model
+                st.session_state["cace_safe_model_metadata"] = metadata
+                st.success("Safe model loaded into local memory.")
+            except Exception as exc:
+                st.session_state.pop("cace_safe_model", None)
+                st.session_state.pop("cace_safe_model_metadata", None)
+                st.error(str(exc))
+        metadata = st.session_state.get("cace_safe_model_metadata")
+        if metadata:
+            st.json(metadata)
+            model_batch = st.number_input("Inference batch", 1, 4096, 1, key="safe-model-batch")
+            if st.button("Run loaded model", key="run-safe-model"):
+                try:
+                    st.json(run_safetensors_demo(st.session_state["cace_safe_model"],
+                                                 metadata["input_width"], int(model_batch)))
+                except Exception as exc:
+                    st.error(str(exc))
+            if st.button("Unload model from memory", key="unload-safe-model"):
+                st.session_state.pop("cace_safe_model", None)
+                st.session_state.pop("cace_safe_model_metadata", None)
+                st.rerun()
 
     elif page == "Monitoring":
         st.title("System Monitoring")
