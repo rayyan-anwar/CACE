@@ -16,18 +16,12 @@ CACE is an open-source, browser-first computing analysis platform with an option
 
 The browser version uses browser-visible APIs. CPU vector-add runs in a Web Worker; WebGPU is optional. A browser cannot inspect every physical hardware property or execute CUDA.
 
-### Local Python dashboard (Windows)
+### Local Python dashboard
 1. Install Python 3.11 or newer.
 2. Download and extract the ZIP.
-3. Run `setup_cace.bat` once.
-4. Run `run_cace.bat`.
+3. On Windows, run `setup_cace.bat` once, then `run_cace.bat`.
 
-The local dashboard uses native operating-system tools where available to list graphics adapters:
-- Windows: PowerShell/CIM
-- Linux: `lspci` when installed
-- macOS: `system_profiler`
-
-If those tools are unavailable, CACE reports that adapter details could not be read. It does not invent VRAM or driver data. NVIDIA CUDA availability is checked separately through PyTorch and `nvidia-smi`; AMD, Intel and Apple adapters are inventoried but are not treated as CUDA devices. CPU workloads remain the fallback.
+The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`; AMD, Intel and Apple adapters are inventoried but are not treated as CUDA devices. CPU workloads remain the fallback.
 
 ## Available now
 - Responsive desktop, tablet and mobile website.
@@ -36,7 +30,7 @@ If those tools are unavailable, CACE reports that adapter details could not be r
 - Median, best and worst execution time, throughput and correctness checksum.
 - Downloadable JSON browser benchmark report.
 - Local Python dashboard for CPU/CUDA benchmarks, system monitoring and a small randomly initialized PyTorch inference demo.
-- Cross-platform best-effort graphics-adapter inventory in the local Python dashboard.
+- Best-effort graphics-adapter inventory across Windows, Linux and macOS.
 
 ## Honest limitations
 - Browser benchmarks are indicative, not laboratory-grade. Background load, throttling, thermal state and power settings affect results.
@@ -44,7 +38,36 @@ If those tools are unavailable, CACE reports that adapter details could not be r
 - WebGPU support depends on browser, OS, driver and secure context (HTTPS or localhost).
 - The local CUDA engine supports NVIDIA CUDA through compatible PyTorch only. Detecting an AMD/Intel/Apple adapter does not mean the CUDA engine can use it.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
-- A native signed installer and real-device compatibility certification are not yet provided. The Python dashboard currently runs from source in a local virtual environment.
+- A native signed installer and real-device compatibility certification are not yet provided. The Python dashboard currently runs from source in a local environment.
+
+## Pending task tracker
+
+Tasks are deliberately split by what can be completed in code/CI and what requires access to physical hardware or paid signing credentials. Do not mark hardware validation as complete based only on simulated CI.
+
+### Software tasks
+- [ ] Add detailed per-device capability report: CPU, RAM, adapter/vendor, driver visibility, backend availability and evidence source.
+- [ ] Add safe workload preflight checks for CPU and CUDA: memory estimate, minimum requirements, timeout and graceful fallback.
+- [ ] Add a real local AI model loading path with model selection, explicit download/storage consent, memory checks and CPU fallback. Keep optional; do not bundle large model weights.
+- [ ] Add exportable local hardware compatibility report with schema/version and clear unknown/unavailable values.
+- [ ] Add report redaction and an explicit user review step before any optional sharing.
+- [ ] Add reproducible benchmark metadata: CACE version, OS, Python/PyTorch versions, backend, workload size and run conditions.
+- [ ] Add automated tests for missing OS tools, malformed command output, multiple adapters, no-GPU systems and CUDA-unavailable systems.
+- [ ] Add packaging/build automation for a Windows desktop release; retain a source-run option.
+- [ ] Add release documentation and a checksum for downloadable artifacts.
+
+### Hardware and release validation
+- [ ] Validate browser CPU benchmark on real Windows, Linux, macOS, Android and iOS devices/browsers where available.
+- [ ] Validate WebGPU on real supported integrated and discrete GPUs; record browser, OS and driver versions.
+- [ ] Validate NVIDIA CUDA execution on a real NVIDIA device with compatible driver and CUDA-enabled PyTorch.
+- [ ] Verify AMD, Intel and Apple GPU inventory against real devices; do not claim compute execution unless a supported backend is implemented and tested.
+- [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence.
+- [ ] Produce and test a signed Windows installer. Requires a code-signing certificate; unsigned local builds can be tested before that.
+- [ ] Establish a repeatable compatibility test matrix and publish only verified results.
+
+### Later, conditional work
+- [ ] Add opt-in, privacy-reviewed compatibility data collection only after consent, retention and deletion rules are defined.
+- [ ] Consider additional GPU backends only when target hardware and maintainable dependencies are available.
+- [ ] Consider hosted model/API integrations only after funding, privacy, security and usage-cost controls are ready.
 
 ## Run browser version locally
 No package installation is needed:
@@ -60,12 +83,6 @@ python -m pytest -q
 node --check web/app.js
 ```
 Tests cover the Python code and browser app's static integration contract. They do not simulate physical GPUs or replace testing on real devices.
-
-## Roadmap
-1. Browser CPU/WebGPU capability and benchmark workflows.
-2. Opt-in compatibility reports and a transparent hardware/workload dataset.
-3. Signed optional local runner for detailed CPU/NVIDIA CUDA diagnostics.
-4. Hosted AI model/API integrations only when funding, privacy, security and usage-cost controls are ready.
 
 ## Privacy
 Browser analysis and local dashboard workloads run on the user's device. No accounts, analytics, cookies, telemetry endpoint or automatic upload are included. Review downloaded or manually submitted reports before sharing.
