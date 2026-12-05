@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d18">
+  <meta name="theme-color" content="#0b3b91">
   <meta name="description" content="CACE is an open-source browser-first device analysis and benchmarking lab. Test your device locally and download the source code.">
   <meta property="og:title" content="CACE | Your device. Your data. Real performance.">
   <meta property="og:description" content="Analyze device capabilities, run local CPU and optional WebGPU benchmarks, and explore the open-source code.">
@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./premium.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -26,6 +27,7 @@
       <span></span><span></span>
     </button>
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="#getting-started">Start here</a>
       <a href="#analyze">Analyze</a>
       <a href="#benchmarks">Benchmarks</a>
       <a href="#how-it-works">How it works</a>
@@ -41,9 +43,9 @@
       <div class="hero-inner">
         <div class="eyebrow"><span class="live-dot"></span> BROWSER-FIRST COMPUTING LAB</div>
         <h1>Your device.<br><span>Your data.</span><br>Real performance.</h1>
-        <p class="hero-copy">Understand what your machine can do. Run real workloads in your browser, measure the results, and help build a more transparent picture of everyday computing.</p>
+        <p class="hero-copy">Check what your device can do, run a simple performance test, and save your results. No account, installation or technical experience needed.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#analyze">Analyze this device <span aria-hidden="true">↘</span></a>
+          <a class="button button-primary" href="#analyze">Start free device check <span aria-hidden="true">↘</span></a>
           <a class="button button-quiet" href="https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip">Download source code <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-proof">
@@ -62,9 +64,19 @@
       <div class="hero-bottom"><span>01 / DEVICE INTELLIGENCE</span><span>BUILT FOR THE OPEN WEB</span></div>
     </section>
 
+    <section class="section getting-started" id="getting-started">
+      <div class="section-heading"><div><div class="eyebrow">START HERE</div><h2>Three simple steps. No setup.</h2><p>You do not need to understand hardware or install an app. CACE guides you through the basics.</p></div></div>
+      <div class="steps-grid">
+        <article class="step-card"><span class="step-number">01</span><div class="step-icon">◎</div><h3>Check your device</h3><p>Press Analyze device. CACE checks only the information your browser makes available.</p></article>
+        <article class="step-card"><span class="step-number">02</span><div class="step-icon">ϟ</div><h3>Run a speed test</h3><p>Choose Light for a quick test or Standard for a more complete test, then press Run benchmark.</p></article>
+        <article class="step-card"><span class="step-number">03</span><div class="step-icon">↓</div><h3>Save your result</h3><p>Download your report as a file. You decide if you want to share it with anyone.</p></article>
+      </div>
+      <p class="beginner-note"><strong>Good to know:</strong> The basic CPU test works on ordinary laptops, desktops and many phones. GPU testing is optional and appears only when your browser supports it.</p>
+    </section>
+
     <section class="section" id="analyze">
       <div class="section-heading">
-        <div><div class="eyebrow">01 / DEVICE PROFILE</div><h2>Know what your browser can do.</h2><p>Inspect available capabilities without guessing hidden hardware specifications.</p></div>
+        <div><div class="eyebrow">01 / DEVICE PROFILE</div><h2>Know what your browser can do.</h2><p>See a simple summary of what your browser can safely tell us about this device.</p></div>
         <button id="analyze-btn" class="button button-primary" type="button">Analyze device <span aria-hidden="true">↗</span></button>
       </div>
       <div class="profile-grid">
@@ -72,7 +84,7 @@
           <div class="panel-top"><span class="panel-icon">⌘</span><span class="status-pill" id="profile-status">Not analyzed</span></div>
           <h3>Device profile</h3>
           <p class="panel-copy">Browser-exposed system information.</p>
-          <div class="metric-list" id="device-profile"><div class="empty-state">Run device analysis to inspect this browser's available capabilities.</div></div>
+          <div class="metric-list" id="device-profile"><div class="empty-state">Your device check will appear here. It starts automatically when the page loads.</div></div>
         </article>
         <article class="panel profile-panel">
           <div class="panel-top"><span class="panel-icon">◈</span><span class="status-pill neutral" id="webgpu-status">Checking</span></div>
@@ -91,14 +103,14 @@
 
     <section class="section benchmark-section" id="benchmarks">
       <div class="section-heading">
-        <div><div class="eyebrow">02 / EXECUTION LAB</div><h2>Put your machine to the test.</h2><p>Run a repeatable vector-add workload and compare local CPU and optional GPU execution.</p></div>
+        <div><div class="eyebrow">02 / EXECUTION LAB</div><h2>Put your machine to the test.</h2><p>Run a short calculation to get an idea of your device performance. The test stays on your device.</p></div>
         <span class="local-tag"><span class="live-dot"></span> LOCAL EXECUTION</span>
       </div>
       <div class="benchmark-layout">
         <article class="panel run-panel">
           <div class="panel-top"><span class="panel-icon">ϟ</span><span class="status-pill neutral">Safe workload</span></div>
           <h3>Vector addition</h3>
-          <p class="panel-copy">Add two numeric arrays and measure execution time. This is a compute test, not an AI model benchmark.</p>
+          <p class="panel-copy">CACE performs a standard calculation and measures how long it takes. This is a general performance check, not an AI test.</p>
           <label for="vector-size">Workload size</label>
           <select id="vector-size"><option value="250000">250,000 elements · Light</option><option value="1000000" selected>1,000,000 elements · Standard</option><option value="2000000">2,000,000 elements · Heavy</option></select>
           <label for="repeats">Timed repetitions</label>
@@ -126,7 +138,7 @@
     </section>
 
     <section class="section capability-section">
-      <div class="section-heading"><div><div class="eyebrow">04 / REALISTIC EXPECTATIONS</div><h2>What CACE can and cannot do.</h2><p>Clear boundaries make benchmark results more useful and trustworthy.</p></div></div>
+      <div class="section-heading"><div><div class="eyebrow">04 / REALISTIC EXPECTATIONS</div><h2>What this test tells you, and what it does not.</h2><p>Clear boundaries make benchmark results more useful and trustworthy.</p></div></div>
       <div class="capability-grid">
         <article class="panel guidance-card"><span class="guidance-icon">▦</span><h3>Browser applications</h3><p>Useful for interactive tools, dashboards and lightweight client-side processing.</p><span class="tag">No dedicated GPU required</span></article>
         <article class="panel guidance-card"><span class="guidance-icon">◉</span><h3>GPU compute</h3><p>WebGPU workloads may run when your browser exposes a compatible adapter. CUDA does not run directly inside a normal web page.</p><span class="tag">WebGPU, if supported</span></article>
@@ -136,7 +148,7 @@
 
     <section class="section source-section" id="source">
       <div class="source-card">
-        <div class="source-copy"><div class="eyebrow">OPEN SOURCE / MIT LICENSE</div><h2>Don't just use it.<br><span>Explore how it works.</span></h2><p>Get the complete CACE source code, run the website locally, inspect the benchmarks and help shape what comes next.</p>
+        <div class="source-copy"><div class="eyebrow">OPEN SOURCE / MIT LICENSE</div><h2>Don't just use it.<br><span>Explore how it works.</span></h2><p>Anyone can download the complete source code, inspect how CACE works, run it locally or help improve the project.</p>
           <div class="source-actions"><a class="button button-primary" href="https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip">Download source ZIP <span aria-hidden="true">↓</span></a><a class="button button-secondary" href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noopener noreferrer">Browse repository <span aria-hidden="true">↗</span></a></div>
           <div class="source-meta"><span>✓ Complete repository snapshot</span><span>✓ No sign-up required</span><span>✓ MIT licensed</span></div>
         </div>

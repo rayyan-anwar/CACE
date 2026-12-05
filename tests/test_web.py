@@ -37,3 +37,13 @@ def test_website_has_responsive_navigation_and_accessibility_basics():
     assert "prefers-reduced-motion" in css
     assert "Skip to content" in html
     assert "siteNav.classList.toggle" in js
+
+
+def test_public_facing_blue_theme_and_beginner_guide():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    css = (WEB / "premium.css").read_text(encoding="utf-8")
+    assert "premium.css" in html
+    assert "Three simple steps. No setup." in html
+    assert "No account, installation or technical experience needed." in html
+    assert "--blue:#2563eb" in css
+    assert "prefers-reduced-motion" in css
