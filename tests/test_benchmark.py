@@ -2,6 +2,7 @@
 import pytest
 
 from benchmark.runner import run_matmul, run_vector
+from cpu_engine.compute import timed_matmul
 
 
 def test_benchmark_cpu_path():
@@ -40,3 +41,19 @@ def test_benchmarks_reject_nonpositive_repeats(repeats):
         run_matmul(32, repeats, try_cuda=False)
     with pytest.raises(ValueError, match="Repeats|repeats"):
         run_vector(100, repeats)
+
+
+def test_matrix_benchmark_rejects_expired_deadline(monkeypatch):
+    import cpu_engine.compute as compute
+    ticks = iter([0.0, 2.0])
+    monkeypatch.setattr(compute.time, "monotonic", lambda: next(ticks))
+    with pytest.raises(TimeoutError, match="exceeded"):
+        timed_matmul(32, 1, timeout_seconds=1)
+
+
+@pytest.mark.parametrize("timeout", [0, -1])
+def test_benchmarks_reject_nonpositive_timeout(timeout):
+    with pytest.raises(ValueError, match="timeout_seconds"):
+        run_matmul(32, 1, try_cuda=False, timeout_seconds=timeout)
+    with pytest.raises(ValueError, match="timeout_seconds"):
+        run_vector(100, 1, try_cuda=False, timeout_seconds=timeout)
