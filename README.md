@@ -1,100 +1,57 @@
-# CACE — CUDA AI Computing Engine
+# CACE | Compute Analysis & Evaluation
 
-CACE is a local-first Windows 11 GPU/CPU computing dashboard. It detects available hardware, uses PyTorch CUDA when a compatible runtime is installed, falls back to NumPy/CPU, measures real execution time, and offers a small local inference demonstration.
+CACE is a browser-first computing analysis platform. Users inspect browser-exposed device capabilities, run CPU and optional WebGPU workloads locally, download benchmark reports, and voluntarily submit feedback.
 
-## MVP status and scope
+**Website:** https://rayyan-anwar.github.io/CACE/ (available after GitHub Pages deployment)
 
-This release implements hardware discovery, CPU computation, optional PyTorch CUDA computation, synchronized matrix benchmarks, vector benchmarks, NVML monitoring, a Streamlit dashboard, JSON report export, and automated tests.
+## Available now
+- Browser capability profile using privacy-respecting APIs.
+- CPU vector-add benchmark executed in a Web Worker.
+- Optional GPU vector-add benchmark using WebGPU when a compatible adapter is available.
+- Median, best and worst execution time, throughput and correctness checksum.
+- Downloadable JSON benchmark report.
+- Feedback flow opens a prefilled GitHub issue for the user to review and submit.
+- Responsive interface; no account, backend or paid compute required.
 
-**Important:** This workspace may not contain Windows, an NVIDIA GPU, an NVIDIA driver, or a CUDA-enabled PyTorch build. CUDA code is therefore capability-gated and must be validated on the target PC. CACE never fabricates GPU metrics or speedups. The custom Numba kernel is optional; a compiled CUDA C++ extension is not included in this MVP because building it requires a matching local CUDA Toolkit, compiler, and PyTorch ABI.
+## Honest limitations
+- A browser cannot directly execute CUDA. WebGPU is a separate browser compute API.
+- Exact CPU model, physical core count, VRAM and GPU temperature are not consistently exposed to websites. CACE reports only available information.
+- WebGPU depends on browser, OS, driver and secure context (HTTPS or localhost).
+- CACE does not currently host AI models, provide cloud GPU compute, or run a local AI model. No GPU is required for the browser CPU benchmark.
+- Browser benchmarks are indicative, not laboratory-grade. Background load, throttling, thermal state and power settings affect results.
 
-## Features
-
-- CPU model, logical/physical cores, RAM, NVIDIA GPU, VRAM, driver, PyTorch and CUDA detection.
-- CPU matrix multiplication, vector addition, reduction, and elementwise operations.
-- PyTorch CUDA matrix multiplication and vector addition when CUDA is available, with synchronized GPU benchmark timing.
-- Warm-up and `torch.cuda.synchronize()` around GPU timing.
-- CPU/GPU benchmark comparison in GFLOPS with local JSON export.
-- Local PyTorch neural-network inference demo (randomly initialized; no model download).
-- CPU/RAM metrics and optional NVML GPU utilization, temperature, power and VRAM.
-- Dark Streamlit dashboard with Overview, Benchmarks, AI Accelerator, Monitoring, Diagnostics and Settings.
-- Conservative workload limits and graceful CUDA OOM handling.
-
-## Architecture
-
-- `core/`: hardware discovery and safety limits.
-- `cpu_engine/`: NumPy compute backend.
-- `cuda_engine/`: PyTorch CUDA operations and optional Numba kernel.
-- `benchmark/`: common benchmark runner.
-- `ai_engine/`: local PyTorch inference demo.
-- `monitoring/`: psutil and NVML metrics.
-- `dashboard/`: Streamlit interface.
-- `reports/`: local report export.
-- `tests/`: hardware-independent CPU and detection tests.
-
-## Windows 11 installation
-
-1. Install 64-bit Python 3.11 from https://www.python.org/downloads/windows/ and enable **Add Python to PATH**.
-2. Extract the CACE folder.
-3. Double-click `setup_cace.bat`. It creates `.venv` and installs CPU-safe dependencies.
-4. For CPU-only mode, optionally run `pip install torch` inside `.venv` to enable the AI demo on CPU.
-5. For NVIDIA acceleration, install/update the official NVIDIA driver, then use https://pytorch.org/get-started/locally/ to choose the supported Windows/Pip/Python/CUDA wheel. Run that command in the activated `.venv`. Do not blindly install a CUDA Toolkit.
-6. Double-click `run_cace.bat`. Streamlit opens the local dashboard in your browser.
-7. Run `detect_gpu.bat` for a command-line hardware report.
-
-CUDA requirements: an NVIDIA GPU supported by the selected PyTorch build, a compatible NVIDIA driver, and a CUDA-enabled PyTorch wheel. The CUDA Toolkit is not required for prebuilt PyTorch CUDA wheels. It is required, along with a C++ toolchain, if you later compile custom CUDA C++ extensions.
-
-## CPU-only installation
-
+## Run locally
+No build tools or package installation are needed:
 ```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements-cpu.txt
-pip install torch
-python -m streamlit run app.py
+py -m http.server 8000 -d web
 ```
+Visit http://localhost:8000. WebGPU generally requires HTTPS or localhost.
 
-Without PyTorch, core CPU benchmarks and hardware/system monitoring still work; the AI demo reports the missing dependency.
+## GitHub Pages
+The workflow at `.github/workflows/deploy-pages.yml` publishes `web/` on pushes to `main`. In repository **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions** if it is not already selected. GitHub Pages is static hosting; no server or paid GPU is required.
 
-## Benchmarking
+## Privacy
+- Analysis and benchmarks run in the visitor's browser.
+- No analytics, cookies, account system, telemetry endpoint or automatic upload is included.
+- Users can download reports locally.
+- Feedback opens a prefilled GitHub issue. The user reviews and submits it themselves.
+- Reports may include browser/platform details and benchmark measurements. Review issue contents before submitting.
 
-Open **Benchmarks**, select a matrix dimension or vector length and repeat count, then run the benchmark. CPU results always run. CUDA results are added only when PyTorch reports CUDA available; CUDA vector data is allocated on the GPU before timing so transfer overhead is not mixed into kernel throughput. The first GPU operation is warmed up and GPU work is synchronized before timing. The app reports the fastest measured sample, execution time and calculated GFLOPS. Results vary with thermal state, background load, BLAS libraries, precision and hardware.
+## Existing Python/CUDA prototype
+The original local Streamlit/PyTorch prototype remains as an engineering reference and optional local runner. It is not required by the website. Its CUDA path requires compatible NVIDIA hardware, driver and CUDA-enabled PyTorch.
 
-Do not compare results from different matrix sizes, precision modes, or machines as if they were equivalent. The current benchmark uses float32.
-
-## Monitoring
-
-CPU/RAM are read with psutil. GPU telemetry uses NVML via `pynvml`; if the driver or NVML is unavailable, the dashboard explicitly marks those values unavailable. The monitoring page is snapshot-based and refreshes on rerun.
-
-## Tests
-
+## Development checks
 ```powershell
-.venv\Scripts\Activate.ps1
-pip install pytest
+python -m pip install -r requirements-cpu.txt
 python -m pytest -q
 ```
+Tests validate the Python prototype and browser app's static integration contract. They do not simulate a physical GPU or replace testing on real WebGPU devices.
 
-Tests validate CPU functionality without requiring CUDA. CUDA execution requires a suitable physical test machine and is not simulated by the test suite.
-
-## Troubleshooting
-
-- **`py` or Python not found:** install Python 3.11+ and enable PATH.
-- **`nvidia-smi` not found:** install the NVIDIA driver for your GPU and restart Windows.
-- **GPU visible but CUDA false:** install a CUDA-enabled PyTorch wheel compatible with your driver; the standard CPU wheel cannot access CUDA.
-- **CUDA out of memory:** lower matrix dimension or batch size and close other GPU workloads.
-- **NVML unavailable:** update the NVIDIA driver; CUDA compute can still work even if NVML telemetry is unavailable.
-- **Streamlit not found:** activate `.venv` and run `pip install -r requirements-cpu.txt`.
-- **Port already in use:** run `python -m streamlit run app.py --server.port 8502`.
-
-## Screenshots
-
-Run the dashboard, navigate to each section, and use Windows Snipping Tool (`Win+Shift+S`) to capture Overview, Benchmarks, Monitoring and Diagnostics. Store captures under `assets/screenshots/` if desired.
-
-## Privacy and safety
-
-All computations run locally. Benchmark exports are saved under `reports/`. CACE does not upload telemetry, alter GPU clocks, overclock hardware, modify drivers, or require administrator privileges. Use trusted local model files only; model loading is not exposed in this MVP.
+## Roadmap
+1. Browser CPU/WebGPU capability and benchmark workflows.
+2. Opt-in compatibility reports and a transparent hardware/workload dataset.
+3. Signed optional local runner for detailed CPU/NVIDIA CUDA diagnostics.
+4. Hosted AI model/API integrations only when funding, privacy, security and usage-cost controls are ready.
 
 ## License
-
 MIT. See `LICENSE`.
