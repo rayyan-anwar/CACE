@@ -1,4 +1,5 @@
 """Optional Numba CUDA kernels; imported only when explicitly requested."""
+# Copyright (c) 2026 Rayyan Anwar
 def numba_cuda_status():
     try:
         from numba import cuda

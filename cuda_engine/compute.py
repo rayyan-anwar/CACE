@@ -1,4 +1,5 @@
 """PyTorch CUDA operations with explicit synchronization and graceful errors."""
+# Copyright (c) 2026 Rayyan Anwar
 import statistics
 import time
 

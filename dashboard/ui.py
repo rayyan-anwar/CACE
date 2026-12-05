@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Rayyan Anwar
 import streamlit as st
 import plotly.express as px
 import pandas as pd
@@ -36,7 +37,7 @@ def main():
         c1.metric("Active backend", hw.backend)
         c2.metric("Logical CPU cores", hw.logical_cores)
         c3.metric("System RAM", f"{hw.ram_total_gb} GB")
-        c4.metric("NVIDIA GPU", hw.gpu_name or "Not detected")
+        c4.metric("GPU adapters", len(hw.gpu_adapters))
         st.subheader("Hardware overview")
         left, right = st.columns(2)
         with left:
@@ -45,7 +46,10 @@ def main():
             st.write(f"{hw.physical_cores or '—'} physical / {hw.logical_cores} logical cores")
         with right:
             st.markdown("**GPU / CUDA**")
-            st.write(hw.gpu_name or "No NVIDIA GPU detected")
+            st.write(hw.gpu_name or "No GPU detected")
+            st.caption("Evidence: " + (hw.gpu_detection_source or "No adapter source available"))
+            if hw.gpu_adapters:
+                st.dataframe(pd.DataFrame(hw.gpu_adapters), use_container_width=True, hide_index=True)
             st.write(f"VRAM: {hw.vram_total_mb} MB" if hw.vram_total_mb else "VRAM: unavailable")
             st.write(f"CUDA available: {'Yes' if hw.cuda_available else 'No'}")
         st.info("CACE automatically uses CPU for supported operations when CUDA is unavailable.")

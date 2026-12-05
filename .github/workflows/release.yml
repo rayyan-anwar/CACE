@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Rayyan Anwar
+name: Build portable CACE release
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  portable-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build portable source ZIP and SHA-256
+        shell: pwsh
+        run: ./build_portable.ps1
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CACE-portable-source
+          path: |
+            dist/CACE-portable-source.zip
+            dist/CACE-portable-source.zip.sha256
+      - name: Attach assets to published GitHub release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: pwsh
+        run: gh release upload "$env:RELEASE_TAG" dist/CACE-portable-source.zip dist/CACE-portable-source.zip.sha256 --clobber

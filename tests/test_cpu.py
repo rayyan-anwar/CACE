@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Rayyan Anwar
 import numpy as np
 from cpu_engine.compute import matmul, vector_add, reduction, elementwise, timed_matmul
 

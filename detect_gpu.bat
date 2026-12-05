@@ -1,3 +1,4 @@
+REM Copyright (c) 2026 Rayyan Anwar
 @echo off
 echo CACE GPU / CUDA diagnostics
 where nvidia-smi >nul 2>nul

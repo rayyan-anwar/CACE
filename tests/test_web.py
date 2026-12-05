@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Rayyan Anwar
 from html.parser import HTMLParser
 from pathlib import Path
 

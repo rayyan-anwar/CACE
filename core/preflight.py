@@ -1,4 +1,5 @@
 """Conservative local workload checks; estimates are safeguards, not guarantees."""
+# Copyright (c) 2026 Rayyan Anwar
 from __future__ import annotations
 
 import psutil

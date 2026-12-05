@@ -1,3 +1,4 @@
+REM Copyright (c) 2026 Rayyan Anwar
 @echo off
 setlocal
 cd /d "%~dp0"
