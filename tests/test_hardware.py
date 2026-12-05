@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Rayyan Anwar
 import sys
 from types import SimpleNamespace
 
