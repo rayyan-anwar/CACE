@@ -1,8 +1,13 @@
 """PyTorch CUDA operations with explicit synchronization and graceful errors."""
+import statistics
+import time
+
 import numpy as np
+
 
 class CUDAUnavailable(RuntimeError):
     pass
+
 
 def _torch_cuda():
     try:
@@ -12,6 +17,7 @@ def _torch_cuda():
     if not torch.cuda.is_available():
         raise CUDAUnavailable("CUDA is not available in the installed PyTorch runtime.")
     return torch
+
 
 def matmul(a, b):
     torch = _torch_cuda()
@@ -26,6 +32,7 @@ def matmul(a, b):
         torch.cuda.empty_cache()
         raise RuntimeError("CUDA out of memory; reduce the workload size.") from exc
 
+
 def vector_add(a, b):
     torch = _torch_cuda()
     try:
@@ -37,26 +44,37 @@ def vector_add(a, b):
         torch.cuda.empty_cache()
         raise RuntimeError("CUDA out of memory; reduce vector size.") from exc
 
+
 def timed_matmul(size: int, repeats: int = 3):
     torch = _torch_cuda()
     if size < 1:
         raise ValueError("size must be positive")
+    if repeats < 1:
+        raise ValueError("repeats must be positive")
     try:
         a = torch.rand((size, size), device="cuda", dtype=torch.float32)
         b = torch.rand((size, size), device="cuda", dtype=torch.float32)
         _ = a @ b
-        torch.cuda.synchronize()  # exclude lazy initialization / warm-up
+        torch.cuda.synchronize()
         samples = []
-        for _ in range(max(1, repeats)):
-            start = __import__("time").perf_counter()
+        for _ in range(repeats):
+            start = time.perf_counter()
             c = a @ b
             torch.cuda.synchronize()
-            samples.append(__import__("time").perf_counter() - start)
-        seconds = min(samples)
+            samples.append(time.perf_counter() - start)
+        seconds = statistics.median(samples)
+        result = {
+            "seconds": seconds,
+            "best_seconds": min(samples),
+            "worst_seconds": max(samples),
+            "gflops": (2 * size**3 / seconds) / 1e9,
+            "size": size,
+            "backend": "CUDA",
+            "repeats": len(samples),
+        }
         del a, b, c
         torch.cuda.empty_cache()
-        return {"seconds": seconds, "gflops": (2 * size**3 / seconds) / 1e9,
-                "size": size, "backend": "CUDA", "repeats": len(samples)}
+        return result
     except torch.cuda.OutOfMemoryError as exc:
         torch.cuda.empty_cache()
         raise RuntimeError("CUDA out of memory; lower matrix size.") from exc
