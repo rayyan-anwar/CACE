@@ -3,7 +3,7 @@
 **Project author:** Rayyan Anwar  
 **Source attribution:** Copyright (c) 2026 Rayyan Anwar
 
-CACE is an open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. It inspects available device capabilities and runs CPU workloads locally. NVIDIA CUDA workloads are optional and require compatible hardware, drivers and a CUDA-enabled PyTorch build.
+CACE is an open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. It is CPU-first: device analysis, CPU benchmarks and the dashboard do not require an NVIDIA GPU. NVIDIA CUDA is an optional acceleration path only for users who have compatible NVIDIA hardware, drivers and a CUDA-enabled PyTorch build.
 
 **Website:** https://rayyan-anwar.github.io/CACE/
 
@@ -43,7 +43,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Browser benchmarks are indicative, not laboratory-grade. Background load, throttling, thermal state and power settings affect results.
 - Browser APIs do not expose exact CPU model, physical core count, VRAM or GPU temperature consistently.
 - WebGPU support depends on browser, OS, driver and secure context (HTTPS or localhost).
-- The local CUDA engine supports NVIDIA CUDA through compatible PyTorch only. Detecting an AMD/Intel/Apple adapter does not mean the CUDA engine can use it.
+- The optional local CUDA engine supports NVIDIA CUDA through compatible PyTorch only. Detecting an AMD/Intel/Apple adapter does not mean the CUDA engine can use it. CACE remains fully usable in CPU mode without NVIDIA hardware.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
 - The Windows package is a portable source bundle, not a native executable installer. A signed installer and real-device compatibility certification are not yet provided. The Python dashboard runs locally from source.
 
@@ -63,15 +63,18 @@ Tasks are split by what can be completed in code/CI and what requires physical h
 - [x] Add release workflow that creates a SHA-256 checksum and attaches the portable package to published GitHub releases.
 
 ### Hardware and release validation
+
+NVIDIA CUDA testing is optional and is not required to use or release the CPU-first application.
 - [ ] Validate browser CPU benchmark on real Windows, Linux, macOS, Android and iOS devices/browsers where available.
 - [ ] Validate WebGPU on real supported integrated and discrete GPUs; record browser, OS and driver versions.
-- [ ] Validate NVIDIA CUDA execution on a real NVIDIA device with compatible driver and CUDA-enabled PyTorch.
-- [ ] Verify AMD, Intel and Apple GPU inventory against real devices; do not claim compute execution unless a supported backend is implemented and tested.
+- [x] NVIDIA CUDA hardware validation is not a release requirement for CPU-first use; it remains optional and untested without NVIDIA hardware.
+- [ ] Verify AMD, Intel and Apple GPU inventory against additional real devices; do not claim compute execution unless a supported backend is implemented and tested.
 - [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence on physical devices.
 - [ ] Produce and test a signed Windows installer. Requires a code-signing certificate; unsigned local builds can be tested before that.
 - [ ] Establish a repeatable compatibility test matrix and publish only verified results.
 
 ### Later, conditional work
+- [ ] Add and validate optional non-NVIDIA GPU compute backends only when compatible target hardware and a maintainable runtime are available.
 - [ ] Add opt-in, privacy-reviewed compatibility data collection only after consent, retention and deletion rules are defined.
 - [ ] Consider additional GPU backends only when target hardware and maintainable dependencies are available.
 - [ ] Consider hosted model/API integrations only after funding, privacy, security and usage-cost controls are ready.

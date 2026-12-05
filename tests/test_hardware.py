@@ -60,3 +60,20 @@ def test_cuda_unavailable_keeps_cpu_fallback(monkeypatch):
     result = hardware.detect_hardware()
     assert result.cuda_available is False
     assert result.backend == "CPU"
+
+
+def test_amd_adapter_does_not_require_or_claim_cuda(monkeypatch):
+    import core.hardware as hardware
+    fake_torch = SimpleNamespace(
+        __version__="cpu-test",
+        version=SimpleNamespace(cuda=None),
+        cuda=SimpleNamespace(is_available=lambda: False),
+    )
+    monkeypatch.setattr(hardware, "_system_gpus", lambda: ["AMD Radeon(TM) Vega 3 Graphics"])
+    monkeypatch.setattr(hardware, "_nvidia_smi", lambda: [])
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    result = hardware.detect_hardware()
+    assert result.gpu_vendor == "AMD"
+    assert result.backend == "CPU"
+    assert result.cuda_available is False
+    assert result.gpu_adapters[0]["vendor"] == "AMD"
