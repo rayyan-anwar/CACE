@@ -60,7 +60,7 @@ Tasks are split by what can be completed in code/CI and what requires physical h
 - [x] Add a safe local CACE MLP v1 `.safetensors` loader with fixed architecture, tensor-key/shape/finite-value validation, 128 MiB file cap, parameter/memory caps, CPU fallback and explicit unload. Arbitrary model architectures and pickle formats remain unsupported.
 - [x] Add exportable local hardware/benchmark report with schema version and explicit unavailable values.
 - [x] Restrict exported hardware fields and exclude diagnostic notes/host identifiers. Reports remain local; sharing is manual.
-- [x] Include OS, Python, hardware/backend and workload metadata. Exact source revision and full run-condition capture remain future improvements.
+- [x] Include OS, OS release, machine architecture, Python version, source revision when Git metadata is available, hardware/backend and benchmark workload metadata.
 - [x] Add tests for missing native tools, malformed NVIDIA output, multiple adapters, CUDA-unavailable fallback, preflight and report schema. Physical hardware coverage remains separate.
 - [x] Add Windows portable source-package build automation; it retains the source-run option and does not claim to be a native installer.
 - [x] Add release workflow that creates a SHA-256 checksum and attaches the portable package to published GitHub releases.
