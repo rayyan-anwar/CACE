@@ -103,7 +103,7 @@ def main():
             st.dataframe(pd.DataFrame(vector_result["results"]), use_container_width=True, hide_index=True)
             if vector_result.get("cuda_error"):
                 st.warning("CUDA vector benchmark unavailable: " + vector_result["cuda_error"])
-        st.caption("Timeouts are checked between CPU operations. A native NumPy/BLAS operation already in progress cannot be forcibly interrupted.")
+        st.caption("CPU and optional CUDA workloads run in separate worker processes. If a workload exceeds the selected time limit, CACE terminates that worker.")
 
     elif page == "AI Accelerator":
         st.title("AI Accelerator")
