@@ -13,13 +13,13 @@ def export_report(data, directory="reports", hardware=None, redact=True):
         "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "environment": {"os": platform.system(), "os_release": platform.release(), "python": platform.python_version()},
-        "hardware": hardware or {},
+        "hardware": {key: (hardware or {}).get(key) for key in ("cpu_model", "logical_cores", "physical_cores", "ram_total_gb", "gpu_name", "gpu_vendor", "vram_total_mb", "driver_version", "cuda_available", "cuda_runtime", "torch_version", "backend")} if hardware else {},
         "benchmark": data,
     }
     if redact:
         report["privacy"] = {
             "redacted": True,
-            "note": "No usernames, home paths, serial numbers or network identifiers are intentionally included.",
+            "note": "Only the documented hardware summary fields are exported; host identifiers and diagnostic notes are excluded.",
         }
     path = Path(directory)
     path.mkdir(parents=True, exist_ok=True)
