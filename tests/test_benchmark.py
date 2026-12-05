@@ -10,11 +10,22 @@ def test_benchmark_cpu_path():
     assert result["results"][0]["repeats"] == 1
 
 
-def test_vector_benchmark():
+def test_vector_benchmark_cpu_path():
+    result = run_vector(1000, 1, try_cuda=False)
+    assert len(result["results"]) == 1
+    cpu = result["results"][0]
+    assert cpu["seconds"] > 0
+    assert cpu["size"] == 1000
+    assert cpu["best_seconds"] <= cpu["worst_seconds"]
+    assert cpu["backend"] == "CPU/NumPy"
+
+
+def test_vector_benchmark_returns_cuda_status():
     result = run_vector(1000, 1)
-    assert result["seconds"] > 0
-    assert result["size"] == 1000
-    assert result["best_seconds"] <= result["worst_seconds"]
+    assert result["results"][0]["backend"] == "CPU/NumPy"
+    assert "cuda_error" in result
+    if len(result["results"]) > 1:
+        assert result["results"][1]["backend"] == "CUDA"
 
 
 def test_matrix_limit():
