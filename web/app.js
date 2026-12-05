@@ -17,3 +17,31 @@ function prepareFeedback(e){e.preventDefault();const message=$("feedback-message
 $("analyze-btn").addEventListener("click",()=>analyzeDevice().catch(e=>{status("profile-status","Analysis failed",true);$("device-profile").textContent=e.message}));$("run-btn").addEventListener("click",runBenchmark);$("download-btn").addEventListener("click",downloadReport);$("share-btn").addEventListener("click",()=>$("feedback").scrollIntoView({behavior:"smooth"}));$("feedback-form").addEventListener("submit",prepareFeedback);$("footer-year").textContent=new Date().getFullYear();
 const menuToggle=$("menu-toggle"),siteNav=$("site-nav");menuToggle.addEventListener("click",()=>{const open=menuToggle.getAttribute("aria-expanded")!=="true";menuToggle.setAttribute("aria-expanded",String(open));menuToggle.setAttribute("aria-label",open?"Close navigation":"Open navigation");siteNav.classList.toggle("is-open",open)});siteNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{siteNav.classList.remove("is-open");menuToggle.setAttribute("aria-expanded","false");menuToggle.setAttribute("aria-label","Open navigation")}));
 analyzeDevice().catch(()=>{});
+
+/* Device suitability analysis: capability detection, not a hardware guarantee. */
+async function analyzeDevice(){
+ const button=$("analyze-btn"),verdict=$("device-verdict");
+ button.classList.add("is-analyzing");button.disabled=true;button.innerHTML='Analyzing device <span aria-hidden="true">⟳</span>';
+ status("profile-status","Scanning device",true);
+ const secure=window.isSecureContext,threads=Number(navigator.hardwareConcurrency)||null;
+ const memory=Number(navigator.deviceMemory)||null;
+ const ua=navigator.userAgent||"",browser=ua.includes("Edg/")?"Microsoft Edge":ua.includes("Chrome/")?"Chrome / Chromium":ua.includes("Firefox/")?"Firefox":ua.includes("Safari/")?"Safari":"Unknown browser";
+ let gpu={supported:!!navigator.gpu,adapter:false,description:"WebGPU API unavailable"};
+ if(navigator.gpu&&secure){try{const adapter=await navigator.gpu.requestAdapter();gpu.adapter=!!adapter;if(adapter){const info=adapter.info||{};gpu.description=[info.vendor,info.architecture,info.device].filter(Boolean).join(" · ")||"Compatible adapter detected"}}catch(error){gpu.description="WebGPU detection blocked by browser or driver"}}
+ else if(!secure&&navigator.gpu)gpu.description="HTTPS or localhost is required";
+ const small=threads!==null&&threads<=2||memory!==null&&memory<=2;
+ const heavy=threads!==null&&threads>=8&&memory!==null&&memory>=8;
+ const recommended=small?250000:heavy?2000000:1000000;
+ const suitability=threads===null?"Browser CPU execution is supported; hardware capacity is not fully exposed.":small?"Basic CPU benchmark should run. Use Light workload to reduce memory and heat.":heavy?"This device reports stronger browser resources. Standard and Heavy CPU workloads are reasonable starting points.":"Standard CPU benchmark should run; start with the default workload.";
+ profile={analyzed_at:new Date().toISOString(),browser,platform:navigator.userAgentData?.platform||navigator.platform||"Hidden by browser",logical_cpu_threads:threads,device_memory_gb_estimate:memory,language:navigator.language||null,online:navigator.onLine,secure_context:secure,webgpu_supported:gpu.supported,webgpu_adapter_detected:gpu.adapter,webgpu_adapter_description:gpu.description,local_ai_model_runtime:false,device_suitability:threads===null?"CPU-ready; capacity unknown":small?"CPU-ready; light workload recommended":heavy?"CPU-ready; standard/heavy workload possible":"CPU-ready; standard workload recommended",recommended_workload_size:recommended};
+ const rows=[["Browser",browser],["Platform",profile.platform],["Logical CPU threads",threads||"Not exposed"],["Memory estimate",memory?memory+" GB (browser estimate)":"Not exposed"],["Connection",navigator.onLine?"Online":"Offline"],["Secure context",secure?"Yes":"No"]];
+ $("device-profile").replaceChildren(...rows.map(([k,v])=>{const row=document.createElement("div");row.className="metric-row";const a=document.createElement("span"),b=document.createElement("strong");a.textContent=k;b.textContent=v;row.append(a,b);return row}));
+ const caps=[["JavaScript CPU benchmark","Supported",true],["Light workload (250k)","Recommended on all compatible modern browsers",true],["Standard workload (1m)",small?"Possible; test with caution":"Recommended",!small],["Heavy workload (2m)",heavy?"Reasonable starting point": "May be slow or memory-intensive",heavy],["WebGPU API",gpu.supported?"Available":"Unavailable",gpu.supported],["WebGPU adapter",gpu.adapter?"Detected":"Not detected",gpu.adapter],["Native CUDA / desktop apps","Cannot be tested in a browser",false],["Local AI model runtime","Not included in this web app",false]];
+ $("capability-list").replaceChildren(...caps.map(([k,v,ok])=>{const row=document.createElement("div");row.className="cap-row";const a=document.createElement("span"),b=document.createElement("b");a.textContent=k;b.textContent=v;b.className=ok?"good":"muted";row.append(a,b);return row}));
+ verdict.dataset.state=small?"limited":"ready";
+ verdict.replaceChildren();const strong=document.createElement("strong"),detail=document.createElement("span");strong.textContent=small?"Compatible, use Light mode":gpu.adapter?"CPU ready · WebGPU adapter detected":"CPU benchmark ready";detail.textContent=suitability+" Recommended workload: "+(recommended/1000000).toFixed(recommended%1000000?2:0)+"M elements. GPU support is optional; CUDA and native software compatibility cannot be verified from this website.";verdict.append(strong,detail);
+ $("vector-size").value=String(recommended);
+ status("profile-status","Analysis complete");status("webgpu-status",gpu.adapter?"WebGPU adapter found":"WebGPU unavailable",!gpu.adapter);
+ button.classList.remove("is-analyzing");button.disabled=false;button.innerHTML='Analyze again <span aria-hidden="true">↗</span>';
+ return profile;
+}
