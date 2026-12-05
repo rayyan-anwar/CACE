@@ -1,4 +1,5 @@
 """Runtime safety limits and defaults."""
+# Copyright (c) 2026 Rayyan Anwar
 MAX_MATRIX_SIZE = 4096
 DEFAULT_MATRIX_SIZE = 1024
 MAX_VECTOR_SIZE = 10_000_000
