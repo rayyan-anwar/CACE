@@ -88,14 +88,15 @@ def load_safetensors_mlp(payload: bytes):
         "0.weight": w1, "0.bias": b1, "2.weight": w2, "2.bias": b2,
     }, strict=True)
     device = "cpu"
-    if torch.cuda.is_available():
-        try:
+    try:
+        if torch.cuda.is_available():
             free, _ = torch.cuda.mem_get_info()
             if estimated_bytes <= free * 0.5:
+                model = model.to("cuda")
                 device = "cuda"
-        except Exception:
-            pass
-    model = model.to(device).eval()
+    except Exception:
+        model = model.to("cpu")
+    model = model.eval()
     return model, {
         "architecture": "CACE MLP v1",
         "input_width": input_width,
@@ -108,10 +109,26 @@ def load_safetensors_mlp(payload: bytes):
 
 
 def run_safetensors_demo(model, input_width, batch=1):
+    import psutil
     import torch
-    if not 1 <= batch <= 4096:
-        raise ValueError("Batch size must be between 1 and 4096.")
+    if not 1 <= batch <= 4096 or not 1 <= input_width <= 2048:
+        raise ValueError("Batch/input width outside safe inference limits.")
+    parameters = sum(t.numel() for t in model.parameters())
+    hidden_width = model[0].out_features
+    output_width = model[2].out_features
+    estimated_bytes = (parameters + batch * (input_width + hidden_width + output_width)) * 4
     device = next(model.parameters()).device
+    if device.type == "cuda":
+        try:
+            free, _ = torch.cuda.mem_get_info(device)
+            if estimated_bytes > free * 0.5:
+                model = model.to("cpu")
+                device = torch.device("cpu")
+        except Exception:
+            model = model.to("cpu")
+            device = torch.device("cpu")
+    if estimated_bytes > psutil.virtual_memory().available * 0.5:
+        raise MemoryError("Inference batch exceeds the conservative available-memory limit.")
     x = torch.randn(batch, input_width, device=device)
     with torch.inference_mode():
         output = model(x)
