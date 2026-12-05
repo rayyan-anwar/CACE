@@ -45,6 +45,41 @@ def vector_add(a, b):
         raise RuntimeError("CUDA out of memory; reduce vector size.") from exc
 
 
+def timed_vector_add(size: int, repeats: int = 3):
+    torch = _torch_cuda()
+    if size < 1 or repeats < 1:
+        raise ValueError("size and repeats must be positive")
+    try:
+        a = torch.rand(size, device="cuda", dtype=torch.float32)
+        b = torch.rand(size, device="cuda", dtype=torch.float32)
+        _ = a + b
+        torch.cuda.synchronize()
+        samples = []
+        for _ in range(repeats):
+            start = time.perf_counter()
+            out = a + b
+            torch.cuda.synchronize()
+            samples.append(time.perf_counter() - start)
+        seconds = statistics.median(samples)
+        checksum = float(out[:min(100, size)].sum().item())
+        result = {
+            "backend": "CUDA",
+            "seconds": seconds,
+            "best_seconds": min(samples),
+            "worst_seconds": max(samples),
+            "million_elements_per_second": size / seconds / 1e6,
+            "size": size,
+            "repeats": len(samples),
+            "checksum": checksum,
+        }
+        del a, b, out
+        torch.cuda.empty_cache()
+        return result
+    except torch.cuda.OutOfMemoryError as exc:
+        torch.cuda.empty_cache()
+        raise RuntimeError("CUDA out of memory; reduce vector size.") from exc
+
+
 def timed_matmul(size: int, repeats: int = 3):
     torch = _torch_cuda()
     if size < 1:
