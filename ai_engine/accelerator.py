@@ -1,4 +1,5 @@
 """Small local PyTorch inference demo; no model download or paid API."""
+# Copyright (c) 2026 Rayyan Anwar
 def device_info():
     try:
         import torch
