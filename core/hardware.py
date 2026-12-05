@@ -1,4 +1,5 @@
 """Best-effort cross-platform hardware discovery; never guesses hidden specs."""
+# Copyright (c) 2026 Rayyan Anwar
 from __future__ import annotations
 
 import platform
