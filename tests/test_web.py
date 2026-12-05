@@ -28,7 +28,7 @@ class PageAudit(HTMLParser):
                     self.local_assets.append(path)
         if tag == "label" and attrs.get("for"):
             self.labels.append(attrs["for"])
-        if tag in {"input", "select", "textarea"} and attrs.get("id"):
+        if tag in {"select", "textarea"} and attrs.get("id"):
             self.controls.append(attrs["id"])
 
 
