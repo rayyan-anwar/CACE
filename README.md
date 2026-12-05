@@ -46,12 +46,12 @@ Tasks are deliberately split by what can be completed in code/CI and what requir
 
 ### Software tasks
 - [ ] Add detailed per-device capability report: CPU, RAM, adapter/vendor, driver visibility, backend availability and evidence source.
-- [ ] Add safe workload preflight checks for CPU and CUDA: memory estimate, minimum requirements, timeout and graceful fallback.
+- [x] Add conservative CPU/CUDA memory preflight checks and graceful CUDA fallback. Timeouts remain a future improvement.
 - [ ] Add a real local AI model loading path with model selection, explicit download/storage consent, memory checks and CPU fallback. Keep optional; do not bundle large model weights.
-- [ ] Add exportable local hardware compatibility report with schema/version and clear unknown/unavailable values.
-- [ ] Add report redaction and an explicit user review step before any optional sharing.
-- [ ] Add reproducible benchmark metadata: CACE version, OS, Python/PyTorch versions, backend, workload size and run conditions.
-- [ ] Add automated tests for missing OS tools, malformed command output, multiple adapters, no-GPU systems and CUDA-unavailable systems.
+- [x] Add exportable local hardware/benchmark report with schema version and explicit unavailable values.
+- [x] Restrict exported hardware fields and exclude diagnostic notes/host identifiers. Reports remain local; sharing is manual.
+- [x] Include OS, Python, hardware/backend and benchmark workload metadata. Exact source revision and run-condition capture remain future improvements.
+- [ ] Expand automated tests for missing OS tools, malformed command output, multiple adapters, no-GPU systems and CUDA-unavailable systems. Preflight and report schema tests are now included.
 - [ ] Add packaging/build automation for a Windows desktop release; retain a source-run option.
 - [ ] Add release documentation and a checksum for downloadable artifacts.
 
