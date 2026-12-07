@@ -96,7 +96,7 @@ python -m pip install -r requirements-ai.txt
 python -m pytest -q
 node --check web/app.js
 ```
-Tests cover Python code, browser integration contracts and the Windows portable package build. The CI matrix covers Windows, Linux and macOS software environments; it does not simulate physical GPUs or replace testing on real devices.
+Tests cover Python code, browser WebGPU timeout behavior, browser integration contracts and the Windows portable package build. The CI matrix covers Windows, Linux and macOS software environments; it does not simulate physical GPUs or replace testing on real devices.
 
 ## Privacy
 Browser analysis and local dashboard workloads run on the user's device. No accounts, analytics, cookies, telemetry endpoint or automatic upload are included. Review downloaded or manually submitted reports before sharing.
