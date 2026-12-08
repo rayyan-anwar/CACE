@@ -1,0 +1,31 @@
+{
+  "schema": "cace.device-validation",
+  "schema_version": "1.0",
+  "project_revision": "",
+  "tested_at_utc": "",
+  "tester": "",
+  "device": {
+    "manufacturer": "",
+    "model": "",
+    "os": "",
+    "os_version": "",
+    "cpu": "",
+    "ram_gb": null,
+    "gpu": "",
+    "gpu_driver": "",
+    "browser": "",
+    "browser_version": ""
+  },
+  "checks": {
+    "device_analysis": "not_tested",
+    "cpu_benchmark_correctness": "not_tested",
+    "cpu_benchmark_timeout": "not_tested",
+    "benchmark_cancellation": "not_tested",
+    "webgpu_adapter_detection": "not_tested",
+    "webgpu_benchmark": "not_tested",
+    "low_memory_recovery": "not_tested",
+    "thermal_throttling_observation": "not_tested"
+  },
+  "notes": "",
+  "evidence_files": []
+}
