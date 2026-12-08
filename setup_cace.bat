@@ -11,21 +11,35 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3,11) else 1)" >nul 2>nul
+REM Use the launcher's selected default Python. This also supports newer versions
+REM such as Python 3.13 when the legacy "py -3" selector resolves elsewhere.
+py -c "import sys; raise SystemExit(0 if sys.version_info >= (3,11) else 1)" >nul 2>nul
 if errorlevel 1 (
-  echo Python 3.11+ not found. Install Python 3.11 or newer, then rerun.
+  echo Python 3.11+ not found by the Python launcher.
+  echo Run "py -0p" to list installed interpreters and set the preferred version.
   pause
   exit /b 1
 )
-if not exist .venv py -3 -m venv .venv
+if not exist .venv py -m venv .venv
+if errorlevel 1 (
+  echo Could not create the virtual environment.
+  pause
+  exit /b 1
+)
 call .venv\Scripts\activate.bat
 python -m pip install --upgrade pip
+if errorlevel 1 exit /b 1
 echo Installing CPU-safe base dependencies...
-pip install -r requirements-cpu.txt
+python -m pip install -r requirements-cpu.txt
+if errorlevel 1 (
+  echo Dependency installation failed. Check your internet connection and Python version.
+  pause
+  exit /b 1
+)
 echo.
 echo Optional AI demo and safe .safetensors model loading dependencies:
 echo NVIDIA GPU is NOT required. CPU benchmarks work without PyTorch.
-echo Activate the venv, then run: pip install -r requirements-ai.txt
+echo Activate the venv, then run: python -m pip install -r requirements-ai.txt
 echo requirements-ai.txt uses the default PyTorch wheel. For NVIDIA CUDA, select a matching official PyTorch build instead:
 echo https://pytorch.org/get-started/locally/
 echo Select Windows / Pip / Python / a CUDA build supported by your NVIDIA driver.
