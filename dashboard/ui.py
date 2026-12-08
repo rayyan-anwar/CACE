@@ -2,9 +2,19 @@
 import streamlit as st
 import plotly.express as px
 import pandas as pd
+import psutil
 from core.hardware import detect_hardware
 from monitoring.metrics import system_metrics, gpu_metrics
 from benchmark.runner import run_matmul, run_vector
+
+
+MIN_BENCHMARK_AVAILABLE_BYTES = 768 * 1024 * 1024
+
+
+@st.cache_data(ttl=120, show_spinner=False)
+def cached_hardware_info():
+    """Avoid repeating native adapter scans and optional PyTorch discovery on every rerun."""
+    return detect_hardware()
 from ai_engine.accelerator import device_info, tensor_demo, load_safetensors_mlp, run_safetensors_demo
 from reports.export import export_report
 
@@ -29,7 +39,7 @@ def main():
                                            "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
-    hw = detect_hardware()
+    hw = cached_hardware_info()
 
     if page == "Overview":
         st.markdown('<div class="hero"><h1>Compute Analysis & Evaluation</h1><p class="muted">CPU-first performance workspace · GPU acceleration is optional</p></div>', unsafe_allow_html=True)
@@ -62,12 +72,17 @@ def main():
     elif page == "Benchmarks":
         st.title("Performance Benchmarks")
         st.caption("Measurements run locally. CPU is the default backend; NVIDIA CUDA is optional.")
-        size = st.slider("Square matrix dimension", 128, 2048, 512, 128)
-        repeats = st.select_slider("Timed repetitions", options=[1, 3, 5, 7], value=3)
-        timeout_seconds = st.number_input("Benchmark time limit (seconds)", 5, 600, 120, 15)
-        if st.button("▶ Run matrix benchmark", type="primary"):
+        available_bytes = psutil.virtual_memory().available
+        available_gb = available_bytes / 1024**3
+        st.metric("Available system RAM", f"{available_gb:.2f} GB")
+        if available_bytes < MIN_BENCHMARK_AVAILABLE_BYTES:
+            st.warning("Low-memory protection is active. CACE will pause new benchmarks until at least 768 MiB of RAM is available.")
+        size = st.slider("Square matrix dimension", 128, 1024, 256, 128)
+        repeats = st.select_slider("Timed repetitions", options=[1, 3, 5], value=1)
+        timeout_seconds = st.number_input("Benchmark time limit (seconds)", 5, 180, 45, 15)
+        if st.button("▶ Run matrix benchmark", type="primary", disabled=available_bytes < MIN_BENCHMARK_AVAILABLE_BYTES):
             try:
-                with st.spinner("Running CPU and available CUDA workloads…"):
+                with st.spinner("Running isolated CPU and available CUDA workloads…"):
                     result = run_matmul(size, repeats, try_cuda=hw.cuda_available,
                                         timeout_seconds=int(timeout_seconds))
                 st.session_state["last_benchmark"] = result
@@ -88,10 +103,10 @@ def main():
         st.divider()
         st.subheader("Vector processing")
         st.caption("CPU and CUDA results use the same element count and timed repetition count.")
-        vsize = st.select_slider("Vector elements", options=[100_000, 500_000, 1_000_000, 5_000_000], value=1_000_000)
-        if st.button("Run vector benchmark"):
+        vsize = st.select_slider("Vector elements", options=[100_000, 250_000, 500_000, 1_000_000], value=100_000)
+        if st.button("Run vector benchmark", disabled=psutil.virtual_memory().available < MIN_BENCHMARK_AVAILABLE_BYTES):
             try:
-                with st.spinner("Running CPU and available CUDA vector workloads…"):
+                with st.spinner("Running isolated CPU and available CUDA vector workloads…"):
                     vr = run_vector(vsize, repeats, try_cuda=hw.cuda_available,
                                     timeout_seconds=int(timeout_seconds))
                 st.session_state["last_vector"] = vr
@@ -111,9 +126,9 @@ def main():
         st.metric("PyTorch device", info.get("device", "Unavailable"))
         st.caption(f"PyTorch: {info.get('torch_version', 'not installed')}")
         st.write("Runs a randomly initialized local neural-network inference demonstration. It does not download a model.")
-        batch = st.number_input("Batch size", 1, 8192, 1024, step=256)
+        batch = st.number_input("Batch size", 1, 2048, 128, step=128)
         width = st.number_input("Input width", 8, 2048, 256, step=8)
-        if st.button("Run inference demo", type="primary"):
+        if st.button("Run inference demo", type="primary", disabled=psutil.virtual_memory().available < MIN_BENCHMARK_AVAILABLE_BYTES):
             try:
                 with st.spinner("Executing tensor inference…"):
                     st.json(tensor_demo(int(batch), int(width)))
@@ -184,6 +199,8 @@ def main():
     else:
         st.title("Settings")
         st.write("CACE MVP uses conservative workload limits and does not change drivers, clocks, power limits, or system settings.")
+        st.write("Dashboard hardware discovery is cached for 120 seconds to avoid repeating native scans and optional PyTorch checks on every interaction.")
+        st.write("New benchmarks and inference demos pause when available system RAM falls below 768 MiB.")
         st.write("Benchmark matrix limit: 4096 × 4096")
         st.write("Vector limit: 10,000,000 elements")
         st.write("Data retention: benchmark exports are saved locally only.")
