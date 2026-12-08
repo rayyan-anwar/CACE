@@ -1,6 +1,11 @@
 # Authorship and attribution
 
-**Project author and maintainer:** Rayyan Anwar
+**Project creator and maintainer:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/)  
+**GitHub:** https://github.com/rayyan-anwar  
+**LinkedIn:** https://www.linkedin.com/in/rayyananwar21/  
+**Project website:** https://rayyan-anwar.github.io/CACE/
+
+CACE public-facing materials identify Rayyan Anwar as the creator and maintainer. The creator credit appears in the browser experience, local dashboard, project documentation, social/share artwork and Windows installer publisher metadata.
 
 CACE source files and the portable source package carry the attribution:
 
