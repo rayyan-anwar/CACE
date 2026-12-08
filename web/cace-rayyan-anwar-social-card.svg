@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">CACE by Rayyan Anwar</title>
+  <desc id="desc">Compute Analysis and Evaluation, a CPU-first device intelligence and benchmarking platform created by Rayyan Anwar.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07101e"/><stop offset=".55" stop-color="#122642"/><stop offset="1" stop-color="#071521"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#79b7ff"/><stop offset="1" stop-color="#55e0cf"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#3b7ec7" stop-opacity=".42"/><stop offset="1" stop-color="#3b7ec7" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="930" cy="300" r="360" fill="url(#glow)"/>
+  <g fill="none" stroke="#75aee8" stroke-opacity=".25">
+    <circle cx="930" cy="300" r="210" stroke-width="2"/><circle cx="930" cy="300" r="165"/><circle cx="930" cy="300" r="120"/>
+    <path d="M720 300h420M930 90v420" stroke-dasharray="5 10"/>
+  </g>
+  <rect x="820" y="190" width="220" height="220" rx="48" fill="#122a47" stroke="#6da9e7" stroke-opacity=".7" transform="rotate(-8 930 300)"/>
+  <text x="930" y="330" text-anchor="middle" fill="url(#accent)" font-family="Arial,sans-serif" font-size="150" font-weight="700">C</text>
+  <g font-family="Arial,sans-serif">
+    <text x="84" y="112" fill="#66dfd0" font-size="18" font-weight="700" letter-spacing="6">BROWSER-FIRST COMPUTING LAB</text>
+    <text x="80" y="275" fill="#f4f8ff" font-size="104" font-weight="700" letter-spacing="-5">CACE</text>
+    <text x="86" y="328" fill="#b5c8e2" font-size="28" letter-spacing="2">COMPUTE ANALYSIS &amp; EVALUATION</text>
+    <path d="M86 374h460" stroke="url(#accent)" stroke-width="3"/>
+    <text x="86" y="438" fill="#f4f8ff" font-size="28" font-weight="700">Your device. Your data. Real performance.</text>
+    <text x="86" y="530" fill="#9fb5d0" font-size="19">CREATED &amp; MAINTAINED BY</text>
+    <text x="86" y="574" fill="#8fc0ff" font-size="34" font-weight="700">RAYYAN ANWAR</text>
+  </g>
+  <rect x="1060" y="530" width="72" height="5" rx="2.5" fill="url(#accent)"/>
+</svg>
