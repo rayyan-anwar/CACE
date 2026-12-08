@@ -6,6 +6,8 @@ import psutil
 from core.hardware import detect_hardware
 from monitoring.metrics import system_metrics, gpu_metrics
 from benchmark.runner import run_matmul, run_vector
+from ai_engine.accelerator import device_info, tensor_demo, load_safetensors_mlp, run_safetensors_demo
+from reports.export import export_report
 
 
 MIN_BENCHMARK_AVAILABLE_BYTES = 768 * 1024 * 1024
@@ -15,8 +17,6 @@ MIN_BENCHMARK_AVAILABLE_BYTES = 768 * 1024 * 1024
 def cached_hardware_info():
     """Avoid repeating native adapter scans and optional PyTorch discovery on every rerun."""
     return detect_hardware()
-from ai_engine.accelerator import device_info, tensor_demo, load_safetensors_mlp, run_safetensors_demo
-from reports.export import export_report
 
 st.set_page_config(page_title="CACE | Compute Analysis & Evaluation", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
