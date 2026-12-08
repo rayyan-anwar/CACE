@@ -62,8 +62,8 @@ jobs:
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
           $expanded = Join-Path $env:RUNNER_TEMP "inno-script-check"
           $script = Get-Content installer/CACE.iss -Raw
-          if ($script -notmatch '\.\.\\start_cace\.bat') { throw "Installer does not package start_cace.bat" }
-          if ($script -notmatch 'Filename: "\{app\}\\start_cace\.bat"') { throw "Dashboard shortcut does not use one-click launcher" }
+          if (!$script.Contains('Source: "..\start_cace.bat"')) { throw "Installer does not package start_cace.bat" }
+          if (!$script.Contains('Filename: "{app}\start_cace.bat"')) { throw "Dashboard shortcut does not use one-click launcher" }
 
   safe-model-test:
     runs-on: ubuntu-latest
