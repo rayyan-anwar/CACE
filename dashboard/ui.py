@@ -65,6 +65,10 @@ def main():
     }
     .hero h1 { margin:0 0 .35rem 0; }
     .hero p { margin:0; font-size:1rem; }
+    .creator-credit { margin: .25rem 0 1rem; padding: .7rem .8rem; border:1px solid rgba(111,157,214,.22); border-radius:10px; color:#9aacc7; font-size:.76rem; line-height:1.6; }
+    .creator-credit a, .creator-byline a { color:#9bc5ff; text-decoration:none; font-weight:700; }
+    .creator-credit a:hover, .creator-byline a:hover { text-decoration:underline; }
+    .creator-byline { margin-top:.8rem !important; color:#9aacc7; font-size:.82rem !important; }
     .muted { color:#a5b7d1; }
     div.stButton > button {
         border-radius:10px; min-height:2.7rem; font-weight:650;
@@ -92,13 +96,14 @@ def main():
     """, unsafe_allow_html=True)
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
+    st.sidebar.markdown('<div class="creator-credit">Created and maintained by<br><a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Rayyan Anwar ↗</a></div>', unsafe_allow_html=True)
     page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
     hw = cached_hardware_info()
 
     if page == "Overview":
-        st.markdown('<div class="hero"><h1>Compute Analysis & Evaluation</h1><p class="muted">CPU-first performance workspace · GPU acceleration is optional</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="hero"><h1>Compute Analysis & Evaluation</h1><p class="muted">CPU-first performance workspace · GPU acceleration is optional</p><p class="creator-byline">Created by <a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Rayyan Anwar ↗</a></p></div>', unsafe_allow_html=True)
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Active backend", hw.backend)
         c2.metric("Logical CPU cores", hw.logical_cores)
@@ -396,6 +401,8 @@ def main():
         st.write("Vector limit: 10,000,000 elements")
         st.write("Data retention: benchmark exports are saved locally only.")
         st.write("NVIDIA GPU and CUDA are not required. CACE runs CPU benchmarks without them. AMD/Intel/Apple adapters are inventoried where the OS exposes them; native GPU compute is not claimed unless a supported backend is available.")
+
+    st.markdown('<div style="margin-top:2.5rem;padding:1rem 0;border-top:1px solid rgba(116,151,198,.18);color:#9aacc7;font-size:.8rem;text-align:center">CACE · Created and maintained by <a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer" style="color:#9bc5ff;font-weight:700;text-decoration:none">Rayyan Anwar</a> · <a href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noopener noreferrer" style="color:#9bc5ff;text-decoration:none">Open source project</a></div>', unsafe_allow_html=True)
 
 
 if __name__ == "__main__":
