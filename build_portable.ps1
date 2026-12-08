@@ -7,19 +7,22 @@ New-Item -ItemType Directory -Force -Path $dist, $stage | Out-Null
 
 $items = @(
   "app.py", "README.md", "LICENSE", "AUTHORSHIP.md",
-  "requirements-cpu.txt", "setup_cace.bat", "run_cace.bat",
+  "requirements-cpu.txt", "setup_cace.bat", "run_cace.bat", "start_cace.bat",
   "ai_engine", "benchmark", "core", "cpu_engine", "cuda_engine",
   "dashboard", "monitoring", "reports", "web"
 )
 foreach ($item in $items) {
-  Copy-Item -Path (Join-Path $root $item) -Destination $stage -Recurse -Force
+  $source = Join-Path $root $item
+  if (-not (Test-Path $source)) { throw "Required release file is missing: $item" }
+  Copy-Item -Path $source -Destination $stage -Recurse -Force
 }
 @"
 CACE
 Project author: Rayyan Anwar
 Copyright (c) 2026 Rayyan Anwar
 
-Run setup_cace.bat, then run_cace.bat.
+Double-click start_cace.bat to create the CPU environment and launch the dashboard.
+Alternatively run setup_cace.bat, then run_cace.bat.
 This is a portable source bundle, not a signed native installer.
 "@ | Set-Content -Path (Join-Path $stage "CACE-AUTHOR.txt") -Encoding UTF8
 
