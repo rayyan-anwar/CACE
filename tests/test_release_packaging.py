@@ -19,3 +19,13 @@ def test_windows_setup_and_launcher_agree_on_python_versions():
         assert f"py -{version}" in setup
         assert f"py -{version}" in launcher
     assert "Python 3.11 or 3.12" in setup
+
+
+def test_beta_installer_includes_the_one_click_launcher_and_matching_version():
+    installer = (ROOT / "installer" / "CACE.iss").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8")
+    assert '#define AppVersion "0.1.0-beta"' in installer
+    assert '"..\\start_cace.bat"' in installer
+    assert 'Filename: "{app}\\start_cace.bat"' in installer
+    assert "CACE-Setup-0.1.0-beta-unsigned.exe" in workflow
+    assert "Python 3.11 or 3.12" in installer
