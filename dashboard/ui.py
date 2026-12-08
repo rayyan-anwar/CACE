@@ -8,6 +8,7 @@ from monitoring.metrics import system_metrics, gpu_metrics
 from benchmark.runner import run_matmul, run_vector
 from ai_engine.accelerator import device_info, tensor_demo, load_safetensors_mlp, run_safetensors_demo
 from reports.export import export_report
+from core.workload_advisor import PROFILES, assess_workload
 
 
 MIN_BENCHMARK_AVAILABLE_BYTES = 768 * 1024 * 1024
@@ -87,7 +88,7 @@ def main():
     """, unsafe_allow_html=True)
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
-    page = st.sidebar.radio("WORKSPACE", ["Overview", "Benchmarks", "AI Accelerator",
+    page = st.sidebar.radio("WORKSPACE", ["Overview", "Workload Advisor", "Benchmarks", "AI Accelerator",
                                            "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
@@ -120,6 +121,30 @@ def main():
         a, b = st.columns(2)
         a.metric("CPU utilization", f"{m['cpu_percent']}%")
         b.metric("RAM utilization", f"{m['ram_percent']}%")
+
+    elif page == "Workload Advisor":
+        st.title("Workload Readiness Advisor")
+        st.caption("Estimate which common workloads suit this device. Results are conservative guidance, not a benchmark or compatibility guarantee.")
+        workload = st.selectbox("Choose a workload", list(PROFILES))
+        assessment = assess_workload(workload, hw.ram_total_gb, hw.logical_cores, hw.cuda_available)
+        if assessment["level"] == "good":
+            st.success(assessment["status"])
+        elif assessment["level"] == "caution":
+            st.warning(assessment["status"])
+        else:
+            st.error(assessment["status"])
+        a, b, c = st.columns(3)
+        a.metric("Detected RAM", str(assessment["detected_ram_gb"]) + " GB")
+        b.metric("Logical CPU cores", assessment["logical_cores"])
+        c.metric("Minimum RAM guidance", str(assessment["minimum_ram_gb"]) + " GB")
+        st.subheader("What this estimate means")
+        st.write(assessment["notes"][0])
+        st.caption(assessment["notes"][1])
+        st.write("Recommended RAM: " + str(assessment["recommended_ram_gb"]) + " GB")
+        st.write("Minimum logical cores used by this estimate: " + str(assessment["minimum_logical_cores"]))
+        for note in assessment["notes"][2:]:
+            st.info(note)
+        st.caption("CACE does not install software, download models, change system settings or claim GPU acceleration based only on adapter detection.")
 
     elif page == "Benchmarks":
         st.title("Performance Benchmarks")
