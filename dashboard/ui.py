@@ -9,6 +9,7 @@ from benchmark.runner import run_matmul, run_vector
 from ai_engine.accelerator import device_info, tensor_demo, load_safetensors_mlp, run_safetensors_demo
 from reports.export import export_report
 from core.device_intelligence import SOFTWARE_PROFILES, assess_software, compare_devices, estimate_model_memory, health_status
+from reports.history import load_history, save_history
 from core.workload_advisor import PROFILES as WORKLOAD_PROFILES, assess_workload
 
 
@@ -89,7 +90,7 @@ def main():
     """, unsafe_allow_html=True)
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
-    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
+    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
     hw = cached_hardware_info()
@@ -215,6 +216,21 @@ def main():
         st.write("Logical-core difference: " + str(comparison["logical_core_difference"]))
         st.info(comparison["note"])
 
+    elif page == "Benchmark History":
+        st.title("Benchmark History")
+        records = load_history()
+        if records:
+            st.caption("Last " + str(len(records)) + " runs stored locally on this computer. Maximum 100 records.")
+            rows = []
+            for record in records:
+                for item in record.get("results", []):
+                    rows.append({"Time": record.get("timestamp"), "Type": record.get("kind"), "Backend": item.get("backend"), "GFLOPS": item.get("gflops"), "Elements/sec": item.get("elements_per_second")})
+            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            st.download_button("Export history JSON", data=__import__("json").dumps(records, indent=2), file_name="cace-benchmark-history.json", mime="application/json")
+        else:
+            st.info("No benchmark history yet. Run a matrix or vector benchmark to create a local record.")
+        st.caption("History stays in the local user profile and is not uploaded.")
+
     elif page == "Benchmarks":
         st.title("Performance Benchmarks")
         st.caption("Measurements run locally. CPU is the default backend; NVIDIA CUDA is optional.")
@@ -232,6 +248,7 @@ def main():
                     result = run_matmul(size, repeats, try_cuda=hw.cuda_available,
                                         timeout_seconds=int(timeout_seconds))
                 st.session_state["last_benchmark"] = result
+                save_history("matrix", result, hw.__dict__)
             except (TimeoutError, MemoryError, ValueError) as exc:
                 st.session_state.pop("last_benchmark", None)
                 st.error(str(exc))
@@ -256,6 +273,7 @@ def main():
                     vr = run_vector(vsize, repeats, try_cuda=hw.cuda_available,
                                     timeout_seconds=int(timeout_seconds))
                 st.session_state["last_vector"] = vr
+                save_history("vector", vr, hw.__dict__)
             except (TimeoutError, MemoryError, ValueError) as exc:
                 st.session_state.pop("last_vector", None)
                 st.error(str(exc))
