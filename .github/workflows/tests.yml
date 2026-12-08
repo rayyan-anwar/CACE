@@ -38,8 +38,17 @@ jobs:
         shell: pwsh
         run: |
           ./build_portable.ps1
-          if (!(Test-Path dist/CACE-portable-source.zip)) { throw "Portable ZIP missing" }
-          if (!(Test-Path dist/CACE-portable-source.zip.sha256)) { throw "SHA-256 file missing" }
+          $zip = "dist/CACE-portable-source.zip"
+          $checksum = "dist/CACE-portable-source.zip.sha256"
+          if (!(Test-Path $zip)) { throw "Portable ZIP missing" }
+          if (!(Test-Path $checksum)) { throw "SHA-256 file missing" }
+          $actual = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = (Get-Content $checksum).Split(" ")[0]
+          if ($actual -ne $expected) { throw "Portable ZIP SHA-256 mismatch" }
+          $expanded = Join-Path $env:RUNNER_TEMP "cace-portable-check"
+          Expand-Archive -LiteralPath $zip -DestinationPath $expanded -Force
+          if (!(Test-Path (Join-Path $expanded "start_cace.bat"))) { throw "One-click launcher missing from portable ZIP" }
+          if (!(Test-Path (Join-Path $expanded "app.py"))) { throw "Dashboard entry point missing from portable ZIP" }
 
       - name: Build unsigned Inno Setup installer
         if: runner.os == 'Windows' && matrix.python-version == '3.11'
