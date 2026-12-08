@@ -23,8 +23,11 @@ def save_history(kind: str, result: dict, hardware: dict) -> Path:
         "hardware": {key: hardware.get(key) for key in ("cpu_model", "logical_cores", "ram_total_gb", "gpu_name", "backend")},
         "results": result.get("results", []),
     })
-    HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
-    HISTORY_PATH.write_text(json.dumps(records[-MAX_RECORDS:], indent=2, default=str), encoding="utf-8")
+    try:
+        HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
+        HISTORY_PATH.write_text(json.dumps(records[-MAX_RECORDS:], indent=2, default=str), encoding="utf-8")
+    except OSError:
+        return None
     return HISTORY_PATH
 
 def load_history() -> list:
