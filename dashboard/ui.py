@@ -25,12 +25,64 @@ st.set_page_config(page_title="CACE | Compute Analysis & Evaluation", page_icon=
 def main():
     st.markdown("""
     <style>
-    .stApp {background: linear-gradient(135deg,#080d18 0%,#101a2b 55%,#0b1220 100%); color:#e7edf7;}
-    [data-testid="stSidebar"] {background:#0b1322;}
-    div[data-testid="stMetric"] {background:#121f33;border:1px solid #233653;padding:16px;border-radius:12px;}
-    .hero {padding:22px 26px;border:1px solid #263b5c;border-radius:16px;
-           background:linear-gradient(100deg,#14243d,#101a2d);margin-bottom:18px;}
-    .muted {color:#93a7c5;}
+    :root { color-scheme: dark; }
+    .stApp {
+        background:
+          radial-gradient(ellipse at 8% 0%, rgba(38,104,180,.20), transparent 34%),
+          radial-gradient(ellipse at 96% 8%, rgba(22,163,160,.12), transparent 30%),
+          linear-gradient(145deg,#080d18 0%,#101a2b 56%,#0b1220 100%);
+        color:#e8eef8;
+    }
+    [data-testid="stHeader"] { background:rgba(8,13,24,.72); }
+    [data-testid="stSidebar"] {
+        background:linear-gradient(180deg,#0b1424 0%,#0b1220 100%);
+        border-right:1px solid rgba(116,151,198,.16);
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        padding: .48rem .65rem; border-radius:9px; transition:background .18s ease,color .18s ease;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:rgba(73,129,202,.16); }
+    .block-container { max-width:1440px; padding-top:2rem; padding-bottom:3rem; }
+    h1,h2,h3 { letter-spacing:-.025em; color:#f4f7fc; }
+    h1 { font-weight:750; }
+    .stCaption, [data-testid="stCaptionContainer"] { color:#9aacc7; }
+    div[data-testid="stMetric"] {
+        background:linear-gradient(145deg,rgba(24,42,68,.94),rgba(16,29,48,.94));
+        border:1px solid rgba(104,143,193,.24); padding:16px 18px; border-radius:14px;
+        box-shadow:0 8px 24px rgba(0,0,0,.12); min-height:112px;
+    }
+    [data-testid="stMetricLabel"] { color:#a9bad2; font-size:.84rem; }
+    [data-testid="stMetricValue"] { color:#f3f7ff; font-weight:720; }
+    .hero {
+        padding:28px 30px; border:1px solid rgba(111,157,214,.28); border-radius:18px;
+        background:linear-gradient(112deg,rgba(25,52,86,.96),rgba(15,29,49,.94));
+        margin-bottom:22px; box-shadow:0 16px 38px rgba(0,0,0,.18);
+    }
+    .hero h1 { margin:0 0 .35rem 0; }
+    .hero p { margin:0; font-size:1rem; }
+    .muted { color:#a5b7d1; }
+    div.stButton > button {
+        border-radius:10px; min-height:2.7rem; font-weight:650;
+        border:1px solid rgba(112,157,214,.34); transition:transform .16s ease,box-shadow .16s ease;
+    }
+    div.stButton > button:hover { transform:translateY(-1px); box-shadow:0 7px 18px rgba(0,0,0,.2); }
+    div.stButton > button[kind="primary"] {
+        background:linear-gradient(105deg,#2563eb,#0f9eaa); color:white; border:0;
+    }
+    [data-testid="stDataFrame"], [data-testid="stTable"] {
+        border:1px solid rgba(104,143,193,.2); border-radius:12px; overflow:hidden;
+    }
+    [data-testid="stAlert"] { border-radius:12px; }
+    hr { border-color:rgba(116,151,198,.18); }
+    @media (max-width: 760px) {
+        .block-container { padding:1rem .8rem 2rem; }
+        .hero { padding:20px; }
+        .hero h1 { font-size:1.7rem; }
+        div[data-testid="stMetric"] { padding:12px; min-height:96px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+    }
     </style>
     """, unsafe_allow_html=True)
     st.sidebar.markdown("# ⚡ CACE")
@@ -152,12 +204,15 @@ def main():
         if metadata:
             st.json(metadata)
             model_batch = st.number_input("Inference batch", 1, 4096, 1, key="safe-model-batch")
-            if st.button("Run loaded model", key="run-safe-model"):
+            if st.button("Run loaded model", key="run-safe-model",
+                          disabled=psutil.virtual_memory().available < MIN_BENCHMARK_AVAILABLE_BYTES):
                 try:
                     st.json(run_safetensors_demo(st.session_state["cace_safe_model"],
                                                  metadata["input_width"], int(model_batch)))
                 except Exception as exc:
                     st.error(str(exc))
+            if psutil.virtual_memory().available < MIN_BENCHMARK_AVAILABLE_BYTES:
+                st.warning("Low-memory protection is active. Loaded-model inference is paused until at least 768 MiB of RAM is available.")
             if st.button("Unload model from memory", key="unload-safe-model"):
                 st.session_state.pop("cace_safe_model", None)
                 st.session_state.pop("cace_safe_model_metadata", None)
