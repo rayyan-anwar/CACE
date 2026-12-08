@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Rayyan Anwar
 import json
+from pathlib import Path
 import streamlit as st
 import plotly.express as px
 import pandas as pd
@@ -141,7 +142,29 @@ def main():
                 st.success(component + " pressure: normal")
         for recommendation in health["recommendations"]:
             st.info(recommendation)
-        st.caption("Temperature, battery and storage health are not reported unless a supported sensor source is available. CPU/RAM readings are a live snapshot, not a hardware fault diagnosis.")
+        st.subheader("Storage snapshot")
+        try:
+            disk = psutil.disk_usage(str(Path.home()))
+            a, b = st.columns(2)
+            a.metric("Free disk space", str(round(disk.free / 1024**3, 2)) + " GB")
+            b.metric("Disk usage", str(disk.percent) + "%")
+            if disk.percent >= 90:
+                st.warning("Disk space is running low. Review large files before starting heavy workloads.")
+        except (OSError, PermissionError):
+            st.caption("Storage information is unavailable for the current user path.")
+        st.subheader("Top memory-consuming processes")
+        processes = []
+        for process in psutil.process_iter(["pid", "name", "memory_percent"]):
+            try:
+                item = process.info
+                processes.append({"PID": item["pid"], "Process": item["name"] or "Unknown", "RAM %": round(item["memory_percent"] or 0, 2)})
+            except (psutil.Error, TypeError):
+                continue
+        if processes:
+            st.dataframe(pd.DataFrame(sorted(processes, key=lambda item: item["RAM %"], reverse=True)[:5]), use_container_width=True, hide_index=True)
+        else:
+            st.caption("Process details are unavailable. Some operating systems restrict process inspection.")
+        st.caption("CPU/RAM readings are live snapshots, not a hardware fault diagnosis. CACE only recommends actions; it never terminates processes or changes system settings automatically.")
 
     elif page == "Workload Advisor":
         st.title("Workload Readiness Advisor")
