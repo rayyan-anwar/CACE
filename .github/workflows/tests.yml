@@ -29,6 +29,8 @@ jobs:
         run: python -m compileall -q ai_engine benchmark core cpu_engine cuda_engine dashboard monitoring reports
       - name: Check browser JavaScript syntax
         run: node --check web/app.js
+      - name: Test WebGPU initialization deadlines
+        run: node --test tests/test_webgpu_timeout.mjs
       - name: Run tests
         run: python -m pytest -q
       - name: Build and verify portable Windows package
