@@ -11,7 +11,7 @@ CACE is an open-source, browser-first computing analysis platform with an option
 
 - **[Download the complete repository as ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip)**
 - [Browse source code](https://github.com/rayyan-anwar/CACE)
-- Published GitHub releases include a portable Windows source ZIP and SHA-256 checksum. The installer workflow also builds an **unsigned** Windows setup executable and checksum; Python 3.11+ is required.
+- Published GitHub releases attach a portable Windows source ZIP and SHA-256 checksum. The Inno Setup script is available for manual packaging; any resulting installer is **unsigned** unless separately code-signed.
 
 ### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
@@ -21,12 +21,12 @@ CACE is an open-source, browser-first computing analysis platform with an option
 The browser version uses browser-visible APIs. CPU vector-add runs in a cancellable Web Worker with a 45-second hard timeout. WebGPU adapter/device initialization and submissions share a 45-second deadline; the device is released on timeout. A browser cannot inspect every physical hardware property or execute CUDA.
 
 ### Local Python dashboard
-1. Install Python 3.11 or newer.
-2. Download and extract the ZIP.
+1. Install Python 3.11 or 3.12 and the Windows Python Launcher.
+2. Download and extract the portable ZIP or repository ZIP.
 3. On Windows, double-click `start_cace.bat`. It creates a Python 3.11/3.12 virtual environment, installs CPU dependencies only when missing, and starts the dashboard. Keep its terminal window open while using CACE.
 4. For optional safe local model inference, activate `.venv` and install `requirements-ai.txt`.
 
-The one-click launcher is local hosting, not public cloud hosting. CACE is available while your computer and launcher are running; no NVIDIA GPU or CUDA is required for CPU mode.
+The portable release ZIP includes `start_cace.bat`. The one-click launcher is local hosting, not public cloud hosting. CACE is available while your computer and launcher are running; no NVIDIA GPU or CUDA is required for CPU mode.
 
 The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`; AMD, Intel and Apple adapters are inventoried but are not treated as CUDA devices. CPU workloads remain the fallback.
 
@@ -110,7 +110,7 @@ python -m pip install -r requirements-ai.txt
 python -m pytest -q
 node --check web/app.js
 ```
-Tests cover Python code, browser WebGPU timeout behavior, browser integration contracts and the Windows portable package build. The CI matrix covers Windows, Linux and macOS software environments; it does not simulate physical GPUs or replace testing on real devices.
+Tests cover Python code, browser WebGPU timeout behavior, browser integration contracts and the Windows portable package build. The release ZIP includes `start_cace.bat`; verify the downloaded artifact on a clean Windows machine before calling the release production-ready. The CI matrix covers Windows, Linux and macOS software environments; it does not simulate physical GPUs or replace testing on real devices.
 
 ## Privacy
 Browser analysis and local dashboard workloads run on the user's device. No accounts, analytics, cookies, telemetry endpoint or automatic upload are included. Review downloaded or manually submitted reports before sharing.
