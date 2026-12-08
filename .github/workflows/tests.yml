@@ -39,6 +39,16 @@ jobs:
           if (!(Test-Path dist/CACE-portable-source.zip)) { throw "Portable ZIP missing" }
           if (!(Test-Path dist/CACE-portable-source.zip.sha256)) { throw "SHA-256 file missing" }
 
+      - name: Build unsigned Inno Setup installer
+        if: runner.os == 'Windows' && matrix.python-version == '3.11'
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
+          & $compiler installer/CACE.iss
+          if (!(Test-Path dist/CACE-Setup-1.0.0-unsigned.exe)) { throw "Installer output missing" }
+
   safe-model-test:
     runs-on: ubuntu-latest
     steps:
