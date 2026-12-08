@@ -34,7 +34,8 @@ The local dashboard uses native operating-system tools where available to list g
 - Responsive desktop, tablet and mobile website.
 - Browser capability profile and local CPU benchmark.
 - Optional WebGPU vector-add benchmark.
-- Median, best and worst execution time, throughput and correctness checksum.
+- Median, best and worst execution time, throughput, checksum and full-result correctness validation for browser CPU/WebGPU vector-add runs.
+- Cancellable browser CPU and WebGPU benchmarks with bounded execution deadlines.
 - Downloadable JSON browser benchmark report.
 - Local Python dashboard for CPU/CUDA benchmarks, system monitoring, a PyTorch inference demo and optional safe local model inference.
 - Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
