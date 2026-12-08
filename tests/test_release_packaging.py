@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Rayyan Anwar
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_portable_bundle_contains_the_documented_one_click_launcher():
+    script = (ROOT / "build_portable.ps1").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert '"start_cace.bat"' in script
+    assert "double-click `start_cace.bat`" in readme
+
+
+def test_windows_setup_and_launcher_agree_on_python_versions():
+    setup = (ROOT / "setup_cace.bat").read_text(encoding="utf-8")
+    launcher = (ROOT / "start_cace.bat").read_text(encoding="utf-8")
+    for version in ("3.12", "3.11"):
+        assert f"py -{version}" in setup
+        assert f"py -{version}" in launcher
+    assert "Python 3.11 or 3.12" in setup

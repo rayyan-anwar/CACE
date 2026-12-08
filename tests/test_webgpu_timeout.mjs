@@ -21,8 +21,10 @@ function loadBenchmark({ gpu, secure = true }) {
     clearTimeout,
     Float32Array,
     performance,
+    activeGpuCancel: null,
   };
-  return vm.runInNewContext(`${functionSource}; gpuBenchmark;`, context);
+  const benchmark = vm.runInNewContext(`${functionSource}; const run = gpuBenchmark; run.cancel = () => activeGpuCancel?.(); run;`, context);
+  return benchmark;
 }
 
 test("WebGPU adapter initialization obeys the hard deadline", async () => {
@@ -53,4 +55,13 @@ test("WebGPU reports unsupported contexts without attempting adapter creation", 
   });
   await assert.rejects(benchmark(16, 1, 10), /WebGPU is not available/);
   assert.equal(requested, false);
+});
+
+
+test("WebGPU benchmark can be cancelled while waiting for an adapter", async () => {
+  const benchmark = loadBenchmark({ gpu: { requestAdapter: () => new Promise(() => {}) } });
+  const pending = benchmark(16, 1, 1000);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  benchmark.cancel();
+  await assert.rejects(pending, /Benchmark cancelled by user/);
 });

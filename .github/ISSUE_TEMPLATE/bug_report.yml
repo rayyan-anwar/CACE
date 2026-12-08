@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a reproducible problem in CACE
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include passwords, API keys, personal data or unredacted device reports."
+  - type: input
+    id: version
+    attributes:
+      label: CACE version or commit
+      placeholder: "v0.1.0-beta or commit SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did it happen?
+      options:
+        - Browser app
+        - Python dashboard
+        - Windows launcher or setup
+        - CPU benchmark
+        - WebGPU benchmark
+        - Report export
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, browser/runtime and relevant driver version
+      placeholder: "Windows 11, Chrome 158, AMD driver version..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide the smallest repeatable sequence.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and error
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmation
+      options:
+        - label: I removed secrets and personal information from logs and screenshots.
+          required: true
