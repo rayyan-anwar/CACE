@@ -1,4 +1,6 @@
 # Copyright (c) 2026 Rayyan Anwar
+import json
+from pathlib import Path
 import streamlit as st
 import plotly.express as px
 import pandas as pd
@@ -8,6 +10,9 @@ from monitoring.metrics import system_metrics, gpu_metrics
 from benchmark.runner import run_matmul, run_vector
 from ai_engine.accelerator import device_info, tensor_demo, load_safetensors_mlp, run_safetensors_demo
 from reports.export import export_report
+from core.device_intelligence import SOFTWARE_PROFILES, assess_software, compare_devices, estimate_model_memory, health_status
+from reports.history import load_history, save_history
+from core.workload_advisor import PROFILES as WORKLOAD_PROFILES, assess_workload
 
 
 MIN_BENCHMARK_AVAILABLE_BYTES = 768 * 1024 * 1024
@@ -87,8 +92,7 @@ def main():
     """, unsafe_allow_html=True)
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
-    page = st.sidebar.radio("WORKSPACE", ["Overview", "Benchmarks", "AI Accelerator",
-                                           "Monitoring", "Diagnostics", "Settings"])
+    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
     hw = cached_hardware_info()
@@ -121,6 +125,136 @@ def main():
         a.metric("CPU utilization", f"{m['cpu_percent']}%")
         b.metric("RAM utilization", f"{m['ram_percent']}%")
 
+    elif page == "Device Health":
+        st.title("Device Health Center")
+        metrics = system_metrics()
+        health = health_status(metrics["cpu_percent"], metrics["ram_percent"])
+        a, b, c = st.columns(3)
+        a.metric("CPU utilization", str(metrics["cpu_percent"]) + "%")
+        b.metric("RAM utilization", str(metrics["ram_percent"]) + "%")
+        c.metric("Available RAM", str(round(psutil.virtual_memory().available / 1024**3, 2)) + " GB")
+        for component, status in (("CPU", health["cpu"]), ("RAM", health["ram"])):
+            if status == "high":
+                st.error(component + " pressure: high")
+            elif status == "elevated":
+                st.warning(component + " pressure: elevated")
+            else:
+                st.success(component + " pressure: normal")
+        for recommendation in health["recommendations"]:
+            st.info(recommendation)
+        st.subheader("Storage snapshot")
+        try:
+            disk = psutil.disk_usage(str(Path.home()))
+            a, b = st.columns(2)
+            a.metric("Free disk space", str(round(disk.free / 1024**3, 2)) + " GB")
+            b.metric("Disk usage", str(disk.percent) + "%")
+            if disk.percent >= 90:
+                st.warning("Disk space is running low. Review large files before starting heavy workloads.")
+        except (OSError, PermissionError):
+            st.caption("Storage information is unavailable for the current user path.")
+        st.subheader("Top memory-consuming processes")
+        processes = []
+        for process in psutil.process_iter(["pid", "name", "memory_percent"]):
+            try:
+                item = process.info
+                processes.append({"PID": item["pid"], "Process": item["name"] or "Unknown", "RAM %": round(item["memory_percent"] or 0, 2)})
+            except (psutil.Error, TypeError):
+                continue
+        if processes:
+            st.dataframe(pd.DataFrame(sorted(processes, key=lambda item: item["RAM %"], reverse=True)[:5]), use_container_width=True, hide_index=True)
+        else:
+            st.caption("Process details are unavailable. Some operating systems restrict process inspection.")
+        st.caption("CPU/RAM readings are live snapshots, not a hardware fault diagnosis. CACE only recommends actions; it never terminates processes or changes system settings automatically.")
+
+    elif page == "Workload Advisor":
+        st.title("Workload Readiness Advisor")
+        workload = st.selectbox("Choose workload", list(WORKLOAD_PROFILES))
+        assessment = assess_workload(workload, hw.ram_total_gb, hw.logical_cores, hw.cuda_available)
+        if assessment["level"] == "good":
+            st.success(assessment["status"])
+        elif assessment["level"] == "caution":
+            st.warning(assessment["status"])
+        else:
+            st.error(assessment["status"])
+        a, b, c = st.columns(3)
+        a.metric("System RAM", str(hw.ram_total_gb) + " GB")
+        b.metric("Logical CPU cores", hw.logical_cores)
+        c.metric("Minimum RAM", str(assessment["minimum_ram_gb"]) + " GB")
+        st.write(assessment["notes"][0])
+        st.caption(assessment["notes"][1])
+        for note in assessment["notes"][2:]:
+            st.info(note)
+
+    elif page == "AI Model Estimator":
+        st.title("AI Model Memory Estimator")
+        st.caption("Estimate model-weight memory before downloading or loading a model.")
+        parameters = st.number_input("Model parameters (billions)", min_value=0.1, max_value=2000.0, value=7.0, step=0.5)
+        quantization = st.selectbox("Weight precision", [4, 8, 16, 32], index=0, format_func=lambda bits: str(bits) + "-bit")
+        estimate = estimate_model_memory(parameters, quantization)
+        a, b, c = st.columns(3)
+        a.metric("Weights estimate", str(estimate["weights_gb"]) + " GB")
+        b.metric("With 25% headroom", str(estimate["estimated_total_gb"]) + " GB")
+        c.metric("Detected system RAM", str(hw.ram_total_gb) + " GB")
+        if estimate["estimated_total_gb"] <= hw.ram_total_gb * 0.7:
+            st.success("Estimated weights plus headroom fit within a conservative share of system RAM.")
+        else:
+            st.warning("This estimate exceeds the conservative system-RAM budget. Loading may fail or force heavy swapping.")
+        st.info(estimate["caveat"])
+        st.caption("This is not a model compatibility guarantee. KV cache, context length, runtime, OS use and GPU memory are not included.")
+
+    elif page == "Software Checker":
+        st.title("Software Compatibility Checker")
+        selected = st.selectbox("Select software or workload", [profile.name for profile in SOFTWARE_PROFILES])
+        profile = next(item for item in SOFTWARE_PROFILES if item.name == selected)
+        result = assess_software(profile, hw.ram_total_gb, hw.logical_cores)
+        if result["status"] == "Good starting point":
+            st.success(result["status"])
+        elif result["status"] == "Possible with constraints":
+            st.warning(result["status"])
+        else:
+            st.error(result["status"])
+        a, b, c = st.columns(3)
+        a.metric("Detected RAM", str(hw.ram_total_gb) + " GB")
+        b.metric("Recommended RAM", str(result["recommended_ram_gb"]) + " GB")
+        c.metric("Logical CPU cores", hw.logical_cores)
+        st.write(result["note"])
+        st.caption("Rule-based guidance only. It does not install software or verify exact vendor-specific system requirements.")
+
+    elif page == "Device Compare":
+        st.title("Device Comparison")
+        st.caption("Compare this device with another device using figures you enter.")
+        a, b = st.columns(2)
+        with a:
+            st.subheader("This device")
+            st.metric("RAM", str(hw.ram_total_gb) + " GB")
+            st.metric("Logical cores", hw.logical_cores)
+        with b:
+            st.subheader("Other device")
+            other_ram = st.number_input("Other device RAM (GB)", min_value=0.5, max_value=4096.0, value=8.0, step=0.5)
+            other_cores = st.number_input("Other device logical cores", min_value=1, max_value=512, value=4)
+        comparison = compare_devices(
+            {"ram_gb": hw.ram_total_gb, "logical_cores": hw.logical_cores},
+            {"ram_gb": other_ram, "logical_cores": other_cores},
+        )
+        st.write("RAM difference: " + str(comparison["ram_difference_gb"]) + " GB")
+        st.write("Logical-core difference: " + str(comparison["logical_core_difference"]))
+        st.info(comparison["note"])
+
+    elif page == "Benchmark History":
+        st.title("Benchmark History")
+        records = load_history()
+        if records:
+            st.caption("Last " + str(len(records)) + " runs stored locally on this computer. Maximum 100 records.")
+            rows = []
+            for record in records:
+                for item in record.get("results", []):
+                    rows.append({"Time": record.get("timestamp"), "Type": record.get("kind"), "Backend": item.get("backend"), "GFLOPS": item.get("gflops"), "Elements/sec": item.get("elements_per_second")})
+            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            st.download_button("Export history JSON", data=json.dumps(records, indent=2), file_name="cace-benchmark-history.json", mime="application/json")
+        else:
+            st.info("No benchmark history yet. Run a matrix or vector benchmark to create a local record.")
+        st.caption("History stays in the local user profile and is not uploaded.")
+
     elif page == "Benchmarks":
         st.title("Performance Benchmarks")
         st.caption("Measurements run locally. CPU is the default backend; NVIDIA CUDA is optional.")
@@ -138,6 +272,7 @@ def main():
                     result = run_matmul(size, repeats, try_cuda=hw.cuda_available,
                                         timeout_seconds=int(timeout_seconds))
                 st.session_state["last_benchmark"] = result
+                save_history("matrix", result, hw.__dict__)
             except (TimeoutError, MemoryError, ValueError) as exc:
                 st.session_state.pop("last_benchmark", None)
                 st.error(str(exc))
@@ -162,6 +297,7 @@ def main():
                     vr = run_vector(vsize, repeats, try_cuda=hw.cuda_available,
                                     timeout_seconds=int(timeout_seconds))
                 st.session_state["last_vector"] = vr
+                save_history("vector", vr, hw.__dict__)
             except (TimeoutError, MemoryError, ValueError) as exc:
                 st.session_state.pop("last_vector", None)
                 st.error(str(exc))
