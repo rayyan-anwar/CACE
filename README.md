@@ -34,6 +34,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Median, best and worst execution time, throughput and correctness checksum.
 - Downloadable JSON browser benchmark report.
 - Local Python dashboard for CPU/CUDA benchmarks, system monitoring, a PyTorch inference demo and optional safe local model inference.
+- Workload Readiness Advisor with conservative RAM/CPU estimates for productivity, development, data analysis, creative work, video editing and local AI model classes. It does not claim guaranteed compatibility or infer unsupported GPU compute.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
 - Conservative CPU/CUDA memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU and optional CUDA benchmark workers.
 - Versioned, privacy-filtered local compatibility and benchmark reports.
