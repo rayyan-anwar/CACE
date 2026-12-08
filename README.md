@@ -34,10 +34,19 @@ The local dashboard uses native operating-system tools where available to list g
 - Median, best and worst execution time, throughput and correctness checksum.
 - Downloadable JSON browser benchmark report.
 - Local Python dashboard for CPU/CUDA benchmarks, system monitoring, a PyTorch inference demo and optional safe local model inference.
+- Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
+- Local benchmark history capped at 100 records, stored under the user's home directory and exportable as JSON.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
 - Conservative CPU/CUDA memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU and optional CUDA benchmark workers.
 - Versioned, privacy-filtered local compatibility and benchmark reports.
 - Portable Windows source ZIP build and SHA-256 checksum automation for published GitHub releases.
+
+## Device intelligence limitations
+- Health status is based on live CPU/RAM utilization only; it is not a hardware fault diagnosis and does not currently claim battery, temperature, fan or SSD health when sensor data is unavailable.
+- Software and workload checks are transparent heuristics, not vendor-certified compatibility checks.
+- AI model memory estimates cover weights plus a 25% planning margin only; KV cache, runtime overhead, OS use and exact engine requirements vary.
+- Device comparison uses user-entered RAM and logical-core counts only; it is not a performance ranking.
+- Benchmark history is local to the current user profile, bounded to 100 records, and is not synced between devices.
 
 ## Honest limitations
 - Browser benchmarks are indicative, not laboratory-grade. Background load, throttling, thermal state and power settings affect results.
