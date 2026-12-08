@@ -50,7 +50,7 @@ jobs:
           if (!(Test-Path (Join-Path $expanded "start_cace.bat"))) { throw "One-click launcher missing from portable ZIP" }
           if (!(Test-Path (Join-Path $expanded "app.py"))) { throw "Dashboard entry point missing from portable ZIP" }
 
-      - name: Build unsigned Inno Setup installer
+      - name: Build and verify unsigned beta installer
         if: runner.os == 'Windows' && matrix.python-version == '3.11'
         shell: pwsh
         run: |
@@ -58,7 +58,12 @@ jobs:
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
           & $compiler installer/CACE.iss
-          if (!(Test-Path dist/CACE-Setup-1.0.0-unsigned.exe)) { throw "Installer output missing" }
+          $installer = "dist/CACE-Setup-0.1.0-beta-unsigned.exe"
+          if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
+          $expanded = Join-Path $env:RUNNER_TEMP "inno-script-check"
+          $script = Get-Content installer/CACE.iss -Raw
+          if (!$script.Contains('Source: "..\start_cace.bat"')) { throw "Installer does not package start_cace.bat" }
+          if (!$script.Contains('Filename: "{app}\start_cace.bat"')) { throw "Dashboard shortcut does not use one-click launcher" }
 
   safe-model-test:
     runs-on: ubuntu-latest

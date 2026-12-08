@@ -11,7 +11,7 @@ CACE is an open-source, browser-first computing analysis platform with an option
 
 - **[Download the complete repository as ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip)**
 - [Browse source code](https://github.com/rayyan-anwar/CACE)
-- Published GitHub releases attach a portable Windows source ZIP and SHA-256 checksum. The Inno Setup script is available for manual packaging; any resulting installer is **unsigned** unless separately code-signed.
+- The planned `v0.1.0-beta` GitHub release will attach a portable Windows source ZIP, an unsigned Windows installer and SHA-256 checksums. Until that release is published, use the repository ZIP above. The installer is not code-signed.
 
 ### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
@@ -43,7 +43,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
 - Conservative CPU/CUDA memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU and optional CUDA benchmark workers.
 - Versioned, privacy-filtered local compatibility and benchmark reports.
-- Portable Windows source ZIP build and SHA-256 checksum automation for published GitHub releases.
+- Portable Windows source ZIP and SHA-256 checksum automation for published GitHub releases.
 
 ## Device intelligence limitations
 - Health status is based on live CPU/RAM utilization only; it is not a hardware fault diagnosis and does not currently claim battery, temperature, fan or SSD health when sensor data is unavailable.
@@ -60,7 +60,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Python dashboard benchmarks run in isolated worker processes. The parent terminates the worker at the configured deadline; GPU driver-level faults may still outlive application-level recovery.
 - Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout: `fc1.weight`, `fc1.bias`, `fc2.weight`, `fc2.bias`. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
-- The Windows Inno Setup package is a native installer wrapper for the source application, but it is unsigned and requires Python 3.11+. Windows may show an unknown-publisher warning until a code-signing certificate is configured. The portable ZIP remains available.
+- The Windows `v0.1.0-beta` Inno Setup package is an unsigned installer wrapper for the source application and requires Python 3.11 or 3.12 plus the Python Launcher. Windows may show an unknown-publisher warning until a code-signing certificate is configured. The portable ZIP remains available.
 - A physical-device validation record template is provided at `docs/device-validation-template.json`. Complete it only after testing the named physical device; CI results are not physical-device evidence.
 
 ## Pending task tracker
@@ -78,7 +78,7 @@ Tasks are split by what can be completed in code/CI and what requires physical h
 - [x] Include OS, OS release, machine architecture, Python version, source revision when Git metadata is available, hardware/backend and benchmark workload metadata.
 - [x] Add tests for missing native tools, malformed NVIDIA output, multiple adapters, CUDA-unavailable fallback, preflight and report schema. Physical hardware coverage remains separate.
 - [x] Add Windows portable source-package build automation; it retains the source-run option and does not claim to be a native installer.
-- [x] Add release workflow that creates a SHA-256 checksum and attaches the portable package to published GitHub releases.
+- [x] Add release workflows for portable ZIP, unsigned beta installer and SHA-256 checksums. Actual release publication remains a separate action.
 
 ### Hardware and release validation
 
@@ -90,6 +90,7 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 - [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence on physical devices.
 - [x] Add automated unsigned Windows installer build and SHA-256 artifact. Code signing remains pending until a valid certificate and protected signing secret are supplied.
 - [x] Add a repeatable physical-device validation record template; actual device rows remain pending until testing occurs on physical hardware.
+- [ ] Publish the `v0.1.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
 
 ### Later, conditional work
 - [ ] Add optional non-NVIDIA GPU compute backends only when compatible target hardware and a maintainable runtime are available.
