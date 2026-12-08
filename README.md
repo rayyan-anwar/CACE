@@ -23,7 +23,10 @@ The browser version uses browser-visible APIs. CPU vector-add runs in a cancella
 ### Local Python dashboard
 1. Install Python 3.11 or newer.
 2. Download and extract the ZIP.
-3. On Windows, run `setup_cace.bat` once, then `run_cace.bat`. For optional safe local model inference, activate the environment and install `requirements-ai.txt`.
+3. On Windows, double-click `start_cace.bat`. It creates a Python 3.11/3.12 virtual environment, installs CPU dependencies only when missing, and starts the dashboard. Keep its terminal window open while using CACE.
+4. For optional safe local model inference, activate `.venv` and install `requirements-ai.txt`.
+
+The one-click launcher is local hosting, not public cloud hosting. CACE is available while your computer and launcher are running; no NVIDIA GPU or CUDA is required for CPU mode.
 
 The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`; AMD, Intel and Apple adapters are inventoried but are not treated as CUDA devices. CPU workloads remain the fallback.
 
