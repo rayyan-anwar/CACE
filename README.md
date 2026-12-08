@@ -35,7 +35,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Downloadable JSON browser benchmark report.
 - Local Python dashboard for CPU/CUDA benchmarks, system monitoring, a PyTorch inference demo and optional safe local model inference.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
-- Conservative CPU/CUDA memory preflight checks and hard process-level time limits for CPU and optional CUDA benchmark workers.
+- Conservative CPU/CUDA memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU and optional CUDA benchmark workers.
 - Versioned, privacy-filtered local compatibility and benchmark reports.
 - Portable Windows source ZIP build and SHA-256 checksum automation for published GitHub releases.
 
@@ -57,6 +57,7 @@ Tasks are split by what can be completed in code/CI and what requires physical h
 ### Software tasks
 - [x] Add detailed per-device capability report with CPU/RAM, adapter/vendor, backend availability and detection evidence.
 - [x] Add conservative CPU/CUDA memory preflight checks and graceful CUDA fallback.
+- [x] Cache dashboard hardware discovery for 120 seconds, lower benchmark defaults for low-resource systems, and pause new benchmark/inference runs below 768 MiB available RAM.
 - [x] Add process-isolated CPU and optional CUDA benchmark workers with hard parent-enforced timeouts and regression tests.
 - [x] Add a safe local CACE MLP v1 `.safetensors` loader with fixed architecture, tensor-key/shape/finite-value validation, 128 MiB file cap, parameter/memory caps, CPU fallback and explicit unload. Arbitrary model architectures and pickle formats remain unsupported.
 - [x] Add exportable local hardware/benchmark report with schema version and explicit unavailable values.
