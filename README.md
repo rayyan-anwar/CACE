@@ -11,7 +11,7 @@ CACE is an open-source, browser-first computing analysis platform with an option
 
 - **[Download the complete repository as ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip)**
 - [Browse source code](https://github.com/rayyan-anwar/CACE)
-- Published GitHub releases include a portable Windows source ZIP and SHA-256 checksum when a release is published.
+- Published GitHub releases include a portable Windows source ZIP and SHA-256 checksum. The installer workflow also builds an **unsigned** Windows setup executable and checksum; Python 3.11+ is required.
 
 ### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
@@ -47,7 +47,8 @@ The local dashboard uses native operating-system tools where available to list g
 - Python dashboard benchmarks run in isolated worker processes. The parent terminates the worker at the configured deadline; GPU driver-level faults may still outlive application-level recovery.
 - Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout: `fc1.weight`, `fc1.bias`, `fc2.weight`, `fc2.bias`. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
-- The Windows package is a portable source bundle, not a native executable installer. A signed installer and real-device compatibility certification are not yet provided. The Python dashboard runs locally from source.
+- The Windows Inno Setup package is a native installer wrapper for the source application, but it is unsigned and requires Python 3.11+. Windows may show an unknown-publisher warning until a code-signing certificate is configured. The portable ZIP remains available.
+- A physical-device validation record template is provided at `docs/device-validation-template.json`. Complete it only after testing the named physical device; CI results are not physical-device evidence.
 
 ## Pending task tracker
 
@@ -73,8 +74,8 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 - [x] NVIDIA CUDA hardware validation is not a release requirement for CPU-first use; it remains optional and untested without NVIDIA hardware.
 - [ ] Verify AMD, Intel and Apple GPU inventory against additional real devices; do not claim compute execution unless a supported backend is implemented and tested.
 - [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence on physical devices.
-- [ ] Produce and test a signed Windows installer. Requires a code-signing certificate; unsigned local builds can be tested before that.
-- [ ] Establish a repeatable compatibility test matrix and publish only verified results.
+- [x] Add automated unsigned Windows installer build and SHA-256 artifact. Code signing remains pending until a valid certificate and protected signing secret are supplied.
+- [x] Add a repeatable physical-device validation record template; actual device rows remain pending until testing occurs on physical hardware.
 
 ### Later, conditional work
 - [ ] Add optional non-NVIDIA GPU compute backends only when compatible target hardware and a maintainable runtime are available.
