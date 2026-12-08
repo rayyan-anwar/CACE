@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Rayyan Anwar
+import json
 import streamlit as st
 import plotly.express as px
 import pandas as pd
@@ -226,7 +227,7 @@ def main():
                 for item in record.get("results", []):
                     rows.append({"Time": record.get("timestamp"), "Type": record.get("kind"), "Backend": item.get("backend"), "GFLOPS": item.get("gflops"), "Elements/sec": item.get("elements_per_second")})
             st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
-            st.download_button("Export history JSON", data=__import__("json").dumps(records, indent=2), file_name="cace-benchmark-history.json", mime="application/json")
+            st.download_button("Export history JSON", data=json.dumps(records, indent=2), file_name="cace-benchmark-history.json", mime="application/json")
         else:
             st.info("No benchmark history yet. Run a matrix or vector benchmark to create a local record.")
         st.caption("History stays in the local user profile and is not uploaded.")
