@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Rayyan Anwar
-; Unsigned source installer. Python 3.11+ is a prerequisite.
+; Unsigned beta source installer. Requires Python 3.11 or 3.12 and the Python Launcher.
 #define AppName "CACE"
-#define AppVersion "1.0.0"
+#define AppVersion "0.1.0-beta"
 
 [Setup]
 AppId={{8E5A7E2A-6D3B-4F35-9F72-0E2A7A6D6C31}
@@ -10,7 +10,6 @@ AppVersion={#AppVersion}
 AppPublisher=Rayyan Anwar
 DefaultDirName={localappdata}\Programs\CACE
 DefaultGroupName=CACE
-UninstallDisplayIcon={app}\CACE-AUTHOR.txt
 OutputDir=..\dist
 OutputBaseFilename=CACE-Setup-{#AppVersion}-unsigned
 Compression=lzma2
@@ -35,6 +34,7 @@ Source: "..\requirements-cpu.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\requirements-ai.txt"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\setup_cace.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\run_cace.bat"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\start_cace.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\ai_engine\*"; DestDir: "{app}\ai_engine"; Flags: ignoreversion recursesubdirs
 Source: "..\benchmark\*"; DestDir: "{app}\benchmark"; Flags: ignoreversion recursesubdirs
 Source: "..\core\*"; DestDir: "{app}\core"; Flags: ignoreversion recursesubdirs
@@ -47,8 +47,8 @@ Source: "..\web\*"; DestDir: "{app}\web"; Flags: ignoreversion recursesubdirs
 
 [Icons]
 Name: "{group}\CACE Setup"; Filename: "{app}\setup_cace.bat"; WorkingDir: "{app}"
-Name: "{group}\CACE Dashboard"; Filename: "{app}\run_cace.bat"; WorkingDir: "{app}"
-Name: "{autodesktop}\CACE Dashboard"; Filename: "{app}\run_cace.bat"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\CACE Dashboard"; Filename: "{app}\start_cace.bat"; WorkingDir: "{app}"
+Name: "{autodesktop}\CACE Dashboard"; Filename: "{app}\start_cace.bat"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\setup_cace.bat"; Description: "Install CACE Python dependencies"; WorkingDir: "{app}"; Flags: postinstall skipifsilent shellexec
