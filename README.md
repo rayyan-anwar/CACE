@@ -105,3 +105,16 @@ Browser analysis and local dashboard workloads run on the user's device. No acco
 
 ## License
 MIT. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md).
+
+
+## One-click Windows dashboard launch
+
+For a repeatable local launch, extract the CACE folder once and double-click **`start_cace.bat`**.
+
+- It creates a local `.venv` automatically when needed, preferring Python 3.12 and falling back to Python 3.11.
+- It installs the CPU-safe dependencies only when required. Later launches skip the setup step.
+- It starts the Streamlit dashboard and opens it in your browser.
+- Keep the command window open while using CACE. Close it to stop the local server.
+- No NVIDIA GPU, CUDA installation, hosting account, or repeated setup command is required for CPU mode.
+
+This is a local launcher, not public internet hosting. The dashboard runs on your own computer and is available while that computer and launcher are running. If dependencies need repairing, run `python -m pip install -r requirements-cpu.txt` inside the CACE virtual environment.
