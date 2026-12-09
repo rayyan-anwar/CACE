@@ -6,7 +6,7 @@ MAX_MODEL_PARAMETERS = 25_000_000
 
 
 def _select_device(torch):
-    """Prefer CUDA, then optional Windows DirectML, otherwise CPU."""
+    """Prefer CUDA, then optional DirectML, otherwise CPU."""
     if torch.cuda.is_available():
         return torch.device("cuda"), "CUDA"
     try:
@@ -34,15 +34,26 @@ def tensor_demo(batch=1024, width=256):
     if batch < 1 or batch > 65536 or width < 1 or width > 2048:
         raise ValueError("Batch/width outside safe demo limits.")
     device, backend = _select_device(torch)
-    x = torch.randn(batch, width, device=device)
     layer = torch.nn.Sequential(torch.nn.Linear(width, 128), torch.nn.ReLU(),
                                 torch.nn.Linear(128, 10)).to(device).eval()
-    with torch.no_grad():
-        y = layer(x)
-    if backend == "CUDA":
-        torch.cuda.synchronize()
-    return {"device": str(device), "backend": backend, "shape": list(y.shape),
-            "sample_logits": y[0, :5].detach().cpu().tolist()}
+    try:
+        x = torch.randn(batch, width, device=device)
+        with torch.no_grad():
+            y = layer(x)
+        if backend == "CUDA":
+            torch.cuda.synchronize()
+    except Exception as exc:
+        if backend == "CPU":
+            raise
+        backend, device = "CPU", torch.device("cpu")
+        layer = layer.to(device).eval()
+        with torch.no_grad():
+            y = layer(torch.randn(batch, width, device=device))
+        fallback_reason = str(exc)
+    else:
+        fallback_reason = None
+    return {"device": str(device), "backend": backend, "fallback_reason": fallback_reason,
+            "shape": list(y.shape), "sample_logits": y[0, :5].detach().cpu().tolist()}
 
 
 def load_safetensors_mlp(payload: bytes):
@@ -102,7 +113,7 @@ def run_safetensors_demo(model, input_width, batch=1):
     import psutil
     import torch
     if not 1 <= batch <= 4096 or not 1 <= input_width <= 2048:
-        raise ValueError("Batch/input width outside safe inference limits.")
+        raise ValueError("Inference batch/input width outside safe limits.")
     parameters = sum(t.numel() for t in model.parameters())
     hidden_width, output_width = model[0].out_features, model[2].out_features
     estimated_bytes = (parameters + batch * (input_width + hidden_width + output_width)) * 4
@@ -116,10 +127,22 @@ def run_safetensors_demo(model, input_width, batch=1):
             model, device = model.to("cpu"), torch.device("cpu")
     if estimated_bytes > psutil.virtual_memory().available * 0.5:
         raise MemoryError("Inference batch exceeds the conservative available-memory limit.")
-    x = torch.randn(batch, input_width, device=device)
-    with torch.inference_mode():
-        output = model(x)
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-    return {"device": str(device), "shape": list(output.shape),
+    try:
+        x = torch.randn(batch, input_width, device=device)
+        with torch.inference_mode():
+            output = model(x)
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
+    except Exception as exc:
+        if device.type == "cpu":
+            raise
+        model, device = model.to("cpu"), torch.device("cpu")
+        with torch.inference_mode():
+            output = model(torch.randn(batch, input_width, device=device))
+        fallback_reason = str(exc)
+    else:
+        fallback_reason = None
+    backend = "CUDA" if device.type == "cuda" else "DirectML" if device.type == "privateuseone" else "CPU"
+    return {"device": str(device), "backend": backend, "fallback_reason": fallback_reason,
+            "shape": list(output.shape),
             "sample_output": output[0, :min(8, output.shape[1])].detach().cpu().tolist()}
