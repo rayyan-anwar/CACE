@@ -3,3 +3,4 @@
 # Use a dedicated environment; do not combine with requirements-ai.txt.
 -r requirements-cpu.txt
 torch-directml
+safetensors>=0.4.3
