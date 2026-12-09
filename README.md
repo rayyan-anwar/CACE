@@ -14,7 +14,7 @@ CACE is an open-source, browser-first computing analysis platform with an option
 
 - **[Download the complete repository as ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip)**
 - [Browse source code](https://github.com/rayyan-anwar/CACE)
-- **[Download CACE v0.2.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.2.0-beta)**, including the portable Windows source ZIP, unsigned Windows installer and SHA-256 checksums. The installer is not code-signed.
+- **[Previous CACE v0.1.0-beta release](https://github.com/rayyan-anwar/CACE/releases/tag/v0.1.0-beta)** (CPU-first baseline; it predates DirectML). The DirectML-enabled 0.2.0-beta installer configuration and packaging are prepared in this branch; release assets will be attached when that version is published.
 
 ### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
