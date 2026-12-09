@@ -318,6 +318,7 @@ def main():
         info = device_info()
         st.metric("PyTorch device", info.get("device", "Unavailable"))
         st.caption(f"PyTorch: {info.get('torch_version', 'not installed')}")
+        st.metric("GPU compute backend", info.get("backend", "CPU"))
         st.write("Runs a randomly initialized local neural-network inference demonstration. It does not download a model.")
         batch = st.number_input("Batch size", 1, 2048, 128, step=128)
         width = st.number_input("Input width", 8, 2048, 256, step=8)
@@ -374,7 +375,7 @@ def main():
             z.metric("VRAM", f"{g['memory_used_mb']} / {g['memory_total_mb']} MB")
             st.metric("GPU power", f"{g['power_w']} W" if g["power_w"] is not None else "Unavailable")
         else:
-            st.info("GPU telemetry is optional and currently supports NVIDIA NVML only. CPU and RAM monitoring remain available without an NVIDIA GPU.")
+            st.info("GPU telemetry currently uses NVIDIA NVML. DirectML can accelerate supported inference, but AMD/Intel live utilization and temperature telemetry are not yet available. CPU and RAM monitoring remain available.")
         st.caption("Snapshot refreshes when the page reruns. Use the browser refresh or Streamlit rerun control for another sample.")
 
     elif page == "Diagnostics":
