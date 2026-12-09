@@ -12,7 +12,7 @@ CACE keeps CPU mode as the reliable baseline. GPU adapter detection, GPU compute
 
 ## Optional DirectML setup (Windows)
 
-Use a separate virtual environment from the CPU-only AI setup. Use Python 3.11 for the published DirectML wheel, then:
+For one-click setup, double-click `start_cace_directml.bat`. It creates a separate Python 3.11 environment, installs the optional dependencies once and launches the dashboard. For manual setup, use a separate virtual environment from the CPU-only AI setup. Use Python 3.11 for the published DirectML wheel, then:
 
 ```powershell
 py -3.11 -m venv .venv-directml
