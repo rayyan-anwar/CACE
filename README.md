@@ -5,7 +5,7 @@
 **Project creator and maintainer:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/)  
 **Source attribution:** Copyright (c) 2026 Rayyan Anwar
 
-CACE is an open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. It is CPU-first: device analysis, CPU benchmarks and the dashboard do not require an NVIDIA GPU. NVIDIA CUDA is an optional acceleration path only for users who have compatible NVIDIA hardware, drivers and a CUDA-enabled PyTorch build.
+CACE is an open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. It is CPU-first: device analysis, CPU benchmarks and the dashboard do not require an NVIDIA GPU. NVIDIA CUDA and Windows DirectML are optional acceleration paths. CUDA requires compatible NVIDIA hardware and a CUDA-enabled PyTorch build; DirectML requires Windows, a compatible GPU/driver and the optional torch-directml package.
 
 **Website:** https://rayyan-anwar.github.io/CACE/  
 **Created and maintained by:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/) · [GitHub](https://github.com/rayyan-anwar) · [LinkedIn](https://www.linkedin.com/in/rayyananwar21/)
@@ -31,7 +31,7 @@ The browser version uses browser-visible APIs. CPU vector-add runs in a cancella
 
 The portable release ZIP includes `start_cace.bat`. The one-click launcher is local hosting, not public cloud hosting. CACE is available while your computer and launcher are running; no NVIDIA GPU or CUDA is required for CPU mode.
 
-The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`; AMD, Intel and Apple adapters are inventoried but are not treated as CUDA devices. CPU workloads remain the fallback.
+The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`. On Windows, DirectML availability is verified with a real device allocation through torch-directml; AMD/Intel adapters are never mislabeled as CUDA. CPU workloads remain the fallback.
 
 ## Available now
 - Responsive desktop, tablet and mobile website.
@@ -40,7 +40,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Median, best and worst execution time, throughput, checksum and full-result correctness validation for browser CPU/WebGPU vector-add runs.
 - Cancellable browser CPU and WebGPU benchmarks with bounded execution deadlines.
 - Downloadable JSON browser benchmark report.
-- Local Python dashboard for CPU/CUDA benchmarks, system monitoring, a PyTorch inference demo and optional safe local model inference.
+- Local Python dashboard for CPU/CUDA benchmarks, system monitoring, a PyTorch inference demo, optional DirectML inference acceleration and safe local model inference.
 - Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
 - Local benchmark history capped at 100 records, stored under the user's home directory and exportable as JSON.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
@@ -59,7 +59,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Browser benchmarks are indicative, not laboratory-grade. Background load, throttling, thermal state and power settings affect results.
 - Browser APIs do not expose exact CPU model, physical core count, VRAM or GPU temperature consistently.
 - WebGPU support depends on browser, OS, driver and secure context (HTTPS or localhost).
-- The optional local CUDA engine supports NVIDIA CUDA through compatible PyTorch only. Detecting an AMD/Intel/Apple adapter does not mean the CUDA engine can use it. CACE remains fully usable in CPU mode without NVIDIA hardware.
+- The local matrix/vector benchmark engine currently supports CPU and NVIDIA CUDA. AI inference can additionally use optional Windows DirectML with a compatible GPU/driver and torch-directml. Browser WebGPU remains a separate GPU compute path. Adapter inventory alone is not proof of acceleration. DirectML GPU telemetry and physical-device certification are not yet available.
 - Python dashboard benchmarks run in isolated worker processes. The parent terminates the worker at the configured deadline; GPU driver-level faults may still outlive application-level recovery.
 - Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout: `fc1.weight`, `fc1.bias`, `fc2.weight`, `fc2.bias`. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
@@ -96,7 +96,9 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 - [x] Publish the `v0.1.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
 
 ### Later, conditional work
-- [ ] Add optional non-NVIDIA GPU compute backends only when compatible target hardware and a maintainable runtime are available.
+- [x] Add optional Windows DirectML acceleration for the AI inference demo and safe MLP loader, with verified device allocation and CPU fallback.
+- [ ] Extend the isolated matrix/vector benchmark runner to DirectML and validate it on physical AMD/Intel hardware.
+- [ ] Add AMD/Intel GPU telemetry and physical-device certification.
 - [ ] Add opt-in, privacy-reviewed compatibility data collection only after consent, retention and deletion rules are defined.
 - [ ] Consider hosted model/API integrations only after funding, privacy, security and usage-cost controls are ready.
 
