@@ -21,7 +21,7 @@ PROFILES = {
     "Local 7B-class AI models": WorkloadProfile("Local 7B-class AI models", 16, 32, 6, "Trying a quantized 7B-class model locally.", "Model weights, runtime overhead and context memory vary; 16 GB is a cautious floor, not a guarantee."),
 }
 
-def assess_workload(profile_name: str, ram_gb: float, logical_cores: int, cuda_available: bool = False) -> dict:
+def assess_workload(profile_name: str, ram_gb: float, logical_cores: int, cuda_available: bool = False, directml_available: bool = False) -> dict:
     if profile_name not in PROFILES:
         raise ValueError(f"Unknown workload profile: {profile_name}")
     if ram_gb <= 0 or logical_cores < 1:
@@ -34,12 +34,14 @@ def assess_workload(profile_name: str, ram_gb: float, logical_cores: int, cuda_a
     else:
         status, level = "Good starting point", "good"
     notes = [profile.description, profile.caveat, "Rule-based estimate, not a live compatibility test or performance guarantee."]
-    if "AI" in profile_name and not cuda_available:
-        notes.append("No CUDA backend detected. CPU-only execution may be slow; AMD/Intel/Apple GPU acceleration is not inferred.")
+    if "AI" in profile_name and not (cuda_available or directml_available):
+        notes.append("No CUDA or DirectML inference backend detected. CPU-only execution may be slow.")
+    elif "AI" in profile_name and directml_available and not cuda_available:
+        notes.append("DirectML inference backend detected. Operator coverage and performance depend on the GPU driver and runtime.")
     if logical_cores < 4:
         notes.append("Low logical-core count may limit multitasking and parallel workloads.")
     return {"workload": profile.name, "status": status, "level": level,
             "detected_ram_gb": round(float(ram_gb), 2), "minimum_ram_gb": profile.min_ram_gb,
             "recommended_ram_gb": profile.recommended_ram_gb, "logical_cores": int(logical_cores),
-            "minimum_logical_cores": profile.min_logical_cores, "cuda_detected": bool(cuda_available),
+            "minimum_logical_cores": profile.min_logical_cores, "cuda_detected": bool(cuda_available), "directml_detected": bool(directml_available), "gpu_acceleration_detected": bool(cuda_available or directml_available),
             "notes": notes}

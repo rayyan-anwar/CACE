@@ -123,6 +123,7 @@ def main():
                 st.dataframe(pd.DataFrame(hw.gpu_adapters), use_container_width=True, hide_index=True)
             st.write(f"VRAM: {hw.vram_total_mb} MB" if hw.vram_total_mb else "VRAM: unavailable")
             st.write(f"CUDA available: {'Yes' if hw.cuda_available else 'No'}")
+            st.write(f"DirectML available: {'Yes' if hw.directml_available else 'No'}")
         st.info("CPU mode is fully supported. NVIDIA CUDA is optional and is not required to analyze the device or run CPU benchmarks.")
         st.subheader("Quick system snapshot")
         m = system_metrics()
@@ -174,7 +175,7 @@ def main():
     elif page == "Workload Advisor":
         st.title("Workload Readiness Advisor")
         workload = st.selectbox("Choose workload", list(WORKLOAD_PROFILES))
-        assessment = assess_workload(workload, hw.ram_total_gb, hw.logical_cores, hw.cuda_available)
+        assessment = assess_workload(workload, hw.ram_total_gb, hw.logical_cores, hw.cuda_available, hw.directml_available)
         if assessment["level"] == "good":
             st.success(assessment["status"])
         elif assessment["level"] == "caution":
@@ -262,7 +263,7 @@ def main():
 
     elif page == "Benchmarks":
         st.title("Performance Benchmarks")
-        st.caption("Measurements run locally. CPU is the default backend; NVIDIA CUDA is optional.")
+        st.caption("Measurements run locally. CPU is the default; NVIDIA CUDA and Windows DirectML are optional.")
         available_bytes = psutil.virtual_memory().available
         available_gb = available_bytes / 1024**3
         st.metric("Available system RAM", f"{available_gb:.2f} GB")
@@ -275,7 +276,7 @@ def main():
             try:
                 with st.spinner("Running isolated CPU and available CUDA workloads…"):
                     result = run_matmul(size, repeats, try_cuda=hw.cuda_available,
-                                        timeout_seconds=int(timeout_seconds))
+                                        timeout_seconds=int(timeout_seconds), try_directml=hw.directml_available)
                 st.session_state["last_benchmark"] = result
                 save_history("matrix", result, hw.__dict__)
             except (TimeoutError, MemoryError, ValueError) as exc:
@@ -289,6 +290,8 @@ def main():
             st.plotly_chart(fig, use_container_width=True)
             if result.get("cuda_error"):
                 st.warning("CUDA not benchmarked: " + result["cuda_error"])
+            if result.get("directml_error"):
+                st.warning("DirectML not benchmarked: " + result["directml_error"])
             if st.button("Export benchmark report"):
                 p = export_report(result, hardware=hw.__dict__)
                 st.success(f"Saved locally: {p}")
@@ -300,7 +303,7 @@ def main():
             try:
                 with st.spinner("Running isolated CPU and available CUDA vector workloads…"):
                     vr = run_vector(vsize, repeats, try_cuda=hw.cuda_available,
-                                    timeout_seconds=int(timeout_seconds))
+                                    timeout_seconds=int(timeout_seconds), try_directml=hw.directml_available)
                 st.session_state["last_vector"] = vr
                 save_history("vector", vr, hw.__dict__)
             except (TimeoutError, MemoryError, ValueError) as exc:
@@ -311,13 +314,16 @@ def main():
             st.dataframe(pd.DataFrame(vector_result["results"]), use_container_width=True, hide_index=True)
             if vector_result.get("cuda_error"):
                 st.warning("CUDA vector benchmark unavailable: " + vector_result["cuda_error"])
-        st.caption("CPU and optional CUDA workloads run in separate worker processes. If a workload exceeds the selected time limit, CACE terminates that worker.")
+            if vector_result.get("directml_error"):
+                st.warning("DirectML vector benchmark unavailable: " + vector_result["directml_error"])
+        st.caption("CPU, optional CUDA and DirectML workloads run in separate worker processes. If a workload exceeds the selected time limit, CACE terminates that worker.")
 
     elif page == "AI Accelerator":
         st.title("AI Accelerator")
         info = device_info()
         st.metric("PyTorch device", info.get("device", "Unavailable"))
         st.caption(f"PyTorch: {info.get('torch_version', 'not installed')}")
+        st.metric("GPU compute backend", info.get("backend", "CPU"))
         st.write("Runs a randomly initialized local neural-network inference demonstration. It does not download a model.")
         batch = st.number_input("Batch size", 1, 2048, 128, step=128)
         width = st.number_input("Input width", 8, 2048, 256, step=8)
@@ -371,15 +377,20 @@ def main():
             x, y, z = st.columns(3)
             x.metric("GPU utilization", f"{g['gpu_percent']}%")
             y.metric("GPU temperature", f"{g['temperature_c']} °C" if g["temperature_c"] is not None else "Unavailable")
-            z.metric("VRAM", f"{g['memory_used_mb']} / {g['memory_total_mb']} MB")
+            z.metric("VRAM", f"{g['memory_used_mb']} / {g['memory_total_mb']} MB" if g["memory_used_mb"] is not None and g["memory_total_mb"] is not None else "Unavailable")
             st.metric("GPU power", f"{g['power_w']} W" if g["power_w"] is not None else "Unavailable")
+            st.caption("Telemetry source: " + g.get("source", "Unknown"))
+            if g.get("metric_scope") == "peak 3D engine":
+                st.caption("Windows reports the busiest 3D engine counter, not total adapter utilization. Temperature, VRAM and power sensors are unavailable through this fallback.")
         else:
-            st.info("GPU telemetry is optional and currently supports NVIDIA NVML only. CPU and RAM monitoring remain available without an NVIDIA GPU.")
+            st.info("NVIDIA telemetry uses NVML. Windows can provide best-effort peak 3D-engine utilization for other adapters; AMD/Intel temperature, VRAM and power sensors remain unavailable. CPU and RAM monitoring remain available.")
         st.caption("Snapshot refreshes when the page reruns. Use the browser refresh or Streamlit rerun control for another sample.")
 
     elif page == "Diagnostics":
         st.title("System Diagnostics")
         st.json(hw.__dict__)
+        st.subheader("Optional GPU compute backends")
+        st.write({"CUDA": hw.cuda_available, "DirectML": hw.directml_available, "Selected inference backend": device_info().get("backend", "CPU")})
         st.subheader("Optional NVIDIA CUDA kernel support")
         try:
             from cuda_engine.custom_kernels import numba_cuda_status
@@ -400,7 +411,7 @@ def main():
         st.write("Benchmark matrix limit: 4096 × 4096")
         st.write("Vector limit: 10,000,000 elements")
         st.write("Data retention: benchmark exports are saved locally only.")
-        st.write("NVIDIA GPU and CUDA are not required. CACE runs CPU benchmarks without them. AMD/Intel/Apple adapters are inventoried where the OS exposes them; native GPU compute is not claimed unless a supported backend is available.")
+        st.write("NVIDIA GPU and CUDA are not required. CACE runs CPU benchmarks without them. Windows DirectML can optionally accelerate AI inference and isolated matrix/vector benchmarks on compatible adapters. AMD/Intel/Apple inventory alone is not proof of compute support.")
 
     st.markdown('<div style="margin-top:2.5rem;padding:1rem 0;border-top:1px solid rgba(116,151,198,.18);color:#9aacc7;font-size:.8rem;text-align:center">CACE · Created and maintained by <a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer" style="color:#9bc5ff;font-weight:700;text-decoration:none">Rayyan Anwar</a> · <a href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noopener noreferrer" style="color:#9bc5ff;text-decoration:none">Open source project</a></div>', unsafe_allow_html=True)
 

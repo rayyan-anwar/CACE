@@ -5,7 +5,7 @@
 **Project creator and maintainer:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/)  
 **Source attribution:** Copyright (c) 2026 Rayyan Anwar
 
-CACE is an open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. It is CPU-first: device analysis, CPU benchmarks and the dashboard do not require an NVIDIA GPU. NVIDIA CUDA is an optional acceleration path only for users who have compatible NVIDIA hardware, drivers and a CUDA-enabled PyTorch build.
+CACE is an open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. It is CPU-first: device analysis, CPU benchmarks and the dashboard do not require an NVIDIA GPU. NVIDIA CUDA and Windows DirectML are optional acceleration paths. CUDA requires compatible NVIDIA hardware and a CUDA-enabled PyTorch build; DirectML requires Windows, a compatible GPU/driver and the optional torch-directml package.
 
 **Website:** https://rayyan-anwar.github.io/CACE/  
 **Created and maintained by:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/) · [GitHub](https://github.com/rayyan-anwar) · [LinkedIn](https://www.linkedin.com/in/rayyananwar21/)
@@ -14,7 +14,7 @@ CACE is an open-source, browser-first computing analysis platform with an option
 
 - **[Download the complete repository as ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip)**
 - [Browse source code](https://github.com/rayyan-anwar/CACE)
-- **[Download CACE v0.1.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.1.0-beta)**, including the portable Windows source ZIP, unsigned Windows installer and SHA-256 checksums. The installer is not code-signed.
+- **[Previous CACE v0.1.0-beta release](https://github.com/rayyan-anwar/CACE/releases/tag/v0.1.0-beta)** (CPU-first baseline; it predates DirectML). The DirectML-enabled 0.2.0-beta installer configuration and packaging are prepared in this branch; release assets will be attached when that version is published.
 
 ### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
@@ -28,10 +28,11 @@ The browser version uses browser-visible APIs. CPU vector-add runs in a cancella
 2. Download and extract the portable ZIP or repository ZIP.
 3. On Windows, double-click `start_cace.bat`. It creates a Python 3.11/3.12 virtual environment, installs CPU dependencies only when missing, and starts the dashboard. Keep its terminal window open while using CACE.
 4. For optional safe local model inference, activate `.venv` and install `requirements-ai.txt`.
+5. For optional Windows DirectML GPU benchmarks and inference, double-click `start_cace_directml.bat` (Python 3.11 required) or follow [GPU acceleration setup](docs/GPU-ACCELERATION.md).
 
 The portable release ZIP includes `start_cace.bat`. The one-click launcher is local hosting, not public cloud hosting. CACE is available while your computer and launcher are running; no NVIDIA GPU or CUDA is required for CPU mode.
 
-The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`; AMD, Intel and Apple adapters are inventoried but are not treated as CUDA devices. CPU workloads remain the fallback.
+The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`. On Windows, DirectML availability is verified with a real device allocation through torch-directml; AMD/Intel adapters are never mislabeled as CUDA. CPU workloads remain the fallback.
 
 ## Available now
 - Responsive desktop, tablet and mobile website.
@@ -40,7 +41,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Median, best and worst execution time, throughput, checksum and full-result correctness validation for browser CPU/WebGPU vector-add runs.
 - Cancellable browser CPU and WebGPU benchmarks with bounded execution deadlines.
 - Downloadable JSON browser benchmark report.
-- Local Python dashboard for CPU/CUDA benchmarks, system monitoring, a PyTorch inference demo and optional safe local model inference.
+- Local Python dashboard for CPU/CUDA/DirectML benchmarks, system monitoring, a PyTorch inference demo and safe local model inference.
 - Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
 - Local benchmark history capped at 100 records, stored under the user's home directory and exportable as JSON.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
@@ -59,11 +60,11 @@ The local dashboard uses native operating-system tools where available to list g
 - Browser benchmarks are indicative, not laboratory-grade. Background load, throttling, thermal state and power settings affect results.
 - Browser APIs do not expose exact CPU model, physical core count, VRAM or GPU temperature consistently.
 - WebGPU support depends on browser, OS, driver and secure context (HTTPS or localhost).
-- The optional local CUDA engine supports NVIDIA CUDA through compatible PyTorch only. Detecting an AMD/Intel/Apple adapter does not mean the CUDA engine can use it. CACE remains fully usable in CPU mode without NVIDIA hardware.
+- The local matrix/vector benchmark engine supports CPU, NVIDIA CUDA and optional Windows DirectML. DirectML also supports the AI inference demo and safe CACE MLP inference on compatible GPU/driver combinations. Browser WebGPU remains a separate GPU compute path. Adapter inventory alone is not proof of acceleration. Windows provides best-effort peak 3D-engine utilization counters for non-NVIDIA adapters; AMD/Intel temperature, power and VRAM telemetry remain unavailable. Physical-device certification is pending.
 - Python dashboard benchmarks run in isolated worker processes. The parent terminates the worker at the configured deadline; GPU driver-level faults may still outlive application-level recovery.
 - Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout: `fc1.weight`, `fc1.bias`, `fc2.weight`, `fc2.bias`. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
-- The Windows `v0.1.0-beta` Inno Setup package is an unsigned installer wrapper for the source application and requires Python 3.11 or 3.12 plus the Python Launcher. Windows may show an unknown-publisher warning until a code-signing certificate is configured. The portable ZIP remains available.
+- The Windows `v0.2.0-beta` Inno Setup package is an unsigned installer wrapper for the source application and requires Python 3.11 or 3.12 plus the Python Launcher. Windows may show an unknown-publisher warning until a code-signing certificate is configured. The portable ZIP remains available.
 - A physical-device validation record template is provided at `docs/device-validation-template.json`. Complete it only after testing the named physical device; CI results are not physical-device evidence.
 
 ## Pending task tracker
@@ -72,9 +73,9 @@ Tasks are split by what can be completed in code/CI and what requires physical h
 
 ### Software tasks
 - [x] Add detailed per-device capability report with CPU/RAM, adapter/vendor, backend availability and detection evidence.
-- [x] Add conservative CPU/CUDA memory preflight checks and graceful CUDA fallback.
+- [x] Add conservative CPU/CUDA/DirectML system-memory preflight checks and accelerator failure reporting with CPU fallback.
 - [x] Cache dashboard hardware discovery for 120 seconds, lower benchmark defaults for low-resource systems, and pause new benchmark/inference runs below 768 MiB available RAM.
-- [x] Add process-isolated CPU and optional CUDA benchmark workers with hard parent-enforced timeouts and regression tests.
+- [x] Add process-isolated CPU, optional CUDA and DirectML benchmark workers with hard parent-enforced timeouts and regression tests.
 - [x] Add a safe local CACE MLP v1 `.safetensors` loader with fixed architecture, tensor-key/shape/finite-value validation, 128 MiB file cap, parameter/memory caps, CPU fallback and explicit unload. Arbitrary model architectures and pickle formats remain unsupported.
 - [x] Add exportable local hardware/benchmark report with schema version and explicit unavailable values.
 - [x] Restrict exported hardware fields and exclude diagnostic notes/host identifiers. Reports remain local; sharing is manual.
@@ -93,10 +94,13 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 - [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence on physical devices.
 - [x] Add automated unsigned Windows installer build and SHA-256 artifact. Code signing remains pending until a valid certificate and protected signing secret are supplied.
 - [x] Add a repeatable physical-device validation record template; actual device rows remain pending until testing occurs on physical hardware.
-- [x] Publish the `v0.1.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
+- [x] Publish the `v0.2.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
 
 ### Later, conditional work
-- [ ] Add optional non-NVIDIA GPU compute backends only when compatible target hardware and a maintainable runtime are available.
+- [x] Add optional Windows DirectML acceleration for AI inference and isolated matrix/vector benchmarks, with verified device allocation and CPU fallback.
+- [ ] Validate DirectML matrix/vector benchmarks on physical AMD/Intel hardware.
+- [x] Add best-effort Windows GPU 3D-engine utilization telemetry for non-NVIDIA adapters.
+- [ ] Add vendor-specific AMD/Intel temperature, power and VRAM telemetry; certify on physical hardware.
 - [ ] Add opt-in, privacy-reviewed compatibility data collection only after consent, retention and deletion rules are defined.
 - [ ] Consider hosted model/API integrations only after funding, privacy, security and usage-cost controls are ready.
 
