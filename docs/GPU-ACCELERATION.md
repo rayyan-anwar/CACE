@@ -6,7 +6,7 @@ CACE keeps CPU mode as the reliable baseline. GPU adapter detection, GPU compute
 ## Available GPU paths
 
 - **NVIDIA CUDA:** isolated matrix/vector benchmarks and supported PyTorch inference, when compatible NVIDIA drivers and CUDA-enabled PyTorch are installed.
-- **Windows DirectML:** optional PyTorch inference acceleration for compatible AMD, Intel or NVIDIA graphics adapters. CACE verifies the backend by allocating a real tensor on the DirectML device. The current DirectML integration covers the AI inference demo and safe CACE MLP loader; matrix/vector benchmark integration is not yet implemented.
+- **Windows DirectML:** optional PyTorch inference acceleration for compatible AMD, Intel or NVIDIA graphics adapters. CACE verifies the backend by allocating a real tensor on the DirectML device. DirectML also runs isolated matrix/vector benchmarks through a dedicated worker process.
 - **Browser WebGPU:** browser-based GPU vector-add benchmark where the browser, OS, driver and secure context support WebGPU.
 - **CPU:** automatic fallback when an accelerator is unavailable or fails initialization.
 
@@ -25,7 +25,7 @@ Run the dashboard from this environment. In **AI Accelerator**, check the report
 
 ## Known limitations
 
-- DirectML currently accelerates the AI demo and the supported CACE MLP inference path, not the isolated matrix/vector benchmark runner.
+- DirectML runs the AI demo, supported CACE MLP inference and isolated matrix/vector benchmarks. Runtime/operator support and performance depend on the driver and DirectML version.
 - AMD/Intel utilization, temperature, power and VRAM telemetry are not currently exposed by the dashboard. NVIDIA telemetry uses NVML.
 - Actual support depends on Windows version, GPU model, driver and the installed DirectML/PyTorch versions.
 - A detected graphics adapter is not proof that a compute backend is usable. Backend status is based on runtime initialization and device allocation.
