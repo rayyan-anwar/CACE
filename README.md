@@ -40,7 +40,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Median, best and worst execution time, throughput, checksum and full-result correctness validation for browser CPU/WebGPU vector-add runs.
 - Cancellable browser CPU and WebGPU benchmarks with bounded execution deadlines.
 - Downloadable JSON browser benchmark report.
-- Local Python dashboard for CPU/CUDA benchmarks, system monitoring, a PyTorch inference demo, optional DirectML inference acceleration and safe local model inference.
+- Local Python dashboard for CPU/CUDA/DirectML benchmarks, system monitoring, a PyTorch inference demo and safe local model inference.
 - Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
 - Local benchmark history capped at 100 records, stored under the user's home directory and exportable as JSON.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
@@ -59,7 +59,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Browser benchmarks are indicative, not laboratory-grade. Background load, throttling, thermal state and power settings affect results.
 - Browser APIs do not expose exact CPU model, physical core count, VRAM or GPU temperature consistently.
 - WebGPU support depends on browser, OS, driver and secure context (HTTPS or localhost).
-- The local matrix/vector benchmark engine currently supports CPU and NVIDIA CUDA. AI inference can additionally use optional Windows DirectML with a compatible GPU/driver and torch-directml. Browser WebGPU remains a separate GPU compute path. Adapter inventory alone is not proof of acceleration. DirectML GPU telemetry and physical-device certification are not yet available.
+- The local matrix/vector benchmark engine supports CPU, NVIDIA CUDA and optional Windows DirectML. DirectML also supports the AI inference demo and safe CACE MLP inference on compatible GPU/driver combinations. Browser WebGPU remains a separate GPU compute path. Adapter inventory alone is not proof of acceleration. AMD/Intel live GPU telemetry and physical-device certification are not yet available.
 - Python dashboard benchmarks run in isolated worker processes. The parent terminates the worker at the configured deadline; GPU driver-level faults may still outlive application-level recovery.
 - Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout: `fc1.weight`, `fc1.bias`, `fc2.weight`, `fc2.bias`. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
@@ -72,9 +72,9 @@ Tasks are split by what can be completed in code/CI and what requires physical h
 
 ### Software tasks
 - [x] Add detailed per-device capability report with CPU/RAM, adapter/vendor, backend availability and detection evidence.
-- [x] Add conservative CPU/CUDA memory preflight checks and graceful CUDA fallback.
+- [x] Add conservative CPU/CUDA/DirectML system-memory preflight checks and accelerator failure reporting with CPU fallback.
 - [x] Cache dashboard hardware discovery for 120 seconds, lower benchmark defaults for low-resource systems, and pause new benchmark/inference runs below 768 MiB available RAM.
-- [x] Add process-isolated CPU and optional CUDA benchmark workers with hard parent-enforced timeouts and regression tests.
+- [x] Add process-isolated CPU, optional CUDA and DirectML benchmark workers with hard parent-enforced timeouts and regression tests.
 - [x] Add a safe local CACE MLP v1 `.safetensors` loader with fixed architecture, tensor-key/shape/finite-value validation, 128 MiB file cap, parameter/memory caps, CPU fallback and explicit unload. Arbitrary model architectures and pickle formats remain unsupported.
 - [x] Add exportable local hardware/benchmark report with schema version and explicit unavailable values.
 - [x] Restrict exported hardware fields and exclude diagnostic notes/host identifiers. Reports remain local; sharing is manual.
@@ -96,8 +96,8 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 - [x] Publish the `v0.1.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
 
 ### Later, conditional work
-- [x] Add optional Windows DirectML acceleration for the AI inference demo and safe MLP loader, with verified device allocation and CPU fallback.
-- [ ] Extend the isolated matrix/vector benchmark runner to DirectML and validate it on physical AMD/Intel hardware.
+- [x] Add optional Windows DirectML acceleration for AI inference and isolated matrix/vector benchmarks, with verified device allocation and CPU fallback.
+- [ ] Validate DirectML matrix/vector benchmarks on physical AMD/Intel hardware.
 - [ ] Add AMD/Intel GPU telemetry and physical-device certification.
 - [ ] Add opt-in, privacy-reviewed compatibility data collection only after consent, retention and deletion rules are defined.
 - [ ] Consider hosted model/API integrations only after funding, privacy, security and usage-cost controls are ready.
