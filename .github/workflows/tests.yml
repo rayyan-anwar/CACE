@@ -64,7 +64,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Default beta installer build failed" }
           $installer = "dist/CACE-Setup-0.2.0-beta-unsigned.exe"
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
-& $compiler /DAppVersion=1.0.0 /DAppOutputBaseFilename=CACE-Setup-1-0-0-unsigned installer/CACE.iss
+          $sourceScript = Get-Content installer/CACE.iss -Raw
+          $stableScript = $sourceScript.Replace('#define AppVersion "0.2.0-beta"', '#define AppVersion "1.0.0"')
+          $stableScript = $stableScript.Replace('#define AppOutputBaseFilename "CACE-Setup-0.2.0-beta-unsigned"', '#define AppOutputBaseFilename "CACE-Setup-1-0-0-unsigned"')
+          if ($stableScript -eq $sourceScript) { throw "Could not prepare stable installer script" }
+          $stablePath = "installer/CACE-ci-stable.iss"
+          Set-Content -Path $stablePath -Value $stableScript -Encoding UTF8
+          try {
+            & $compiler $stablePath
+            if ($LASTEXITCODE -ne 0) { throw "Versioned installer build failed" }
+          } finally {
+            Remove-Item $stablePath -ErrorAction SilentlyContinue
+          }
           if ($LASTEXITCODE -ne 0) { throw "Version-overridden installer build failed" }
           $stableInstaller = "dist/CACE-Setup-1-0-0-unsigned.exe"
           if (!(Test-Path $stableInstaller)) { throw "Versioned installer output missing: $stableInstaller" }
