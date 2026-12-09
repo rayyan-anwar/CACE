@@ -12,10 +12,10 @@ CACE keeps CPU mode as the reliable baseline. GPU adapter detection, GPU compute
 
 ## Optional DirectML setup (Windows)
 
-Use a separate virtual environment from the CPU-only AI setup. Install Python 3.11 or 3.12, then:
+Use a separate virtual environment from the CPU-only AI setup. Use Python 3.11 for the published DirectML wheel, then:
 
 ```powershell
-python -m venv .venv-directml
+py -3.11 -m venv .venv-directml
 .\.venv-directml\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements-directml.txt
@@ -27,6 +27,8 @@ Run the dashboard from this environment. In **AI Accelerator**, check the report
 
 - DirectML runs the AI demo, supported CACE MLP inference and isolated matrix/vector benchmarks. Runtime/operator support and performance depend on the driver and DirectML version.
 - AMD/Intel utilization, temperature, power and VRAM telemetry are not currently exposed by the dashboard. NVIDIA telemetry uses NVML.
+- The published torch-directml Windows wheel currently targets CPython 3.11; keep the DirectML environment separate from the app's general Python 3.12 environment.
+- DirectML is in maintenance mode upstream; on Windows 11 24H2 or later, evaluate Windows ML for future runtime work.
 - Actual support depends on Windows version, GPU model, driver and the installed DirectML/PyTorch versions.
 - A detected graphics adapter is not proof that a compute backend is usable. Backend status is based on runtime initialization and device allocation.
 - Physical testing on AMD, Intel and NVIDIA devices is still required before claiming device certification.
