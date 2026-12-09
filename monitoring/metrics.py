@@ -62,6 +62,9 @@ def gpu_metrics(device_index=0):
             "source": "NVIDIA NVML", "metric_scope": "device",
         }
     except ValueError as exc:
+        fallback = _windows_gpu_metrics() if device_index == 0 else None
+        if fallback:
+            return fallback
         return {"available": False, "reason": str(exc), "gpu_percent": None,
                 "memory_used_mb": None, "memory_total_mb": None,
                 "temperature_c": None, "power_w": None}
