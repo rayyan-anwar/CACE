@@ -1,17 +1,20 @@
 # CACE | Compute Analysis & Evaluation
 
-**Project author:** Rayyan Anwar  
+![CACE social cover: Created by Rayyan Anwar](web/cace-rayyan-anwar-social-card.svg)
+
+**Project creator and maintainer:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/)  
 **Source attribution:** Copyright (c) 2026 Rayyan Anwar
 
 CACE is an open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. It is CPU-first: device analysis, CPU benchmarks and the dashboard do not require an NVIDIA GPU. NVIDIA CUDA is an optional acceleration path only for users who have compatible NVIDIA hardware, drivers and a CUDA-enabled PyTorch build.
 
-**Website:** https://rayyan-anwar.github.io/CACE/
+**Website:** https://rayyan-anwar.github.io/CACE/  
+**Created and maintained by:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/) · [GitHub](https://github.com/rayyan-anwar) · [LinkedIn](https://www.linkedin.com/in/rayyananwar21/)
 
 ## Download and use
 
 - **[Download the complete repository as ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip)**
 - [Browse source code](https://github.com/rayyan-anwar/CACE)
-- The planned `v0.1.0-beta` GitHub release will attach a portable Windows source ZIP, an unsigned Windows installer and SHA-256 checksums. Until that release is published, use the repository ZIP above. The installer is not code-signed.
+- **[Download CACE v0.1.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.1.0-beta)**, including the portable Windows source ZIP, unsigned Windows installer and SHA-256 checksums. The installer is not code-signed.
 
 ### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
@@ -90,7 +93,7 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 - [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence on physical devices.
 - [x] Add automated unsigned Windows installer build and SHA-256 artifact. Code signing remains pending until a valid certificate and protected signing secret are supplied.
 - [x] Add a repeatable physical-device validation record template; actual device rows remain pending until testing occurs on physical hardware.
-- [ ] Publish the `v0.1.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
+- [x] Publish the `v0.1.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
 
 ### Later, conditional work
 - [ ] Add optional non-NVIDIA GPU compute backends only when compatible target hardware and a maintainable runtime are available.
@@ -116,6 +119,10 @@ Tests cover Python code, browser WebGPU timeout behavior, browser integration co
 
 ## Privacy
 Browser analysis and local dashboard workloads run on the user's device. No accounts, analytics, cookies, telemetry endpoint or automatic upload are included. Review downloaded or manually submitted reports before sharing.
+
+## Creator and attribution
+
+CACE is created and maintained by **Rayyan Anwar**. For project updates, collaboration and professional information, visit the [creator portfolio](https://rayyan-anwar.github.io/Portfolio/), [GitHub profile](https://github.com/rayyan-anwar) or [LinkedIn](https://www.linkedin.com/in/rayyananwar21/).
 
 ## License
 MIT. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md).
