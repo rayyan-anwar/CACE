@@ -6,9 +6,12 @@ import sys
 
 def main():
     kind, size, repeats = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-    backend = "cuda" if kind.endswith("-cuda") else "cpu"
-    operation = kind.removesuffix("-cuda")
-    if backend == "cuda":
+    backend = "directml" if kind.endswith("-directml") else "cuda" if kind.endswith("-cuda") else "cpu"
+    operation = kind.removesuffix("-directml").removesuffix("-cuda")
+    if backend == "directml":
+        from directml_engine.compute import timed_matmul, timed_vector_add
+        result = timed_matmul(size, repeats) if operation == "matrix" else timed_vector_add(size, repeats)
+    elif backend == "cuda":
         from cuda_engine.compute import timed_matmul, timed_vector_add
         result = timed_matmul(size, repeats) if operation == "matrix" else timed_vector_add(size, repeats)
     elif operation == "matrix":
