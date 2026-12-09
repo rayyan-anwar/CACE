@@ -21,7 +21,8 @@ CACE
 Project author: Rayyan Anwar
 Copyright (c) 2026 Rayyan Anwar
 
-Double-click start_cace.bat to create the CPU environment and launch the dashboard.\nDouble-click start_cace_directml.bat for optional DirectML GPU support (Python 3.11).
+Double-click start_cace.bat to create the CPU environment and launch the dashboard.
+Double-click start_cace_directml.bat for optional DirectML GPU support (Python 3.11).
 Alternatively run setup_cace.bat, then run_cace.bat.
 This is a portable source bundle, not a signed native installer.
 "@ | Set-Content -Path (Join-Path $stage "CACE-AUTHOR.txt") -Encoding UTF8
