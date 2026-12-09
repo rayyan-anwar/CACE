@@ -31,7 +31,7 @@ jobs:
           $outputName = "CACE-Setup-$($version -replace '\.', '-')-unsigned"
           & $compiler "/DAppVersion=`"$version`"" "/DAppOutputBaseFilename=`"$outputName`"" installer/CACE.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
-          $installer = "dist/CACE-Setup-$version-unsigned.exe"
+          $installer = "dist/$outputName.exe"
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
           $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $(Split-Path $installer -Leaf)" | Set-Content "$installer.sha256" -Encoding ASCII
