@@ -26,7 +26,7 @@ Run the dashboard from this environment. In **AI Accelerator**, check the report
 ## Known limitations
 
 - DirectML runs the AI demo, supported CACE MLP inference and isolated matrix/vector benchmarks. Runtime/operator support and performance depend on the driver and DirectML version.
-- AMD/Intel utilization, temperature, power and VRAM telemetry are not currently exposed by the dashboard. NVIDIA telemetry uses NVML.
+- NVIDIA telemetry uses NVML. On Windows, CACE falls back to the built-in GPU Engine performance counters and reports the busiest 3D engine utilization for non-NVIDIA adapters. This is not whole-adapter utilization; temperature, power and VRAM telemetry remain unavailable on this fallback.
 - The published torch-directml Windows wheel currently targets CPython 3.11; keep the DirectML environment separate from the app's general Python 3.12 environment.
 - DirectML is in maintenance mode upstream; on Windows 11 24H2 or later, evaluate Windows ML for future runtime work.
 - Actual support depends on Windows version, GPU model, driver and the installed DirectML/PyTorch versions.
