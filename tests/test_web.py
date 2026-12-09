@@ -54,11 +54,12 @@ def test_browser_app_explains_local_execution_and_privacy():
     assert "local_ai_model_runtime:false" in js
 
 
-def test_source_download_is_prominent_and_points_to_repository_archive():
+def test_release_download_is_prominent_and_source_repository_is_linked():
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    archive = "https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip"
-    assert html.count(archive) >= 3
-    assert "Download source code" in html
+    releases = "https://github.com/rayyan-anwar/CACE/releases"
+    assert html.count(releases) >= 3
+    assert "Download CACE beta" in html
+    assert "Download beta release" in html
     assert "Browse repository" in html
 
 
