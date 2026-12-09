@@ -34,9 +34,9 @@ def tensor_demo(batch=1024, width=256):
     if batch < 1 or batch > 65536 or width < 1 or width > 2048:
         raise ValueError("Batch/width outside safe demo limits.")
     device, backend = _select_device(torch)
-    layer = torch.nn.Sequential(torch.nn.Linear(width, 128), torch.nn.ReLU(),
-                                torch.nn.Linear(128, 10)).to(device).eval()
     try:
+        layer = torch.nn.Sequential(torch.nn.Linear(width, 128), torch.nn.ReLU(),
+                                    torch.nn.Linear(128, 10)).to(device).eval()
         x = torch.randn(batch, width, device=device)
         with torch.no_grad():
             y = layer(x)
@@ -46,7 +46,8 @@ def tensor_demo(batch=1024, width=256):
         if backend == "CPU":
             raise
         backend, device = "CPU", torch.device("cpu")
-        layer = layer.to(device).eval()
+        layer = torch.nn.Sequential(torch.nn.Linear(width, 128), torch.nn.ReLU(),
+                                    torch.nn.Linear(128, 10)).eval()
         with torch.no_grad():
             y = layer(torch.randn(batch, width, device=device))
         fallback_reason = str(exc)
