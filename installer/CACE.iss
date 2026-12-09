@@ -1,5 +1,5 @@
 ; Copyright (c) 2026 Rayyan Anwar
-; Unsigned beta source installer. Requires Python 3.11 or 3.12 and the Python Launcher.
+; Unsigned Windows source installer. Requires Python 3.11 or 3.12 and the Python Launcher.
 #define AppName "CACE"
 #ifndef AppVersion
 #define AppVersion "0.2.0-beta"
