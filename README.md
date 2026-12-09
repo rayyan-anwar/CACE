@@ -45,7 +45,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
 - Local benchmark history capped at 100 records, stored under the user's home directory and exportable as JSON.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
-- Conservative CPU/CUDA/DirectML memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU and optional CUDA benchmark workers.
+- Conservative CPU/CUDA/DirectML memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU, optional CUDA and DirectML benchmark workers.
 - Versioned, privacy-filtered local compatibility and benchmark reports.
 - Portable Windows source ZIP and SHA-256 checksum automation for published GitHub releases.
 
