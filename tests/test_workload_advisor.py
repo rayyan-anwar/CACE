@@ -23,3 +23,10 @@ def test_cpu_only_ai_does_not_claim_gpu():
 def test_invalid_values_rejected():
     with pytest.raises(ValueError):
         assess_workload("Data analysis", 0, 4)
+
+
+def test_directml_is_reported_as_optional_ai_acceleration():
+    result = assess_workload("Local small AI models", 8, 4, directml_available=True)
+    assert result["directml_detected"] is True
+    assert result["gpu_acceleration_detected"] is True
+    assert any("DirectML" in note for note in result["notes"])
