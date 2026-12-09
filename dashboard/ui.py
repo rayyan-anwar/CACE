@@ -377,10 +377,13 @@ def main():
             x, y, z = st.columns(3)
             x.metric("GPU utilization", f"{g['gpu_percent']}%")
             y.metric("GPU temperature", f"{g['temperature_c']} °C" if g["temperature_c"] is not None else "Unavailable")
-            z.metric("VRAM", f"{g['memory_used_mb']} / {g['memory_total_mb']} MB")
+            z.metric("VRAM", f"{g['memory_used_mb']} / {g['memory_total_mb']} MB" if g["memory_used_mb"] is not None and g["memory_total_mb"] is not None else "Unavailable")
             st.metric("GPU power", f"{g['power_w']} W" if g["power_w"] is not None else "Unavailable")
+            st.caption("Telemetry source: " + g.get("source", "Unknown"))
+            if g.get("metric_scope") == "peak 3D engine":
+                st.caption("Windows reports the busiest 3D engine counter, not total adapter utilization. Temperature, VRAM and power sensors are unavailable through this fallback.")
         else:
-            st.info("NVIDIA telemetry uses NVML. DirectML benchmarks and inference are supported when the runtime works, but AMD/Intel live utilization and temperature telemetry are not yet available. CPU and RAM monitoring remain available.")
+            st.info("NVIDIA telemetry uses NVML. Windows can provide best-effort peak 3D-engine utilization for other adapters; AMD/Intel temperature, VRAM and power sensors remain unavailable. CPU and RAM monitoring remain available.")
         st.caption("Snapshot refreshes when the page reruns. Use the browser refresh or Streamlit rerun control for another sample.")
 
     elif page == "Diagnostics":
