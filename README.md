@@ -99,7 +99,8 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 ### Later, conditional work
 - [x] Add optional Windows DirectML acceleration for AI inference and isolated matrix/vector benchmarks, with verified device allocation and CPU fallback.
 - [ ] Validate DirectML matrix/vector benchmarks on physical AMD/Intel hardware.
-- [x] Add best-effort Windows GPU 3D-engine utilization telemetry for non-NVIDIA adapters.\n- [ ] Add vendor-specific AMD/Intel temperature, power and VRAM telemetry; certify on physical hardware.
+- [x] Add best-effort Windows GPU 3D-engine utilization telemetry for non-NVIDIA adapters.
+- [ ] Add vendor-specific AMD/Intel temperature, power and VRAM telemetry; certify on physical hardware.
 - [ ] Add opt-in, privacy-reviewed compatibility data collection only after consent, retention and deletion rules are defined.
 - [ ] Consider hosted model/API integrations only after funding, privacy, security and usage-cost controls are ready.
 
