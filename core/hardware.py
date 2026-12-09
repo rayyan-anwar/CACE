@@ -22,6 +22,7 @@ class HardwareInfo:
     vram_total_mb: int | None
     driver_version: str | None
     cuda_available: bool
+    directml_available: bool
     cuda_runtime: str | None
     torch_version: str | None
     backend: str
@@ -32,30 +33,22 @@ class HardwareInfo:
 
 def _command_output(command: list[str], timeout: int = 5) -> str:
     try:
-        result = subprocess.run(
-            command, capture_output=True, text=True, timeout=timeout, check=True
-        )
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=True)
         return result.stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 
 
 def _system_gpus() -> list[str]:
-    """List display adapters using native OS tools; optional tools may be absent."""
     system = platform.system()
     if system == "Windows":
-        output = _command_output([
-            "powershell", "-NoProfile", "-Command",
-            "Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }",
-        ])
+        output = _command_output(["powershell", "-NoProfile", "-Command",
+            "Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }"])
         return [line.strip() for line in output.splitlines() if line.strip()]
     if system == "Linux":
         output = _command_output(["lspci"])
-        return [
-            line.split(": ", 1)[-1].strip()
-            for line in output.splitlines()
-            if re.search(r"\b(VGA compatible controller|3D controller|Display controller):", line, re.I)
-        ]
+        return [line.split(": ", 1)[-1].strip() for line in output.splitlines()
+                if re.search(r"\b(VGA compatible controller|3D controller|Display controller):", line, re.I)]
     if system == "Darwin":
         output = _command_output(["system_profiler", "SPDisplaysDataType"])
         return re.findall(r"^\s*Chipset Model: (.+)$", output, re.M)
@@ -79,10 +72,8 @@ def _nvidia_smi():
     exe = shutil.which("nvidia-smi")
     if not exe:
         return []
-    output = _command_output([
-        exe, "--query-gpu=name,memory.total,driver_version",
-        "--format=csv,noheader,nounits",
-    ], timeout=4)
+    output = _command_output([exe, "--query-gpu=name,memory.total,driver_version",
+                              "--format=csv,noheader,nounits"], timeout=4)
     return _parse_nvidia_smi(output)
 
 
@@ -90,11 +81,8 @@ def _vendor(name: str | None) -> str | None:
     if not name:
         return None
     value = name.lower()
-    for needle, vendor in (
-        ("nvidia", "NVIDIA"), ("geforce", "NVIDIA"), ("quadro", "NVIDIA"),
-        ("amd", "AMD"), ("radeon", "AMD"), ("intel", "Intel"),
-        ("apple", "Apple"),
-    ):
+    for needle, vendor in (("nvidia", "NVIDIA"), ("geforce", "NVIDIA"), ("quadro", "NVIDIA"),
+                           ("amd", "AMD"), ("radeon", "AMD"), ("intel", "Intel"), ("apple", "Apple")):
         if needle in value:
             return vendor
     return "Other/Unknown"
@@ -113,20 +101,17 @@ def detect_hardware() -> HardwareInfo:
     gpu_vendor = _vendor(gpu_names[0]) if len(gpu_names) == 1 else ("Multiple" if gpu_names else None)
     system = platform.system()
     source = {"Windows": "Windows PowerShell/CIM", "Linux": "lspci", "Darwin": "system_profiler"}.get(system)
-    adapters = [
-        {"name": name, "vendor": _vendor(name), "evidence": source or "OS adapter inventory"}
-        for name in gpu_names
-    ]
-    adapters.extend(
-        {"name": d["name"], "vendor": "NVIDIA", "evidence": "nvidia-smi"}
-        for d in smi_devices if not any(a["name"] == d["name"] for a in adapters)
-    )
+    adapters = [{"name": name, "vendor": _vendor(name), "evidence": source or "OS adapter inventory"}
+                for name in gpu_names]
+    adapters.extend({"name": d["name"], "vendor": "NVIDIA", "evidence": "nvidia-smi"}
+                    for d in smi_devices if not any(a["name"] == d["name"] for a in adapters))
     vram = smi_devices[0]["vram"] if smi_devices else None
     driver = smi_devices[0]["driver"] if smi_devices else None
     evidence = [source] if gpu_names and source else []
     if smi_devices:
         evidence.append("nvidia-smi")
 
+    directml_ok = False
     try:
         import torch
         torch_version = str(torch.__version__)
@@ -143,31 +128,35 @@ def detect_hardware() -> HardwareInfo:
                 evidence.append("PyTorch CUDA")
             except Exception as exc:
                 notes.append(f"PyTorch CUDA query failed: {exc}")
-        elif gpu_vendor == "NVIDIA":
-            notes.append("NVIDIA adapter detected, but this PyTorch build cannot access CUDA.")
+        else:
+            try:
+                import torch_directml
+                dml_device = torch_directml.device()
+                torch.empty((1,), device=dml_device)
+                directml_ok = True
+                evidence.append("PyTorch DirectML device allocation")
+            except Exception as exc:
+                if gpu_vendor in ("AMD", "Intel"):
+                    notes.append(f"DirectML not available for this adapter: {exc}")
+            if gpu_vendor == "NVIDIA":
+                notes.append("NVIDIA adapter detected, but this PyTorch build cannot access CUDA.")
     except Exception as exc:
         torch_version, cuda_ok, cuda_runtime = None, False, None
         notes.append(f"PyTorch unavailable: {exc}")
 
     if not gpu_name:
         notes.append("No display adapter details were exposed by the available operating-system tools.")
-    if not cuda_ok:
+    backend = "CUDA" if cuda_ok else "DirectML" if directml_ok else "CPU"
+    if backend == "CPU":
         notes.append("CPU backend selected; CPU workloads remain available.")
     return HardwareInfo(
-        cpu_model=cpu,
-        logical_cores=psutil.cpu_count(logical=True) or 1,
+        cpu_model=cpu, logical_cores=psutil.cpu_count(logical=True) or 1,
         physical_cores=psutil.cpu_count(logical=False),
         ram_total_gb=round(psutil.virtual_memory().total / 1024**3, 2),
-        gpu_name=gpu_name,
-        gpu_vendor=gpu_vendor,
-        vram_total_mb=vram,
-        driver_version=driver,
-        cuda_available=cuda_ok,
-        cuda_runtime=str(cuda_runtime) if cuda_runtime else None,
-        torch_version=torch_version,
-        backend="CUDA" if cuda_ok else "CPU",
-        notes=notes,
-        gpu_adapters=adapters,
+        gpu_name=gpu_name, gpu_vendor=gpu_vendor, vram_total_mb=vram, driver_version=driver,
+        cuda_available=cuda_ok, directml_available=directml_ok,
+        cuda_runtime=str(cuda_runtime) if cuda_runtime else None, torch_version=torch_version,
+        backend=backend, notes=notes, gpu_adapters=adapters,
         gpu_detection_source=", ".join(dict.fromkeys(evidence)) or None,
     )
 
