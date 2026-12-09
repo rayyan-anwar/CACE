@@ -10,8 +10,8 @@ def preflight(kind: str, size: int, backend: str = "CPU") -> dict:
         raise ValueError("kind must be 'matrix' or 'vector'")
     if not isinstance(size, int) or size < 1:
         raise ValueError("size must be a positive integer")
-    if backend not in {"CPU", "CUDA"}:
-        raise ValueError("backend must be CPU or CUDA")
+    if backend not in {"CPU", "CUDA", "DirectML"}:
+        raise ValueError("backend must be CPU, CUDA or DirectML")
 
     if kind == "matrix":
         if size > 4096:
