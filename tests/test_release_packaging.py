@@ -28,6 +28,7 @@ def test_windows_setup_and_launcher_agree_on_python_versions():
 def test_beta_installer_includes_the_one_click_launcher_and_matching_version():
     installer = (ROOT / "installer" / "CACE.iss").read_text(encoding="utf-8")
     workflow = (ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8")
+    assert '#ifndef AppVersion' in installer
     assert '#define AppVersion "0.2.0-beta"' in installer
     assert '"..\\start_cace.bat"' in installer
     assert '"..\\start_cace_directml.bat"' in installer
@@ -35,5 +36,7 @@ def test_beta_installer_includes_the_one_click_launcher_and_matching_version():
     assert '"..\\requirements-directml.txt"' in installer
     assert '"{group}\\CACE DirectML GPU Dashboard"' in installer
     assert 'Filename: "{app}\\start_cace.bat"' in installer
-    assert "CACE-Setup-0.2.0-beta-unsigned.exe" in workflow
+    assert '$tag = if ($env:RELEASE_TAG)' in workflow
+    assert '/DAppVersion=' in workflow
+    assert 'CACE-Setup-$version-unsigned.exe' in workflow
     assert "Python 3.11 or 3.12" in installer
