@@ -24,17 +24,17 @@ jobs:
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
           & $compiler installer/CACE.iss
-          $installer = "dist/CACE-Setup-0.1.0-beta-unsigned.exe"
+          $installer = "dist/CACE-Setup-0.2.0-beta-unsigned.exe"
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
           $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  CACE-Setup-0.1.0-beta-unsigned.exe" | Set-Content "$installer.sha256" -Encoding ASCII
+          "$hash  CACE-Setup-0.2.0-beta-unsigned.exe" | Set-Content "$installer.sha256" -Encoding ASCII
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
           name: CACE-Windows-installer-unsigned
           path: |
-            dist/CACE-Setup-0.1.0-beta-unsigned.exe
-            dist/CACE-Setup-0.1.0-beta-unsigned.exe.sha256
+            dist/CACE-Setup-0.2.0-beta-unsigned.exe
+            dist/CACE-Setup-0.2.0-beta-unsigned.exe.sha256
             dist/CACE-portable-source.zip
             dist/CACE-portable-source.zip.sha256
       - name: Attach installer to published release
@@ -43,4 +43,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         shell: pwsh
-        run: gh release upload "$env:RELEASE_TAG" dist/CACE-Setup-0.1.0-beta-unsigned.exe dist/CACE-Setup-0.1.0-beta-unsigned.exe.sha256 --clobber
+        run: gh release upload "$env:RELEASE_TAG" dist/CACE-Setup-0.2.0-beta-unsigned.exe dist/CACE-Setup-0.2.0-beta-unsigned.exe.sha256 --clobber
