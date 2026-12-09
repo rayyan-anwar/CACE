@@ -60,7 +60,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Browser benchmarks are indicative, not laboratory-grade. Background load, throttling, thermal state and power settings affect results.
 - Browser APIs do not expose exact CPU model, physical core count, VRAM or GPU temperature consistently.
 - WebGPU support depends on browser, OS, driver and secure context (HTTPS or localhost).
-- The local matrix/vector benchmark engine supports CPU, NVIDIA CUDA and optional Windows DirectML. DirectML also supports the AI inference demo and safe CACE MLP inference on compatible GPU/driver combinations. Browser WebGPU remains a separate GPU compute path. Adapter inventory alone is not proof of acceleration. AMD/Intel live GPU telemetry and physical-device certification are not yet available.
+- The local matrix/vector benchmark engine supports CPU, NVIDIA CUDA and optional Windows DirectML. DirectML also supports the AI inference demo and safe CACE MLP inference on compatible GPU/driver combinations. Browser WebGPU remains a separate GPU compute path. Adapter inventory alone is not proof of acceleration. Windows provides best-effort peak 3D-engine utilization counters for non-NVIDIA adapters; AMD/Intel temperature, power and VRAM telemetry remain unavailable. Physical-device certification is pending.
 - Python dashboard benchmarks run in isolated worker processes. The parent terminates the worker at the configured deadline; GPU driver-level faults may still outlive application-level recovery.
 - Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout: `fc1.weight`, `fc1.bias`, `fc2.weight`, `fc2.bias`. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
@@ -99,7 +99,7 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 ### Later, conditional work
 - [x] Add optional Windows DirectML acceleration for AI inference and isolated matrix/vector benchmarks, with verified device allocation and CPU fallback.
 - [ ] Validate DirectML matrix/vector benchmarks on physical AMD/Intel hardware.
-- [ ] Add AMD/Intel GPU telemetry and physical-device certification.
+- [x] Add best-effort Windows GPU 3D-engine utilization telemetry for non-NVIDIA adapters.\n- [ ] Add vendor-specific AMD/Intel temperature, power and VRAM telemetry; certify on physical hardware.
 - [ ] Add opt-in, privacy-reviewed compatibility data collection only after consent, retention and deletion rules are defined.
 - [ ] Consider hosted model/API integrations only after funding, privacy, security and usage-cost controls are ready.
 
