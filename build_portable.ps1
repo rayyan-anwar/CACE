@@ -7,9 +7,9 @@ New-Item -ItemType Directory -Force -Path $dist, $stage | Out-Null
 
 $items = @(
   "app.py", "README.md", "LICENSE", "AUTHORSHIP.md",
-  "requirements-cpu.txt", "setup_cace.bat", "run_cace.bat", "start_cace.bat",
+  "requirements-cpu.txt", "requirements-directml.txt", "setup_cace.bat", "run_cace.bat", "start_cace.bat", "start_cace_directml.bat",
   "ai_engine", "benchmark", "core", "cpu_engine", "cuda_engine",
-  "dashboard", "monitoring", "reports", "web"
+  "dashboard", "directml_engine", "docs", "monitoring", "reports", "web"
 )
 foreach ($item in $items) {
   $source = Join-Path $root $item
@@ -21,7 +21,7 @@ CACE
 Project author: Rayyan Anwar
 Copyright (c) 2026 Rayyan Anwar
 
-Double-click start_cace.bat to create the CPU environment and launch the dashboard.
+Double-click start_cace.bat to create the CPU environment and launch the dashboard.\nDouble-click start_cace_directml.bat for optional DirectML GPU support (Python 3.11).
 Alternatively run setup_cace.bat, then run_cace.bat.
 This is a portable source bundle, not a signed native installer.
 "@ | Set-Content -Path (Join-Path $stage "CACE-AUTHOR.txt") -Encoding UTF8
