@@ -64,9 +64,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Default beta installer build failed" }
           $installer = "dist/CACE-Setup-0.2.0-beta-unsigned.exe"
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
-          & $compiler '/DAppVersion="1.0.0"' installer/CACE.iss
+          & $compiler '/DAppVersion="1.0.0"' '/DAppOutputBaseFilename="CACE-Setup-1-0-0-unsigned"' installer/CACE.iss
           if ($LASTEXITCODE -ne 0) { throw "Version-overridden installer build failed" }
-          $stableInstaller = "dist/CACE-Setup-1.0.0-unsigned.exe"
+          $stableInstaller = "dist/CACE-Setup-1-0-0-unsigned.exe"
           if (!(Test-Path $stableInstaller)) { throw "Versioned installer output missing: $stableInstaller" }
           $expanded = Join-Path $env:RUNNER_TEMP "inno-script-check"
           $script = Get-Content installer/CACE.iss -Raw
