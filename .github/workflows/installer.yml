@@ -28,7 +28,7 @@ jobs:
           $tag = if ($env:RELEASE_TAG) { $env:RELEASE_TAG } else { "v0.2.0-beta" }
           $version = $tag -replace '^v', ''
           if ($version -notmatch '^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$') { throw "Invalid release version: $version" }
-          & $compiler "/DAppVersion=$version" installer/CACE.iss
+          & $compiler "/DAppVersion=`"$version`"" installer/CACE.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
           $installer = "dist/CACE-Setup-$version-unsigned.exe"
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
