@@ -17,24 +17,30 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Build portable ZIP and unsigned beta installer
+      - name: Build portable ZIP and versioned unsigned installer
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         shell: pwsh
         run: |
           ./build_portable.ps1
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
-          & $compiler installer/CACE.iss
-          $installer = "dist/CACE-Setup-0.2.0-beta-unsigned.exe"
+          $tag = if ($env:RELEASE_TAG) { $env:RELEASE_TAG } else { "v0.2.0-beta" }
+          $version = $tag -replace '^v', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$') { throw "Invalid release version: $version" }
+          & $compiler "/DAppVersion=$version" installer/CACE.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          $installer = "dist/CACE-Setup-$version-unsigned.exe"
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
           $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  CACE-Setup-0.2.0-beta-unsigned.exe" | Set-Content "$installer.sha256" -Encoding ASCII
+          "$hash  $(Split-Path $installer -Leaf)" | Set-Content "$installer.sha256" -Encoding ASCII
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
           name: CACE-Windows-installer-unsigned
           path: |
-            dist/CACE-Setup-0.2.0-beta-unsigned.exe
-            dist/CACE-Setup-0.2.0-beta-unsigned.exe.sha256
+            dist/CACE-Setup-*-unsigned.exe
+            dist/CACE-Setup-*-unsigned.exe.sha256
             dist/CACE-portable-source.zip
             dist/CACE-portable-source.zip.sha256
       - name: Attach installer to published release
@@ -43,4 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         shell: pwsh
-        run: gh release upload "$env:RELEASE_TAG" dist/CACE-Setup-0.2.0-beta-unsigned.exe dist/CACE-Setup-0.2.0-beta-unsigned.exe.sha256 --clobber
+        run: |
+          $version = $env:RELEASE_TAG -replace '^v', ''
+          $installer = "dist/CACE-Setup-$version-unsigned.exe"
+          gh release upload "$env:RELEASE_TAG" $installer "$installer.sha256" --clobber
