@@ -1,7 +1,9 @@
 ; Copyright (c) 2026 Rayyan Anwar
 ; Unsigned beta source installer. Requires Python 3.11 or 3.12 and the Python Launcher.
 #define AppName "CACE"
+#ifndef AppVersion
 #define AppVersion "0.2.0-beta"
+#endif
 
 [Setup]
 AppId={{8E5A7E2A-6D3B-4F35-9F72-0E2A7A6D6C31}
