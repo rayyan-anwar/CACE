@@ -33,6 +33,31 @@ async function runBenchmark(){const button=$("run-btn"),cancelButton=$("cancel-b
 function downloadReport(){if(!latestReport)return;const url=URL.createObjectURL(new Blob([JSON.stringify(latestReport,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="cace-benchmark-"+Date.now()+".json";a.click();URL.revokeObjectURL(url)}
 function prepareFeedback(e){e.preventDefault();const message=$("feedback-message").value.trim();if(!message){$("feedback-message").focus();return}const type=$("feedback-type").value,body=["## Feedback type",type,"","## Description",message];if($("include-report").checked&&latestReport)body.push("","## Benchmark and device report","```json",JSON.stringify(latestReport,null,2),"```");body.push("","Submitted through the CACE browser app.");const url="https://github.com/rayyan-anwar/CACE/issues/new?title="+encodeURIComponent("[CACE feedback] "+type)+"&body="+encodeURIComponent(body.join("\n"));window.open(url,"_blank","noopener,noreferrer")}
 $("analyze-btn").addEventListener("click",()=>analyzeDevice().catch(e=>{status("profile-status","Analysis failed",true);$("device-profile").textContent=e.message;const button=$("analyze-btn");button.disabled=false;button.classList.remove("is-analyzing");button.textContent="Retry analysis"}));$("run-btn").addEventListener("click",runBenchmark);$("cancel-btn").addEventListener("click",cancelCpuBenchmark);$("download-btn").addEventListener("click",downloadReport);$("share-btn").addEventListener("click",()=>$("feedback").scrollIntoView({behavior:"smooth"}));$("feedback-form").addEventListener("submit",prepareFeedback);$("footer-year").textContent=new Date().getFullYear();
+
+// Persistent light/dark appearance preference.
+(function initTheme(){
+ const root=document.documentElement,button=$("theme-toggle"),label=button?.querySelector(".theme-toggle-label"),icon=button?.querySelector(".theme-toggle-icon");
+ if(!button)return;
+ let saved="light";
+ try{saved=localStorage.getItem("cace-theme")||"light"}catch{}
+ const apply=theme=>{
+  const dark=theme==="dark";
+  root.dataset.theme=dark?"dark":"light";
+  root.style.colorScheme=dark?"dark":"light";
+  button.setAttribute("aria-pressed",String(dark));
+  button.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
+  if(label)label.textContent=dark?"Light mode":"Dark mode";
+  if(icon)icon.textContent=dark?"☀":"☾";
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=dark?"#20251f":"#f1efe8";
+ };
+ apply(saved==="dark"?"dark":"light");
+ button.addEventListener("click",()=>{
+  const next=root.dataset.theme==="dark"?"light":"dark";
+  apply(next);
+  try{localStorage.setItem("cace-theme",next)}catch{}
+ });
+})();
 const menuToggle=$("menu-toggle"),siteNav=$("site-nav");menuToggle.addEventListener("click",()=>{const open=menuToggle.getAttribute("aria-expanded")!=="true";menuToggle.setAttribute("aria-expanded",String(open));menuToggle.setAttribute("aria-label",open?"Close navigation":"Open navigation");siteNav.classList.toggle("is-open",open)});siteNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{siteNav.classList.remove("is-open");menuToggle.setAttribute("aria-expanded","false");menuToggle.setAttribute("aria-label","Open navigation")}));
 analyzeDevice().catch(()=>{});
 
