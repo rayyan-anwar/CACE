@@ -29,8 +29,18 @@ jobs:
           $version = $tag -replace '^v', ''
           if ($version -notmatch '^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$') { throw "Invalid release version: $version" }
           $outputName = "CACE-Setup-$($version -replace '\.', '-')-unsigned"
-          & $compiler "/DAppVersion=`"$version`"" "/DAppOutputBaseFilename=`"$outputName`"" installer/CACE.iss
-          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          $sourceScript = Get-Content installer/CACE.iss -Raw
+          $buildScript = $sourceScript.Replace('#define AppVersion "0.2.0-beta"', "#define AppVersion `"$version`"")
+          $buildScript = $buildScript.Replace('#define AppOutputBaseFilename "CACE-Setup-0.2.0-beta-unsigned"', "#define AppOutputBaseFilename `"$outputName`"")
+          if ($buildScript -eq $sourceScript) { throw "Could not prepare versioned installer script" }
+          $buildPath = "installer/CACE-release.iss"
+          Set-Content -Path $buildPath -Value $buildScript -Encoding UTF8
+          try {
+            & $compiler $buildPath
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          } finally {
+            Remove-Item $buildPath -ErrorAction SilentlyContinue
+          }
           $installer = "dist/$outputName.exe"
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
           $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -52,5 +62,6 @@ jobs:
         shell: pwsh
         run: |
           $version = $env:RELEASE_TAG -replace '^v', ''
-          $installer = "dist/CACE-Setup-$version-unsigned.exe"
+          $safeVersion = $version -replace '\.', '-'
+          $installer = "dist/CACE-Setup-$safeVersion-unsigned.exe"
           gh release upload "$env:RELEASE_TAG" $installer "$installer.sha256" --clobber
