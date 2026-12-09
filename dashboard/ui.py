@@ -174,7 +174,7 @@ def main():
     elif page == "Workload Advisor":
         st.title("Workload Readiness Advisor")
         workload = st.selectbox("Choose workload", list(WORKLOAD_PROFILES))
-        assessment = assess_workload(workload, hw.ram_total_gb, hw.logical_cores, hw.cuda_available)
+        assessment = assess_workload(workload, hw.ram_total_gb, hw.logical_cores, hw.cuda_available or hw.directml_available)
         if assessment["level"] == "good":
             st.success(assessment["status"])
         elif assessment["level"] == "caution":
