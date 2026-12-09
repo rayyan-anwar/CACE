@@ -17,7 +17,7 @@ if not exist ".venv-directml\Scripts\python.exe" (
 )
 
 call ".venv-directml\Scripts\activate.bat"
-python -c "import streamlit, torch_directml" >nul 2>&1
+python -c "import streamlit, torch_directml, safetensors" >nul 2>&1
 if errorlevel 1 (
     echo Installing CACE DirectML dependencies. This may take several minutes...
     python -m pip install --upgrade pip
