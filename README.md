@@ -12,9 +12,9 @@ CACE is an open-source, browser-first computing analysis platform with an option
 
 ## Download and use
 
-- **[Download the complete repository as ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip)**
-- [Browse source code](https://github.com/rayyan-anwar/CACE)
-- **[Previous CACE v0.1.0-beta release](https://github.com/rayyan-anwar/CACE/releases/tag/v0.1.0-beta)** (CPU-first baseline; it predates DirectML). The DirectML-enabled 0.2.0-beta installer configuration and packaging are prepared in this branch; release assets will be attached when that version is published.
+- **[Download CACE v0.2.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.2.0-beta)** (Windows installer, portable ZIP and SHA-256 checksums).
+- [Browse source code](https://github.com/rayyan-anwar/CACE) or [download the repository ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip).
+- [Previous CACE v0.1.0-beta release](https://github.com/rayyan-anwar/CACE/releases/tag/v0.1.0-beta) is the CPU-first baseline and predates DirectML. **CACE v1.0.0 has not been officially released.**
 
 ### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
@@ -45,7 +45,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
 - Local benchmark history capped at 100 records, stored under the user's home directory and exportable as JSON.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
-- Conservative CPU/CUDA memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU and optional CUDA benchmark workers.
+- Conservative CPU/CUDA/DirectML memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU and optional CUDA benchmark workers.
 - Versioned, privacy-filtered local compatibility and benchmark reports.
 - Portable Windows source ZIP and SHA-256 checksum automation for published GitHub releases.
 
@@ -67,6 +67,10 @@ The local dashboard uses native operating-system tools where available to list g
 - The Windows `v0.2.0-beta` Inno Setup package is an unsigned installer wrapper for the source application and requires Python 3.11 or 3.12 plus the Python Launcher. Windows may show an unknown-publisher warning until a code-signing certificate is configured. The portable ZIP remains available.
 - A physical-device validation record template is provided at `docs/device-validation-template.json`. Complete it only after testing the named physical device; CI results are not physical-device evidence.
 
+## Release status
+
+`v0.2.0-beta` is a published pre-release, not the official stable v1.0.0 launch. The code and CI packaging checks are in place; physical-device validation, clean-machine installation checks and code signing remain explicitly unverified or optional. Do not describe CACE as v1.0.0 stable until those release gates are reviewed.
+
 ## Pending task tracker
 
 Tasks are split by what can be completed in code/CI and what requires physical hardware or paid signing credentials. Simulated CI is not physical-device certification.
@@ -82,7 +86,8 @@ Tasks are split by what can be completed in code/CI and what requires physical h
 - [x] Include OS, OS release, machine architecture, Python version, source revision when Git metadata is available, hardware/backend and benchmark workload metadata.
 - [x] Add tests for missing native tools, malformed NVIDIA output, multiple adapters, CUDA-unavailable fallback, preflight and report schema. Physical hardware coverage remains separate.
 - [x] Add Windows portable source-package build automation; it retains the source-run option and does not claim to be a native installer.
-- [x] Add release workflows for portable ZIP, unsigned beta installer and SHA-256 checksums. Actual release publication remains a separate action.
+- [x] Build and publish the `v0.2.0-beta` portable ZIP, unsigned Windows installer and SHA-256 checksums through GitHub Actions.
+- [x] Make the installer workflow derive its version and asset names from the release tag, so future beta and stable releases do not inherit a hard-coded version.
 
 ### Hardware and release validation
 
@@ -95,6 +100,7 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 - [x] Add automated unsigned Windows installer build and SHA-256 artifact. Code signing remains pending until a valid certificate and protected signing secret are supplied.
 - [x] Add a repeatable physical-device validation record template; actual device rows remain pending until testing occurs on physical hardware.
 - [x] Publish the `v0.2.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
+- [ ] Run clean-machine install/uninstall and first-launch checks before declaring v1.0.0 stable.
 
 ### Later, conditional work
 - [x] Add optional Windows DirectML acceleration for AI inference and isolated matrix/vector benchmarks, with verified device allocation and CPU fallback.
@@ -119,7 +125,7 @@ python -m pip install -r requirements-ai.txt
 python -m pytest -q
 node --check web/app.js
 ```
-Tests cover Python code, browser WebGPU timeout behavior, browser integration contracts and the Windows portable package build. The release ZIP includes `start_cace.bat`; verify the downloaded artifact on a clean Windows machine before calling the release production-ready. The CI matrix covers Windows, Linux and macOS software environments; it does not simulate physical GPUs or replace testing on real devices.
+Tests cover Python code, browser WebGPU timeout behavior, browser integration contracts and the Windows portable package build. The `v0.2.0-beta` release includes `start_cace.bat`; a clean-machine install/uninstall and first-launch check is still required before calling a future v1.0.0 release production-ready. The CI matrix covers Windows, Linux and macOS software environments; it does not simulate physical GPUs or replace testing on real devices.
 
 ## Privacy
 Browser analysis and local dashboard workloads run on the user's device. No accounts, analytics, cookies, telemetry endpoint or automatic upload are included. Review downloaded or manually submitted reports before sharing.
