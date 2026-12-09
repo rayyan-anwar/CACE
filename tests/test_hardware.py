@@ -9,7 +9,7 @@ def test_hardware_shape():
     h = detect_hardware()
     assert h.logical_cores >= 1
     assert h.ram_total_gb > 0
-    assert h.backend in ("CPU", "CUDA")
+    assert h.backend in ("CPU", "CUDA", "DirectML")
     assert isinstance(h.cuda_available, bool)
     assert isinstance(h.gpu_adapters, list)
     assert h.gpu_vendor is None or isinstance(h.gpu_vendor, str)
@@ -76,4 +76,28 @@ def test_amd_adapter_does_not_require_or_claim_cuda(monkeypatch):
     assert result.gpu_vendor == "AMD"
     assert result.backend == "CPU"
     assert result.cuda_available is False
+    assert result.directml_available is False
     assert result.gpu_adapters[0]["vendor"] == "AMD"
+
+
+
+def test_directml_device_allocation_enables_backend(monkeypatch):
+    import core.hardware as hardware
+
+    fake_torch = SimpleNamespace(
+        __version__="directml-test",
+        version=SimpleNamespace(cuda=None),
+        cuda=SimpleNamespace(is_available=lambda: False),
+        empty=lambda *args, **kwargs: object(),
+    )
+    fake_directml = SimpleNamespace(device=lambda: "privateuseone:0")
+    monkeypatch.setattr(hardware, "_system_gpus", lambda: ["AMD Radeon(TM) Vega 3 Graphics"])
+    monkeypatch.setattr(hardware, "_nvidia_smi", lambda: [])
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setitem(sys.modules, "torch_directml", fake_directml)
+    result = hardware.detect_hardware()
+    assert result.gpu_vendor == "AMD"
+    assert result.cuda_available is False
+    assert result.directml_available is True
+    assert result.backend == "DirectML"
+    assert "PyTorch DirectML device allocation" in result.gpu_detection_source
