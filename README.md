@@ -28,7 +28,7 @@ The browser version uses browser-visible APIs. CPU vector-add runs in a cancella
 2. Download and extract the portable ZIP or repository ZIP.
 3. On Windows, double-click `start_cace.bat`. It creates a Python 3.11/3.12 virtual environment, installs CPU dependencies only when missing, and starts the dashboard. Keep its terminal window open while using CACE.
 4. For optional safe local model inference, activate `.venv` and install `requirements-ai.txt`.
-5. For optional Windows DirectML GPU benchmarks and inference, follow [GPU acceleration setup](docs/GPU-ACCELERATION.md) in a separate Python 3.11 environment.
+5. For optional Windows DirectML GPU benchmarks and inference, double-click `start_cace_directml.bat` (Python 3.11 required) or follow [GPU acceleration setup](docs/GPU-ACCELERATION.md).
 
 The portable release ZIP includes `start_cace.bat`. The one-click launcher is local hosting, not public cloud hosting. CACE is available while your computer and launcher are running; no NVIDIA GPU or CUDA is required for CPU mode.
 
