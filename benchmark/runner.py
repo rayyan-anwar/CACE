@@ -40,7 +40,7 @@ def _run_cpu_worker(kind, size, repeats, deadline):
     return _run_worker(kind, size, repeats, deadline)
 
 
-def run_matmul(size=512, repeats=3, try_cuda=True, timeout_seconds=120):
+def run_matmul(size=512, repeats=3, try_cuda=True, timeout_seconds=120, try_directml=False):
     if size < 16 or size > 4096:
         raise ValueError("Matrix size must be between 16 and 4096.")
     if repeats < 1:
@@ -59,10 +59,19 @@ def run_matmul(size=512, repeats=3, try_cuda=True, timeout_seconds=120):
             results.append(_run_worker("matrix-cuda", size, repeats, deadline))
         except Exception as exc:
             cuda_error = str(exc)
-    return {"results": results, "cuda_error": cuda_error, "preflight": cpu_check}
+    directml_error = None
+    if try_directml:
+        try:
+            check = preflight("matrix", size, "DirectML")
+            if not check["allowed"]:
+                raise MemoryError(check["reason"])
+            results.append(_run_worker("matrix-directml", size, repeats, deadline))
+        except Exception as exc:
+            directml_error = str(exc)
+    return {"results": results, "cuda_error": cuda_error, "directml_error": directml_error, "preflight": cpu_check}
 
 
-def run_vector(size=1_000_000, repeats=3, try_cuda=True, timeout_seconds=120):
+def run_vector(size=1_000_000, repeats=3, try_cuda=True, timeout_seconds=120, try_directml=False):
     if size < 1 or size > 10_000_000:
         raise ValueError("Vector size must be between 1 and 10,000,000 elements.")
     if repeats < 1:
@@ -81,4 +90,13 @@ def run_vector(size=1_000_000, repeats=3, try_cuda=True, timeout_seconds=120):
             results.append(_run_worker("vector-cuda", size, repeats, deadline))
         except Exception as exc:
             cuda_error = str(exc)
-    return {"results": results, "cuda_error": cuda_error, "preflight": cpu_check}
+    directml_error = None
+    if try_directml:
+        try:
+            check = preflight("vector", size, "DirectML")
+            if not check["allowed"]:
+                raise MemoryError(check["reason"])
+            results.append(_run_worker("vector-directml", size, repeats, deadline))
+        except Exception as exc:
+            directml_error = str(exc)
+    return {"results": results, "cuda_error": cuda_error, "directml_error": directml_error, "preflight": cpu_check}
