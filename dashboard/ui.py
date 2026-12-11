@@ -10,7 +10,8 @@ from monitoring.metrics import system_metrics, gpu_metrics
 from benchmark.runner import run_matmul, run_vector
 from ai_engine.accelerator import device_info, tensor_demo, load_safetensors_mlp, run_safetensors_demo
 from reports.export import export_report
-from core.device_intelligence import SOFTWARE_PROFILES, assess_software, compare_devices, estimate_model_memory, health_status
+from reports.health_pdf import build_health_pdf
+from core.device_intelligence import (SOFTWARE_PROFILES, assess_software, compare_devices, estimate_model_memory, health_status, assess_bottlenecks, device_score, upgrade_advice)
 from reports.history import load_history, save_history
 from core.workload_advisor import PROFILES as WORKLOAD_PROFILES, assess_workload
 
@@ -97,7 +98,7 @@ def main():
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
     st.sidebar.markdown('<div class="creator-credit">Created and maintained by<br><a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Rayyan Anwar ↗</a></div>', unsafe_allow_html=True)
-    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
+    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Can My PC Run This?", "Bottleneck Analyzer", "Smart Upgrade Advisor", "Device Score", "Health Report (PDF)", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
     hw = cached_hardware_info()
@@ -245,6 +246,91 @@ def main():
         st.write("RAM difference: " + str(comparison["ram_difference_gb"]) + " GB")
         st.write("Logical-core difference: " + str(comparison["logical_core_difference"]))
         st.info(comparison["note"])
+
+    elif page == "Can My PC Run This?":
+        st.title("Can My PC Run This?")
+        st.caption("A transparent first-pass check using detected RAM, CPU threads and available compute backend.")
+        choices = list(WORKLOAD_PROFILES) + [profile.name for profile in SOFTWARE_PROFILES]
+        selected = st.selectbox("Choose software or workload", choices)
+        if selected in WORKLOAD_PROFILES:
+            result = assess_workload(selected, hw.ram_total_gb, hw.logical_cores, hw.cuda_available, hw.directml_available)
+            status, notes = result["status"], result["notes"]
+            minimum = result["minimum_ram_gb"]
+        else:
+            profile = next(item for item in SOFTWARE_PROFILES if item.name == selected)
+            result = assess_software(profile, hw.ram_total_gb, hw.logical_cores)
+            status, notes, minimum = result["status"], [result["note"]], result["minimum_ram_gb"]
+        if status == "Good starting point": st.success(status)
+        elif status == "Possible with constraints": st.warning(status)
+        else: st.error(status)
+        a, b, c = st.columns(3)
+        a.metric("Detected RAM", f"{hw.ram_total_gb} GB")
+        b.metric("Logical CPU threads", hw.logical_cores)
+        c.metric("Minimum RAM guideline", f"{minimum} GB")
+        for note in notes: st.write(note)
+        st.caption("Heuristic screening only. Check the software vendor's current requirements before installing or purchasing. This does not test the software itself.")
+
+    elif page == "Bottleneck Analyzer":
+        st.title("Bottleneck Analyzer")
+        st.caption("Current resource-pressure snapshot. Re-run while the slow workload is active for useful context.")
+        metrics = system_metrics()
+        disk = psutil.disk_usage(str(Path.home()))
+        gpu = gpu_metrics()
+        gpu_load = gpu.get("gpu_percent") if gpu.get("available") else None
+        result = assess_bottlenecks(metrics["cpu_percent"], metrics["ram_percent"], disk.percent, gpu_load)
+        st.subheader("Primary constraint")
+        st.metric("Highest reported pressure", result["primary_constraint"])
+        st.dataframe(pd.DataFrame(result["readings"]), use_container_width=True, hide_index=True)
+        for note in result["recommendations"]: st.warning(note)
+        st.info(result["caveat"])
+        if gpu_load is None: st.caption("GPU utilization is omitted because no reliable telemetry source is available.")
+
+    elif page == "Smart Upgrade Advisor":
+        st.title("Smart Upgrade Advisor")
+        st.caption("Prioritized guidance based on detected capacity. No product or price claims.")
+        workload = st.selectbox("Primary workload", ["general", "AI", "3D", "video"])
+        free_disk = psutil.disk_usage(str(Path.home())).free / 1024**3
+        advice = upgrade_advice(hw.ram_total_gb, hw.logical_cores, hw.physical_cores, free_disk, workload,
+                                hw.vram_total_mb / 1024 if hw.vram_total_mb else None)
+        for item in advice:
+            with st.container(border=True):
+                st.markdown(f"**{item['priority']} · {item['upgrade']}**")
+                st.write(item["suggestion"])
+                st.caption(item["reason"])
+        st.caption("Before buying, confirm motherboard, laptop upgrade limits, PSU, physical clearance and exact workload requirements. Upgradeability is not inferred.")
+
+    elif page == "Device Score":
+        st.title("Transparent Device Score")
+        metrics = system_metrics()
+        score = device_score(hw.ram_total_gb, hw.logical_cores, hw.physical_cores,
+                             hw.vram_total_mb / 1024 if hw.vram_total_mb else None,
+                             metrics["cpu_percent"], metrics["ram_percent"])
+        a, b, c, d = st.columns(4)
+        a.metric("Overall readiness", f'{score["overall_readiness"]}/100')
+        b.metric("CPU capability", f'{score["cpu_capability"]}/100')
+        c.metric("Memory capacity", f'{score["memory_capacity"]}/100')
+        d.metric("Graphics memory", f'{score["graphics_memory"]}/100' if score["graphics_memory"] is not None else "Not scored")
+        if score["current_headroom"] is not None: st.metric("Current headroom snapshot", f'{score["current_headroom"]}/100')
+        st.info(score["method"])
+        st.warning("This is a capacity indicator, not a measured benchmark, gaming FPS estimate or universal device ranking. Graphics score is omitted when dedicated VRAM is not reported.")
+
+    elif page == "Health Report (PDF)":
+        st.title("Download Device Health Report")
+        metrics = system_metrics()
+        disk = psutil.disk_usage(str(Path.home()))
+        live = {"cpu_percent": metrics["cpu_percent"], "ram_percent": metrics["ram_percent"], "free_disk_gb": round(disk.free / 1024**3, 2)}
+        gpu = gpu_metrics()
+        bottlenecks = assess_bottlenecks(live["cpu_percent"], live["ram_percent"], disk.percent,
+                                         gpu.get("gpu_percent") if gpu.get("available") else None)
+        score = device_score(hw.ram_total_gb, hw.logical_cores, hw.physical_cores,
+                             hw.vram_total_mb / 1024 if hw.vram_total_mb else None,
+                             live["cpu_percent"], live["ram_percent"])
+        upgrades = upgrade_advice(hw.ram_total_gb, hw.logical_cores, hw.physical_cores,
+                                  live["free_disk_gb"], "general", hw.vram_total_mb / 1024 if hw.vram_total_mb else None)
+        st.write("The PDF is generated locally. Review it before sharing; hardware details may identify your device.")
+        report = build_health_pdf(hw.__dict__, live, score, bottlenecks, upgrades)
+        st.download_button("Download PDF health report", report, file_name="CACE-device-health-report.pdf", mime="application/pdf", type="primary")
+        st.caption("Created by Rayyan Anwar · CACE · No report is uploaded automatically.")
 
     elif page == "Benchmark History":
         st.title("Benchmark History")
