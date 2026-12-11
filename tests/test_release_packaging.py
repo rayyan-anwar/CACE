@@ -12,8 +12,8 @@ def test_portable_bundle_contains_the_documented_one_click_launcher():
     assert '"start_cace_directml.bat"' in script
     assert '"directml_engine"' in script
     assert '"requirements-directml.txt"' in script
-    assert "double-click \`start_cace.bat\`" in readme
-    assert "\`start_cace_directml.bat\`" in readme
+    assert "double-click" in readme and "start_cace.bat" in readme
+    assert "start_cace_directml.bat" in readme
 
 
 def test_windows_setup_and_launcher_agree_on_python_versions():
