@@ -42,7 +42,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Cancellable browser CPU and WebGPU benchmarks with bounded execution deadlines.
 - Downloadable JSON browser benchmark report.
 - Local Python dashboard for CPU/CUDA/DirectML benchmarks, system monitoring, a PyTorch inference demo and safe local model inference.
-- Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
+- Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; manual two-device RAM/core comparison; Can My PC Run This? workload screening; current CPU/RAM/storage/GPU bottleneck snapshot; transparent CPU/memory/graphics-capacity indicators; rule-based upgrade guidance; and local PDF health report export.
 - Local benchmark history capped at 100 records, stored under the user's home directory and exportable as JSON.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
 - Conservative CPU/CUDA/DirectML memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU, optional CUDA and DirectML benchmark workers.
@@ -53,7 +53,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Health status is based on live CPU/RAM utilization only; it is not a hardware fault diagnosis and does not currently claim battery, temperature, fan or SSD health when sensor data is unavailable.
 - Software and workload checks are transparent heuristics, not vendor-certified compatibility checks.
 - AI model memory estimates cover weights plus a 25% planning margin only; KV cache, runtime overhead, OS use and exact engine requirements vary.
-- Device comparison uses user-entered RAM and logical-core counts only; it is not a performance ranking.
+- Device comparison uses user-entered RAM and logical-core counts only; it is not a performance ranking. Device readiness indicators use explicit capacity formulas and are not measured speed scores. Bottleneck analysis is a live snapshot, not proof of a persistent bottleneck. Upgrade advice is heuristic and does not infer laptop/desktop upgradeability or recommend specific products.
 - Benchmark history is local to the current user profile, bounded to 100 records, and is not synced between devices.
 
 ## Honest limitations
