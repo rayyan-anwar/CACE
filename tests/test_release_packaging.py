@@ -30,13 +30,15 @@ def test_beta_installer_includes_the_one_click_launcher_and_matching_version():
     workflow = (ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8")
     assert '#ifndef AppVersion' in installer
     assert '#define AppVersion "0.2.0-beta"' in installer
-    assert '"..\\start_cace.bat"' in installer
-    assert '"..\\start_cace_directml.bat"' in installer
-    assert '"..\\directml_engine\\*"' in installer
-    assert '"..\\requirements-directml.txt"' in installer
-    assert '"{group}\\CACE DirectML GPU Dashboard"' in installer
-    assert 'Filename: "{app}\\start_cace.bat"' in installer
+    assert '"..\\\\start_cace.bat"' in installer
+    assert '"..\\\\start_cace_directml.bat"' in installer
+    assert '"..\\\\directml_engine\\\\*"' in installer
+    assert '"..\\\\requirements-directml.txt"' in installer
+    assert '"{group}\\\\CACE DirectML GPU Dashboard"' in installer
+    assert 'Filename: "{app}\\\\start_cace.bat"' in installer
     assert '$tag = if ($env:RELEASE_TAG)' in workflow
-    assert '/DAppVersion=' in workflow
-    assert 'CACE-Setup-$version-unsigned.exe' in workflow
+    assert '$outputName = "CACE-Setup-$($version -replace' in workflow
+    assert '$buildScript = $sourceScript.Replace' in workflow
+    assert '& $compiler $buildPath' in workflow
+    assert 'dist/$outputName.exe' in workflow
     assert "Python 3.11 or 3.12" in installer
