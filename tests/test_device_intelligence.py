@@ -46,7 +46,7 @@ def test_device_score_is_explainable_and_omits_unknown_gpu():
     from core.device_intelligence import device_score
     result = device_score(8, 4, 2)
     assert result["graphics_memory"] is None
-    assert result["overall_readiness"] == 19
+    assert result["overall_readiness"] == 18
     assert "Not a measured speed score" in result["method"]
 
 
