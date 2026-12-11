@@ -62,3 +62,55 @@ def compare_devices(primary: dict, other: dict) -> dict:
     return {"ram_difference_gb": round(float(primary["ram_gb"]) - float(other["ram_gb"]), 2),
             "logical_core_difference": int(primary["logical_cores"]) - int(other["logical_cores"]),
             "note": "This compares only entered RAM and logical-core counts, not real-world performance."}
+
+
+def assess_bottlenecks(cpu_percent: float, ram_percent: float, disk_percent: float,
+                       gpu_percent: float | None = None) -> dict:
+    """Identify current resource pressure; this is a snapshot, not a benchmark."""
+    values = (cpu_percent, ram_percent, disk_percent)
+    if any(not 0 <= value <= 100 for value in values) or (gpu_percent is not None and not 0 <= gpu_percent <= 100):
+        raise ValueError("Utilization values must be between 0 and 100.")
+    readings = {"CPU": cpu_percent, "RAM": ram_percent, "Storage": disk_percent}
+    if gpu_percent is not None:
+        readings["GPU"] = gpu_percent
+    ranked = sorted(readings.items(), key=lambda item: item[1], reverse=True)
+    pressure = [{"component": name, "utilization_percent": round(value, 1),
+                 "status": "high" if value >= 90 else "elevated" if value >= 75 else "normal"}
+                for name, value in ranked]
+    constrained = [item["component"] for item in pressure if item["status"] != "normal"]
+    return {"primary_constraint": constrained[0] if constrained else "No current pressure detected",
+            "readings": pressure,
+            "recommendations": [f"{name} is under { 'high' if value >= 90 else 'elevated' } pressure; review active workloads and repeat the snapshot." for name, value in ranked if value >= 75],
+            "caveat": "A single utilization snapshot cannot prove a persistent performance bottleneck. Compare during the workload that feels slow."}
+
+
+def device_score(ram_gb: float, logical_cores: int, physical_cores: int | None = None,
+                 vram_gb: float | None = None, cpu_percent: float | None = None,
+                 ram_percent: float | None = None) -> dict:
+    """Transparent capability/readiness indicators, not a benchmark ranking."""
+    if ram_gb <= 0 or logical_cores < 1 or (physical_cores is not None and physical_cores < 1):
+        raise ValueError("Device RAM and core counts must be positive.")
+    cpu = min(100, round((physical_cores or logical_cores) / 16 * 100))
+    memory = min(100, round(ram_gb / 32 * 100))
+    graphics = min(100, round(vram_gb / 16 * 100)) if vram_gb and vram_gb > 0 else None
+    readiness = round((cpu + memory + (graphics if graphics is not None else 0)) / (3 if graphics is not None else 2))
+    pressure = None if cpu_percent is None or ram_percent is None else round((max(0, 100-cpu_percent) + max(0, 100-ram_percent))/2)
+    return {"overall_readiness": readiness, "cpu_capability": cpu, "memory_capacity": memory,
+            "graphics_memory": graphics, "current_headroom": pressure,
+            "method": "CPU capability = physical/logical cores ÷ 16; memory = RAM ÷ 32 GB; graphics = dedicated VRAM ÷ 16 GB. Each is capped at 100. Overall is the mean of available capability indicators. Not a measured speed score."}
+
+
+def upgrade_advice(ram_gb: float, logical_cores: int, physical_cores: int | None,
+                   free_disk_gb: float, workload: str = "general", vram_gb: float | None = None) -> list[dict]:
+    if ram_gb <= 0 or logical_cores < 1 or free_disk_gb < 0:
+        raise ValueError("Hardware values must be positive (free disk may be zero).")
+    advice = []
+    if ram_gb < 16:
+        advice.append({"priority": "High", "upgrade": "RAM", "suggestion": "Target 16 GB for development and multitasking; 32 GB for heavier data/creative workloads.", "reason": f"Detected system RAM: {ram_gb:g} GB."})
+    if logical_cores <= 4:
+        advice.append({"priority": "Medium", "upgrade": "CPU / platform", "suggestion": "Consider a newer 6-core or better platform only if sustained CPU-bound work is a regular bottleneck.", "reason": f"Detected logical CPU threads: {logical_cores}."})
+    if free_disk_gb < 30:
+        advice.append({"priority": "High", "upgrade": "Storage", "suggestion": "Free space first; if the drive is small or slow, consider a larger SSD.", "reason": f"Only {free_disk_gb:g} GB free."})
+    if workload.lower() in ("ai", "3d", "video") and not vram_gb:
+        advice.append({"priority": "Workload-dependent", "upgrade": "Graphics", "suggestion": "Check the exact application and codec/model requirements before buying a GPU. Integrated graphics may remain sufficient for light work.", "reason": "Dedicated VRAM was not reported; no GPU upgrade is assumed."})
+    return advice or [{"priority": "Low", "upgrade": "No immediate upgrade", "suggestion": "Keep the current system and measure the slow workload before spending.", "reason": "The supplied specifications do not reveal an obvious capacity shortfall."}]
