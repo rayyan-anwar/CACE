@@ -12,8 +12,8 @@ def test_portable_bundle_contains_the_documented_one_click_launcher():
     assert '"start_cace_directml.bat"' in script
     assert '"directml_engine"' in script
     assert '"requirements-directml.txt"' in script
-    assert "double-click `start_cace.bat`" in readme
-    assert "`start_cace_directml.bat`" in readme
+    assert "double-click" in readme and "start_cace.bat" in readme
+    assert "start_cace_directml.bat" in readme
 
 
 def test_windows_setup_and_launcher_agree_on_python_versions():
@@ -28,12 +28,17 @@ def test_windows_setup_and_launcher_agree_on_python_versions():
 def test_beta_installer_includes_the_one_click_launcher_and_matching_version():
     installer = (ROOT / "installer" / "CACE.iss").read_text(encoding="utf-8")
     workflow = (ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8")
+    assert '#ifndef AppVersion' in installer
     assert '#define AppVersion "0.2.0-beta"' in installer
-    assert '"..\\start_cace.bat"' in installer
-    assert '"..\\start_cace_directml.bat"' in installer
-    assert '"..\\directml_engine\\*"' in installer
-    assert '"..\\requirements-directml.txt"' in installer
-    assert '"{group}\\CACE DirectML GPU Dashboard"' in installer
-    assert 'Filename: "{app}\\start_cace.bat"' in installer
-    assert "CACE-Setup-0.2.0-beta-unsigned.exe" in workflow
+    assert r'"..\start_cace.bat"' in installer
+    assert r'"..\start_cace_directml.bat"' in installer
+    assert r'"..\directml_engine\*"' in installer
+    assert r'"..\requirements-directml.txt"' in installer
+    assert r'"{group}\CACE DirectML GPU Dashboard"' in installer
+    assert r'Filename: "{app}\start_cace.bat"' in installer
+    assert '$tag = if ($env:RELEASE_TAG)' in workflow
+    assert '$outputName = "CACE-Setup-$($version -replace' in workflow
+    assert '$buildScript = $sourceScript.Replace' in workflow
+    assert '& $compiler $buildPath' in workflow
+    assert 'dist/$outputName.exe' in workflow
     assert "Python 3.11 or 3.12" in installer

@@ -61,8 +61,24 @@ jobs:
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
           & $compiler installer/CACE.iss
+          if ($LASTEXITCODE -ne 0) { throw "Default beta installer build failed" }
           $installer = "dist/CACE-Setup-0.2.0-beta-unsigned.exe"
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
+          $sourceScript = Get-Content installer/CACE.iss -Raw
+          $stableScript = $sourceScript.Replace('#define AppVersion "0.2.0-beta"', '#define AppVersion "1.0.0"')
+          $stableScript = $stableScript.Replace('#define AppOutputBaseFilename "CACE-Setup-0.2.0-beta-unsigned"', '#define AppOutputBaseFilename "CACE-Setup-1-0-0-unsigned"')
+          if ($stableScript -eq $sourceScript) { throw "Could not prepare stable installer script" }
+          $stablePath = "installer/CACE-ci-stable.iss"
+          Set-Content -Path $stablePath -Value $stableScript -Encoding UTF8
+          try {
+            & $compiler $stablePath
+            if ($LASTEXITCODE -ne 0) { throw "Versioned installer build failed" }
+          } finally {
+            Remove-Item $stablePath -ErrorAction SilentlyContinue
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Version-overridden installer build failed" }
+          $stableInstaller = "dist/CACE-Setup-1-0-0-unsigned.exe"
+          if (!(Test-Path $stableInstaller)) { throw "Versioned installer output missing: $stableInstaller" }
           $expanded = Join-Path $env:RUNNER_TEMP "inno-script-check"
           $script = Get-Content installer/CACE.iss -Raw
           if (!$script.Contains('Source: "..\start_cace.bat"')) { throw "Installer does not package start_cace.bat" }
