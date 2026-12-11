@@ -27,3 +27,30 @@ def test_device_comparison():
 def test_invalid_device_comparison():
     with pytest.raises(ValueError):
         compare_devices({"ram_gb": 0, "logical_cores": 4}, {"ram_gb": 8, "logical_cores": 4})
+
+
+def test_bottleneck_analyzer_prioritizes_highest_pressure():
+    from core.device_intelligence import assess_bottlenecks
+    result = assess_bottlenecks(82, 94, 40, 65)
+    assert result["primary_constraint"] == "RAM"
+    assert result["readings"][0]["status"] == "high"
+
+
+def test_bottleneck_analyzer_rejects_invalid_percentages():
+    from core.device_intelligence import assess_bottlenecks
+    with pytest.raises(ValueError):
+        assess_bottlenecks(101, 50, 50)
+
+
+def test_device_score_is_explainable_and_omits_unknown_gpu():
+    from core.device_intelligence import device_score
+    result = device_score(8, 4, 2)
+    assert result["graphics_memory"] is None
+    assert result["overall_readiness"] == 31
+    assert "Not a measured speed score" in result["method"]
+
+
+def test_upgrade_advisor_recommends_only_supported_constraints():
+    from core.device_intelligence import upgrade_advice
+    result = upgrade_advice(8, 4, 2, 12, "AI")
+    assert {item["upgrade"] for item in result} == {"RAM", "CPU / platform", "Storage", "Graphics"}
