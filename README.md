@@ -49,6 +49,35 @@ The local dashboard uses native operating-system tools where available to list g
 - Versioned, privacy-filtered local compatibility and benchmark reports.
 - Portable Windows source ZIP and SHA-256 checksum automation for published GitHub releases.
 
+### CACE Terminal CLI
+CACE also provides a terminal-first interface for developers and automation. Install it once into an isolated command environment with [pipx](https://pipx.pypa.io/):
+
+```powershell
+# From the CACE repository folder (Python 3.11+)
+py -m pip install --user pipx
+py -m pipx ensurepath
+# Open a new terminal, then:
+pipx install ".[pdf]"
+cace doctor
+```
+
+Useful commands:
+
+```powershell
+cace scan
+cace score
+cace workload list
+cace workload "Local small AI models"
+cace bottleneck
+cace upgrade
+cace benchmark
+cace report --pdf
+cace watch
+cace --json scan
+```
+
+The CLI reuses CACE's hardware detection, workload rules, benchmark safety preflight and device-intelligence functions. It defaults to CPU-safe benchmarking and never requires CUDA. PDF export is optional; install the `pdf` extra as shown above. Use `cace --help` for the full command reference. JSON output is intended for scripts and CI pipelines. The CLI currently installs from the source repository; publishing a signed package to a public Python package index is a separate release step.
+
 ## Device intelligence limitations
 - Health status is based on live CPU/RAM utilization only; it is not a hardware fault diagnosis and does not currently claim battery, temperature, fan or SSD health when sensor data is unavailable.
 - Software and workload checks are transparent heuristics, not vendor-certified compatibility checks.
