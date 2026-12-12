@@ -37,6 +37,7 @@
       <a href="#getting-started">Start here</a>
       <a href="#analyze">Analyze</a>
       <a href="#benchmarks">Benchmarks</a>
+      <a href="#terminal-cli">Terminal CLI</a>
       <a href="#how-it-works">How it works</a>
       <a href="#feedback">Feedback</a>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">Dark mode</span></button>
@@ -135,6 +136,49 @@
           <div id="result-actions" class="result-actions hidden"><button id="download-btn" class="button button-secondary" type="button">Download report ↓</button><button id="share-btn" class="button button-secondary" type="button">Prepare feedback ↗</button></div>
         </article>
       </div>
+    </section>
+
+
+    <section class="section" id="terminal-cli">
+      <div class="section-heading">
+        <div><div class="eyebrow">DEVELOPER TOOLKIT / COMMAND LINE</div><h2>Use CACE from your terminal.</h2><p>Install the CACE command globally with pipx. Run diagnostics, benchmarks and reports without opening the dashboard. The CLI works in CPU mode; NVIDIA GPU is not required.</p></div>
+      </div>
+      <div class="profile-grid">
+        <article class="panel profile-panel">
+          <div class="panel-top"><span class="panel-icon">⌘</span><span class="status-pill">Python 3.11+</span></div>
+          <h3>1. Install pipx</h3>
+          <p class="panel-copy">On Windows, open PowerShell and run:</p>
+          <pre class="cli-code"><code>py -m pip install --user pipx
+py -m pipx ensurepath</code></pre>
+          <p class="panel-copy">Close and reopen PowerShell after this step. On macOS or Linux, install pipx using the <a href="https://pipx.pypa.io/stable/installation/" target="_blank" rel="noopener noreferrer">official pipx installation guide</a>, then run <code>pipx ensurepath</code>.</p>
+        </article>
+        <article class="panel profile-panel">
+          <div class="panel-top"><span class="panel-icon">↓</span><span class="status-pill neutral">Install from source</span></div>
+          <h3>2. Download and install CACE</h3>
+          <p class="panel-copy">Clone the repository, enter its folder, then install the CLI with optional PDF report support:</p>
+          <pre class="cli-code"><code>git clone https://github.com/rayyan-anwar/CACE.git
+cd CACE
+pipx install ".[pdf]"</code></pre>
+          <p class="panel-copy">Alternatively, download the source ZIP from GitHub and open a terminal in the extracted CACE folder before running the install command.</p>
+        </article>
+      </div>
+      <article class="panel profile-panel cli-commands-panel">
+        <div class="panel-top"><span class="panel-icon">ϟ</span><span class="status-pill neutral">Quick commands</span></div>
+        <h3>3. Run CACE</h3>
+        <p class="panel-copy">Start with the device check. Then try the commands below:</p>
+        <pre class="cli-code"><code>cace doctor
+cace scan
+cace score
+cace workload list
+cace bottleneck
+cace upgrade
+cace benchmark
+cace report --pdf
+cace watch
+cace --json scan</code></pre>
+        <p class="panel-copy">Use <code>cace --help</code> to see all commands. PDF export is optional; install with <code>pipx install ".[pdf]"</code> to include it. The package is currently installed directly from the GitHub source repository, not from PyPI.</p>
+      </article>
+      <div class="privacy-note"><span class="notice-icon">i</span><p><strong>One-time setup.</strong> pipx keeps CACE in its own isolated Python environment and makes the <code>cace</code> command available in your terminal. You do not need to install NVIDIA CUDA for CPU diagnostics or benchmarks.</p></div>
     </section>
 
     <section class="section" id="how-it-works">
