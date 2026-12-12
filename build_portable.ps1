@@ -7,7 +7,7 @@ New-Item -ItemType Directory -Force -Path $dist, $stage | Out-Null
 
 $items = @(
   "app.py", "cace_cli.py", "pyproject.toml", "README.md", "LICENSE", "AUTHORSHIP.md",
-  "requirements-cpu.txt", "requirements-ai.txt", "requirements-directml.txt", "setup_cace.bat", "run_cace.bat", "start_cace.bat", "start_cace_directml.bat",
+  "requirements-cpu.txt", "requirements-ai.txt", "requirements-directml.txt", "setup_cace.bat", "run_cace.bat", "start_cace.bat", "start_cace_directml.bat", "start_cace.sh",
   "ai_engine", "benchmark", "core", "cpu_engine", "cuda_engine",
   "dashboard", "directml_engine", "docs", "monitoring", "reports", "web"
 )
