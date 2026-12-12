@@ -97,7 +97,7 @@ def main():
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
     st.sidebar.markdown('<div class="creator-credit">Created and maintained by<br><a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Rayyan Anwar ↗</a></div>', unsafe_allow_html=True)
-    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
+    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Plans & Licensing", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
     hw = cached_hardware_info()
@@ -402,6 +402,35 @@ def main():
             st.write("• " + note)
         if not hw.notes:
             st.success("No hardware detection warnings reported.")
+
+    elif page == "Plans & Licensing":
+        from core.plans import PLANS, current_entitlement
+
+        st.title("CACE Plans & Licensing")
+        st.info(current_entitlement()["message"])
+        st.caption("Proposed launch prices in INR. Checkout and licence activation are not live.")
+        cards = st.columns(4)
+        for column, plan in zip(cards, PLANS):
+            with column:
+                st.subheader(plan.name)
+                if plan.price_inr is None:
+                    st.markdown("### Custom")
+                elif plan.price_inr == 0:
+                    st.markdown("### Free")
+                else:
+                    st.markdown(f"### ₹{plan.price_inr:,}")
+                st.caption(plan.billing)
+                st.caption(plan.audience)
+                for feature in plan.features:
+                    st.write("• " + feature)
+        st.divider()
+        st.subheader("Your current licence")
+        a, b, c = st.columns(3)
+        a.metric("Current plan", "Community")
+        b.metric("Licence status", "Free beta")
+        c.metric("Paid activation", "Not available")
+        st.warning("Do not purchase or enter a licence key yet. CACE does not currently process payments or activate paid licences.")
+        st.caption("One-time licence terms, supported-version coverage, refunds and upgrade policy will be published before sales begin.")
 
     else:
         st.title("Settings")
