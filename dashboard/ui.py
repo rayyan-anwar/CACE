@@ -13,6 +13,8 @@ from reports.export import export_report
 from core.device_intelligence import SOFTWARE_PROFILES, assess_software, compare_devices, estimate_model_memory, health_status
 from reports.history import load_history, save_history
 from core.workload_advisor import PROFILES as WORKLOAD_PROFILES, assess_workload
+from core.upgrade_advisor import analyze_bottlenecks, device_score, upgrade_recommendations
+from reports.health_pdf import build_health_pdf
 
 
 MIN_BENCHMARK_AVAILABLE_BYTES = 768 * 1024 * 1024
@@ -97,7 +99,7 @@ def main():
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
     st.sidebar.markdown('<div class="creator-credit">Created and maintained by<br><a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Rayyan Anwar ↗</a></div>', unsafe_allow_html=True)
-    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Plans & Licensing", "Settings"])
+    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Device Intelligence", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Plans & Licensing", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
     hw = cached_hardware_info()
@@ -245,6 +247,56 @@ def main():
         st.write("RAM difference: " + str(comparison["ram_difference_gb"]) + " GB")
         st.write("Logical-core difference: " + str(comparison["logical_core_difference"]))
         st.info(comparison["note"])
+
+    elif page == "Device Intelligence":
+        st.title("Device Intelligence")
+        st.caption("Readiness guidance, live bottleneck signals, upgrade priorities and a portable report. All analysis stays local.")
+        metrics = system_metrics()
+        try:
+            disk_usage = psutil.disk_usage(str(Path.home()))
+            disk = {"percent": disk_usage.percent, "free_gb": round(disk_usage.free / 1024**3, 2)}
+        except (OSError, PermissionError):
+            disk = {"percent": 0, "free_gb": None}
+        score = device_score(hw.__dict__, metrics, disk)
+        st.subheader("Transparent device score")
+        a, b, c, d = st.columns(4)
+        a.metric("Readiness index", f"{score['overall']}/100")
+        b.metric("CPU capacity indicator", f"{score['cpu_capacity']}/100")
+        c.metric("Memory capacity indicator", f"{score['memory_capacity']}/100")
+        d.metric("GPU compute readiness", f"{score['gpu_compute_readiness']}/100")
+        st.caption(score["method"] + " CPU/memory indicators use detected capacity bands; GPU score reflects confirmed compute backend availability, not graphics speed.")
+        st.write({"Live CPU headroom": f"{score['live_cpu_headroom']}%", "Live memory headroom": f"{score['live_memory_headroom']}%", "System volume used": f"{score['disk_pressure']}%"})
+        st.divider()
+        st.subheader("Can my PC run this?")
+        workload_name = st.selectbox("Choose a workload", list(WORKLOAD_PROFILES), key="device-intel-workload")
+        assessment = assess_workload(workload_name, hw.ram_total_gb, hw.logical_cores, hw.cuda_available, hw.directml_available)
+        if assessment["level"] == "good":
+            st.success(assessment["status"])
+        elif assessment["level"] == "caution":
+            st.warning(assessment["status"])
+        else:
+            st.error(assessment["status"])
+        st.write(f"Required starting point: {assessment['minimum_ram_gb']} GB RAM and {assessment['minimum_logical_cores']} logical threads. Detected: {hw.ram_total_gb} GB and {hw.logical_cores} threads.")
+        for note in assessment["notes"]:
+            st.write("• " + note)
+        st.caption("This is a conservative rule-based estimate, not a vendor-certified compatibility check.")
+        st.divider()
+        st.subheader("Bottleneck analyzer")
+        findings = analyze_bottlenecks(hw.__dict__, metrics, disk)
+        st.dataframe(pd.DataFrame(findings), use_container_width=True, hide_index=True)
+        st.divider()
+        st.subheader("Smart upgrade advisor")
+        upgrades = upgrade_recommendations(hw.__dict__, metrics, disk)
+        st.dataframe(pd.DataFrame(upgrades), use_container_width=True, hide_index=True)
+        st.caption("Check laptop/desktop upgrade limits, motherboard support, physical clearance, power and software compatibility before purchasing.")
+        st.divider()
+        st.subheader("Export device health report")
+        st.caption("Creates a PDF from the current local hardware and utilization snapshot. No data is uploaded.")
+        pdf_data = build_health_pdf(hw.__dict__, metrics, score, findings, upgrades)
+        st.download_button("Download PDF health report", data=pdf_data,
+                           file_name="CACE-device-health-report.pdf", mime="application/pdf",
+                           type="primary")
+        st.caption("Created by Rayyan Anwar · CACE")
 
     elif page == "Benchmark History":
         st.title("Benchmark History")
