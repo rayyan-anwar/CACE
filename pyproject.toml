@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Rayyan Anwar
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cace-compute"
+version = "0.3.0b1"
+description = "CPU-first device diagnostics and AI workload readiness CLI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "psutil>=5.9"]
+
+[project.optional-dependencies]
+pdf = ["reportlab>=4.0"]
+dashboard = ["streamlit>=1.36", "plotly>=5.22", "pandas>=2.2"]
+test = ["pytest>=8.0"]
+
+[project.scripts]
+cace = "cace_cli:main"
+
+[tool.setuptools]
+py-modules = ["cace_cli"]
+packages = ["core", "monitoring", "benchmark", "cpu_engine", "cuda_engine", "directml_engine", "ai_engine", "reports"]
