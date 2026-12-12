@@ -50,33 +50,50 @@ The local dashboard uses native operating-system tools where available to list g
 - Portable Windows source ZIP and SHA-256 checksum automation for published GitHub releases.
 
 ### CACE Terminal CLI
-CACE also provides a terminal-first interface for developers and automation. Install it once into an isolated command environment with [pipx](https://pipx.pypa.io/):
+
+CACE includes a terminal-first CLI for developers, diagnostics and automation. It is installed with [pipx](https://pipx.pypa.io/), which keeps CACE isolated from your system Python environment. Python 3.11 or newer is required.
+
+**1. Get the source**
+
+```bash
+git clone https://github.com/rayyan-anwar/CACE.git
+cd CACE
+```
+
+**2. Install pipx**
+
+Windows PowerShell:
 
 ```powershell
-# From the CACE repository folder (Python 3.11+)
 py -m pip install --user pipx
 py -m pipx ensurepath
-# Open a new terminal, then:
+```
+
+Close and reopen the terminal after `ensurepath`.
+
+macOS:
+
+```bash
+brew install pipx
+pipx ensurepath
+```
+
+Linux: install `pipx` with your distribution's package manager or the [official pipx installation guide](https://pipx.pypa.io/stable/installation/), then run:
+
+```bash
+pipx ensurepath
+```
+
+**3. Install CACE CLI**
+
+Run this from the CACE repository folder:
+
+```bash
 pipx install ".[pdf]"
 cace doctor
 ```
 
-Useful commands:
-
-```powershell
-cace scan
-cace score
-cace workload list
-cace workload "Local small AI models"
-cace bottleneck
-cace upgrade
-cace benchmark
-cace report --pdf
-cace watch
-cace --json scan
-```
-
-The CLI reuses CACE's hardware detection, workload rules, benchmark safety preflight and device-intelligence functions. It defaults to CPU-safe benchmarking and never requires CUDA. PDF export is optional; install the `pdf` extra as shown above. Use `cace --help` for the full command reference. JSON output is intended for scripts and CI pipelines. The CLI currently installs from the source repository; publishing a signed package to a public Python package index is a separate release step.
+To install without optional PDF report support, use `pipx install .`. To update after pulling new source changes, run `pipx reinstall cace-compute` from the repository folder.
 
 ## Device intelligence limitations
 - Health status is based on live CPU/RAM utilization only; it is not a hardware fault diagnosis and does not currently claim battery, temperature, fan or SSD health when sensor data is unavailable.
