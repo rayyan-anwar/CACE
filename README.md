@@ -163,5 +163,6 @@ Browser analysis and local dashboard workloads run on the user's device. No acco
 
 CACE is created and maintained by **Rayyan Anwar**. For project updates, collaboration and professional information, visit the [creator portfolio](https://rayyan-anwar.github.io/Portfolio/), [GitHub profile](https://github.com/rayyan-anwar) or [LinkedIn](https://www.linkedin.com/in/rayyananwar21/).
 
-## License
-MIT. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md).
+## Free and open-source policy
+
+CACE is free to use and open source. There are no paid plans, subscriptions, checkout flows, payment collection or licence activation. The project is distributed under the MIT License. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md).
