@@ -1,11 +1,135 @@
 <!-- Copyright (c) 2026 Rayyan Anwar -->
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f1efe8"><title>CACE Plans & Licensing</title><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./premium.css"><style>
-.pricing-wrap{max-width:1180px;margin:auto;padding:5rem 1.2rem}.pricing-intro{max-width:720px;margin:0 auto 2.5rem;text-align:center}.pricing-intro h1{font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.05em}.pricing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}.plan-card{padding:1.5rem;border:1px solid var(--line,rgba(30,40,55,.16));border-radius:18px;background:var(--surface,rgba(255,255,255,.7));display:flex;flex-direction:column;min-height:390px}.plan-card h2{font-size:1.2rem}.plan-price{font-size:2.3rem;font-weight:750;letter-spacing:-.04em;margin:.5rem 0}.plan-billing{font-size:.85rem;opacity:.7;min-height:2.5rem}.plan-card ul{padding-left:1.2rem;line-height:1.8;font-size:.92rem}.plan-card .plan-audience{margin-top:auto;font-size:.82rem;opacity:.7}.plan-card.featured{border-color:#3976d7;box-shadow:0 14px 40px rgba(35,90,160,.12)}.notice{max-width:820px;margin:2rem auto 0;padding:1rem 1.2rem;border:1px solid rgba(180,130,35,.35);border-radius:12px;background:rgba(190,145,45,.08)}.back-link{display:inline-block;margin-bottom:2rem}@media(max-width:1000px){.pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.pricing-grid{grid-template-columns:1fr}.plan-card{min-height:auto}}
-</style></head><body><header class="topbar"><a class="brand" href="./"><span class="brand-mark">C</span><span class="brand-name">CACE<small>COMPUTE ANALYSIS & EVALUATION</small></span></a><nav class="site-nav"><a href="./">Home</a><a href="https://github.com/rayyan-anwar/CACE/releases">Downloads</a></nav></header>
-<main class="pricing-wrap"><a class="back-link" href="./">← Back to CACE</a><div class="pricing-intro"><div class="eyebrow">SIMPLE, FAIR LICENSING</div><h1>Use CACE free.<br>Upgrade when you need more.</h1><p>The core experience stays free, with optional one-time licences for additional capabilities.</p></div>
-<div class="pricing-grid">
-<article class="plan-card"><h2>CACE Community</h2><div class="plan-price">₹0</div><div class="plan-billing">Free forever</div><ul><li>Basic hardware scan</li><li>CPU-first benchmark</li><li>Device health overview</li><li>Basic workload readiness</li><li>Basic bottleneck guidance</li><li>Local dashboard and CLI basics</li></ul><p class="plan-audience">For everyone</p></article>
-<article class="plan-card featured"><h2>CACE Personal</h2><div class="plan-price">₹499</div><div class="plan-billing">Proposed one-time price</div><ul><li>Everything in Community</li><li>Advanced diagnostics and history</li><li>PDF health reports</li><li>Detailed upgrade guidance</li><li>Advanced workload analysis</li></ul><p class="plan-audience">For individual users</p></article>
-<article class="plan-card"><h2>CACE Professional</h2><div class="plan-price">₹999</div><div class="plan-billing">Proposed one-time price</div><ul><li>Everything in Personal</li><li>Developer toolkit</li><li>Batch benchmarks</li><li>Automation and structured exports</li><li>Single-user commercial-use licence</li></ul><p class="plan-audience">For developers and professionals</p></article>
-<article class="plan-card"><h2>Business / Education</h2><div class="plan-price">Custom</div><div class="plan-billing">Quotation-based</div><ul><li>Multi-device licensing</li><li>Centralized reports</li><li>Lab inventory and maintenance</li><li>Organization administration</li></ul><p class="plan-audience">For teams, colleges and labs</p></article></div>
-<div class="notice"><strong>Beta notice:</strong> CACE is currently free to use. These are proposed prices, not active offers. Checkout, licence keys and paid activation are not available yet. No existing feature is being locked. Final terms will define supported versions, updates, refunds and device transfers.</div></main><footer class="footer"><a class="brand" href="./"><span class="brand-mark">C</span><span class="brand-name">CACE<small>COMPUTE ANALYSIS & EVALUATION</small></span></a><p>Created and maintained by Rayyan Anwar.</p></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="CACE plans: keep the essential device intelligence tools free, with optional one-time licences planned for advanced workflows.">
+  <title>CACE Plans & Licensing</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./premium.css">
+  <link rel="stylesheet" href="./pricing.css">
+</head>
+<body class="pricing-page">
+  <a class="skip-link" href="#main">Skip to plans</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="CACE home"><span class="brand-mark" aria-hidden="true">C</span><span class="brand-name">CACE<small>COMPUTE ANALYSIS & EVALUATION</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="./">Overview</a>
+      <a href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noopener noreferrer">Open source ↗</a>
+      <a class="button button-small button-primary" href="https://github.com/rayyan-anwar/CACE/releases" target="_blank" rel="noopener noreferrer">Download free ↗</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="pricing-hero">
+      <div class="pricing-hero-mesh" aria-hidden="true"></div>
+      <div class="pricing-hero-content">
+        <p class="eyebrow"><span class="live-dot"></span> SIMPLE, FAIR LICENSING</p>
+        <h1>Powerful computing tools.<br><span>Fair by design.</span></h1>
+        <p class="pricing-lede">Start with CACE for free. Keep using the essentials for as long as you like. Pay once only if advanced tools become valuable to your work.</p>
+        <div class="pricing-proof"><span>✓ No subscription required</span><span>✓ CPU-first, no NVIDIA required</span><span>✓ Local-first by design</span></div>
+      </div>
+    </section>
+
+    <section class="plans-section" aria-labelledby="plans-title">
+      <div class="section-heading pricing-heading">
+        <div><p class="eyebrow">PLANS AT A GLANCE</p><h2 id="plans-title">Choose how far you want to go.</h2><p>These are proposed launch prices, not active offers. Every plan is clearly scoped before any purchase is enabled.</p></div>
+        <span class="beta-chip">BETA · ALL FEATURES CURRENTLY FREE</span>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="plan-card">
+          <div class="plan-topline"><span class="plan-kicker">GET STARTED</span><span class="plan-mark" aria-hidden="true">○</span></div>
+          <h3>Community</h3><p class="plan-description">The essential toolkit for understanding your computer.</p>
+          <p class="plan-price"><strong>₹0</strong><span> / forever</span></p>
+          <p class="plan-billing">Free. No card or account required.</p>
+          <a class="plan-cta plan-cta-light" href="https://github.com/rayyan-anwar/CACE/releases" target="_blank" rel="noopener noreferrer">Download CACE free <span aria-hidden="true">↗</span></a>
+          <div class="plan-divider"></div><p class="feature-label">INCLUDED</p>
+          <ul class="feature-list"><li>Basic hardware scan</li><li>CPU-first benchmark</li><li>Device health overview</li><li>Basic workload readiness</li><li>Basic bottleneck guidance</li><li>Core local dashboard and CLI</li></ul>
+          <p class="plan-audience">For students, everyday users and enthusiasts.</p>
+        </article>
+
+        <article class="plan-card plan-card-featured">
+          <div class="plan-topline"><span class="plan-kicker">FOR POWER USERS</span><span class="plan-mark" aria-hidden="true">✳</span></div>
+          <span class="plan-recommend">PLANNED ONE-TIME LICENCE</span>
+          <h3>Personal</h3><p class="plan-description">More insight, history and guidance for your own machine.</p>
+          <p class="plan-price"><strong>₹499</strong><span> / one-time</span></p>
+          <p class="plan-billing">Proposed price. Pay once, subject to final version terms.</p>
+          <span class="plan-cta plan-cta-disabled" aria-disabled="true">Purchases not available yet</span>
+          <div class="plan-divider"></div><p class="feature-label">PLANNED INCLUDES</p>
+          <ul class="feature-list"><li>Everything in Community</li><li>Advanced diagnostics and history</li><li>PDF health reports</li><li>Detailed upgrade guidance</li><li>Advanced workload analysis</li></ul>
+          <p class="plan-audience">For individual users who need deeper device insight.</p>
+        </article>
+
+        <article class="plan-card">
+          <div class="plan-topline"><span class="plan-kicker">FOR BUILDERS</span><span class="plan-mark" aria-hidden="true">⌘</span></div>
+          <h3>Professional</h3><p class="plan-description">Repeatable workflows and deeper tools for technical work.</p>
+          <p class="plan-price"><strong>₹999</strong><span> / one-time</span></p>
+          <p class="plan-billing">Proposed price. Pay once, subject to final version terms.</p>
+          <span class="plan-cta plan-cta-disabled" aria-disabled="true">Purchases not available yet</span>
+          <div class="plan-divider"></div><p class="feature-label">PLANNED INCLUDES</p>
+          <ul class="feature-list"><li>Everything in Personal</li><li>Developer toolkit</li><li>Batch benchmarking</li><li>Automation and structured exports</li><li>Single-user commercial-use licence</li></ul>
+          <p class="plan-audience">For developers, technicians and professionals.</p>
+        </article>
+
+        <article class="plan-card">
+          <div class="plan-topline"><span class="plan-kicker">FOR ORGANIZATIONS</span><span class="plan-mark" aria-hidden="true">▦</span></div>
+          <h3>Business / Education</h3><p class="plan-description">Consistent device insight across teams, labs and campuses.</p>
+          <p class="plan-price plan-price-custom"><strong>Custom</strong></p>
+          <p class="plan-billing">Quotation based on devices and requirements.</p>
+          <span class="plan-cta plan-cta-disabled" aria-disabled="true">Organization sales not open</span>
+          <div class="plan-divider"></div><p class="feature-label">PLANNED INCLUDES</p>
+          <ul class="feature-list"><li>Multi-device licensing</li><li>Centralized reports</li><li>Lab inventory and maintenance</li><li>Organization administration</li><li>Deployment options</li></ul>
+          <p class="plan-audience">For colleges, labs, IT teams and organizations.</p>
+        </article>
+      </div>
+      <p class="pricing-footnote">Prices are planning estimates in INR. Taxes, supported-version coverage, update policy, device limits, refunds and support terms will be published before sales begin.</p>
+    </section>
+
+    <section class="comparison-section" aria-labelledby="comparison-title">
+      <div class="comparison-heading"><p class="eyebrow">CLEAR COMPARISON</p><h2 id="comparison-title">Know what each plan is for.</h2><p>No hidden feature gates in the current beta. This table describes the intended future plan structure.</p></div>
+      <div class="comparison-table-wrap" role="region" aria-label="Plan feature comparison" tabindex="0">
+        <table class="comparison-table">
+          <thead><tr><th scope="col">Capability</th><th scope="col">Community</th><th scope="col">Personal</th><th scope="col">Professional</th><th scope="col">Business</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Basic device scan and health</th><td>Included</td><td>Included</td><td>Included</td><td>Included</td></tr>
+            <tr><th scope="row">CPU-first benchmark</th><td>Included</td><td>Included</td><td>Included</td><td>Included</td></tr>
+            <tr><th scope="row">Basic workload readiness</th><td>Included</td><td>Included</td><td>Included</td><td>Included</td></tr>
+            <tr><th scope="row">Advanced history and diagnostics</th><td>—</td><td>Planned</td><td>Planned</td><td>Planned</td></tr>
+            <tr><th scope="row">PDF reports and upgrade guidance</th><td>—</td><td>Planned</td><td>Planned</td><td>Planned</td></tr>
+            <tr><th scope="row">Batch benchmark and automation</th><td>—</td><td>—</td><td>Planned</td><td>Planned</td></tr>
+            <tr><th scope="row">Multi-device administration</th><td>—</td><td>—</td><td>—</td><td>Planned</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="comparison-note">“Planned” means a future entitlement target, not a feature currently available for purchase.</p>
+    </section>
+
+    <section class="principles-section">
+      <div class="principles-copy"><p class="eyebrow">THE CACE PROMISE</p><h2>Free means useful.<br>Paid means more.</h2><p>The core device check and essential performance tools should remain accessible. Optional licences are intended for advanced workflows, not to interrupt everyday use.</p></div>
+      <div class="principles-list"><article><span>01</span><div><h3>No forced subscription</h3><p>Personal and Professional are planned as one-time licences.</p></div></article><article><span>02</span><div><h3>Clear version coverage</h3><p>Each licence will state which major version and updates it covers.</p></div></article><article><span>03</span><div><h3>Honest activation</h3><p>Purchases will open only after secure payment and licence verification are ready.</p></div></article></div>
+    </section>
+
+    <section class="faq-section" aria-labelledby="faq-title">
+      <div class="comparison-heading"><p class="eyebrow">QUESTIONS, ANSWERED</p><h2 id="faq-title">Before you choose.</h2></div>
+      <div class="faq-list">
+        <details><summary>Is CACE free to use right now?</summary><p>Yes. The current beta remains free. No payment is collected and no existing feature is being locked behind a paid licence.</p></details>
+        <details><summary>Can I buy Personal or Professional today?</summary><p>No. The displayed prices are proposed only. Checkout, licence keys and paid activation are not available yet.</p></details>
+        <details><summary>Does one-time mean lifetime updates?</summary><p>Not automatically. Final terms will clearly state the supported major version and update coverage. CACE will not promise lifetime updates unless that commitment is explicitly funded and published.</p></details>
+        <details><summary>Will CACE require an NVIDIA GPU?</summary><p>No. CACE is CPU-first. NVIDIA CUDA is optional; supported CPU workflows do not require an NVIDIA GPU.</p></details>
+        <details><summary>Why does the repository have an open-source licence?</summary><p>The current repository licence continues to apply to the code it covers. Any future paid offering must clearly identify separately licensed components or services and respect rights already granted.</p></details>
+      </div>
+    </section>
+
+    <section class="pricing-bottom-cta"><div><p class="eyebrow">START WITH THE FREE EDITION</p><h2>Understand your machine first.</h2><p>Download the current CACE beta and explore the core experience without paying.</p></div><a class="button button-primary" href="https://github.com/rayyan-anwar/CACE/releases" target="_blank" rel="noopener noreferrer">Get CACE beta <span aria-hidden="true">↗</span></a></section>
+  </main>
+
+  <footer class="pricing-footer"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">C</span><span class="brand-name">CACE<small>COMPUTE ANALYSIS & EVALUATION</small></span></a><p>Created and maintained by <a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Rayyan Anwar</a>.</p><a href="https://github.com/rayyan-anwar/CACE" target="_blank" rel="noopener noreferrer">Source code ↗</a></footer>
+</body>
+</html>
