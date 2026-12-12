@@ -406,31 +406,39 @@ def main():
     elif page == "Plans & Licensing":
         from core.plans import PLANS, current_entitlement
 
-        st.title("CACE Plans & Licensing")
-        st.info(current_entitlement()["message"])
-        st.caption("Proposed launch prices in INR. Checkout and licence activation are not live.")
-        cards = st.columns(4)
-        for column, plan in zip(cards, PLANS):
-            with column:
-                st.subheader(plan.name)
-                if plan.price_inr is None:
-                    st.markdown("### Custom")
-                elif plan.price_inr == 0:
-                    st.markdown("### Free")
-                else:
-                    st.markdown(f"### ₹{plan.price_inr:,}")
-                st.caption(plan.billing)
-                st.caption(plan.audience)
-                for feature in plan.features:
-                    st.write("• " + feature)
-        st.divider()
+        st.title("Plans & Licensing")
+        st.caption("A straightforward model: keep essential device intelligence free, then pay once for advanced workflows.")
+        entitlement = current_entitlement()
+        st.info(entitlement["message"])
+        st.warning("Beta status: every current feature remains free. The prices below are proposals only; checkout and activation are not available.")
+
+        for row_start in (0, 2):
+            columns = st.columns(2, gap="large")
+            for column, plan in zip(columns, PLANS[row_start:row_start + 2]):
+                with column:
+                    with st.container(border=True):
+                        st.subheader(plan.name)
+                        if plan.price_inr is None:
+                            st.markdown("## Custom")
+                        elif plan.price_inr == 0:
+                            st.markdown("## Free")
+                        else:
+                            st.markdown(f"## ₹{plan.price_inr:,}")
+                        st.caption(plan.billing + " · " + plan.audience)
+                        st.divider()
+                        for feature in plan.features:
+                            st.markdown("- " + feature)
+                        if plan.price_inr == 0:
+                            st.link_button("Download current beta", "https://github.com/rayyan-anwar/CACE/releases", use_container_width=True)
+                        else:
+                            st.button("Purchases not available yet", disabled=True, use_container_width=True, key=f"plan-disabled-{plan.key}")
+
         st.subheader("Your current licence")
         a, b, c = st.columns(3)
         a.metric("Current plan", "Community")
         b.metric("Licence status", "Free beta")
         c.metric("Paid activation", "Not available")
-        st.warning("Do not purchase or enter a licence key yet. CACE does not currently process payments or activate paid licences.")
-        st.caption("One-time licence terms, supported-version coverage, refunds and upgrade policy will be published before sales begin.")
+        st.caption("Before selling licences, CACE will publish version coverage, update policy, device-transfer rules, refunds and support terms.")
 
     else:
         st.title("Settings")
