@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Rayyan Anwar
+name: Cross-platform source package checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate launcher syntax
+        run: bash -n start_cace.sh
+      - name: Validate core imports and tests
+        run: |
+          python -m pip install -r requirements-cpu.txt pytest
+          python -m pytest -q
+      - name: Build source archive
+        shell: bash
+        run: |
+          mkdir -p dist
+          tar --exclude=.git --exclude=.venv --exclude=dist -czf "dist/CACE-source-${{ runner.os }}.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CACE-source-${{ runner.os }}
+          path: dist/*.tar.gz
