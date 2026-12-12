@@ -12,11 +12,11 @@ CACE is a free, open-source, browser-first computing analysis platform with an o
 
 ## Download and use
 
-- **[Download CACE v0.2.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.2.0-beta)** (Windows installer, portable ZIP and SHA-256 checksums).
+- **[Download the latest CACE release](https://github.com/rayyan-anwar/CACE/releases/latest)** (Windows installer, portable ZIP and SHA-256 checksums). Current beta: [v0.3.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.3.0-beta).
 - [Browse source code](https://github.com/rayyan-anwar/CACE) or [download the repository ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip).
 - [Previous CACE v0.1.0-beta release](https://github.com/rayyan-anwar/CACE/releases/tag/v0.1.0-beta) is the CPU-first baseline and predates DirectML. **CACE v1.0.0 has not been officially released.**
 
-### Browser version
+### Desktop launchers and Windows security\n\n- **Windows:** Prefer the portable ZIP if Smart App Control blocks the installer. Extract it to a user-writable folder and run `start_cace.bat`. The launcher creates an isolated Python 3.11/3.12 environment and installs CPU-only dependencies. Do not disable Smart App Control or antivirus to run CACE.\n- **Windows installer signing:** GitHub Actions signs the installer only when repository secrets `CACE_SIGNING_CERT_BASE64` (base64-encoded PFX) and `CACE_SIGNING_CERT_PASSWORD` are configured. Without both secrets, the workflow clearly labels the installer unsigned and Windows may block it. A trusted certificate must be purchased/issued and configured by the maintainer; CI cannot manufacture publisher trust.\n- **macOS/Linux:** Install Python 3.11 or 3.12, extract the source archive, open Terminal in that folder, and run `bash start_cace.sh`. This creates `.venv`, installs CPU dependencies and launches the dashboard.\n- These launchers do not bypass OS security controls. macOS Gatekeeper notarization and Linux distribution-specific package signing are separate release tasks; source launch is available without claiming native-app signing.\n\n### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
 2. Press **Analyze device**.
 3. Choose **Light** or **Standard**, run the benchmark and download the JSON report.
@@ -110,12 +110,12 @@ To install without optional PDF report support, use `pipx install .`. To update 
 - Python dashboard benchmarks run in isolated worker processes. The parent terminates the worker at the configured deadline; GPU driver-level faults may still outlive application-level recovery.
 - Safe local model loading accepts only the documented CACE MLP v1 `.safetensors` tensor layout: `fc1.weight`, `fc1.bias`, `fc2.weight`, `fc2.bias`. Pickle-based `.pt`/`.pth` files and arbitrary model architectures are intentionally rejected. Models are not downloaded or uploaded.
 - No hosted AI models, cloud GPU compute, telemetry or automatic report uploads are included.
-- The Windows `v0.2.0-beta` Inno Setup package is an unsigned installer wrapper for the source application and requires Python 3.11 or 3.12 plus the Python Launcher. Windows may show an unknown-publisher warning until a code-signing certificate is configured. The portable ZIP remains available.
+- The Windows installer is Authenticode-signed only when the maintainer has configured a valid code-signing certificate in repository secrets. Otherwise the release workflow emits an explicitly unsigned installer; Smart App Control may block it. Use the portable ZIP and `start_cace.bat` rather than weakening Windows security. macOS Gatekeeper notarization and Linux native package signing are not yet claimed.
 - A physical-device validation record template is provided at `docs/device-validation-template.json`. Complete it only after testing the named physical device; CI results are not physical-device evidence.
 
 ## Release status
 
-`v0.2.0-beta` is a published pre-release, not the official stable v1.0.0 launch. The code and CI packaging checks are in place; physical-device validation, clean-machine installation checks and code signing remain explicitly unverified or optional. Do not describe CACE as v1.0.0 stable until those release gates are reviewed.
+`v0.3.0-beta` is a published beta, not the official stable v1.0.0 launch. The code and CI packaging checks are in place; physical-device validation, clean-machine installation checks and code signing remain explicitly unverified or optional. Do not describe CACE as v1.0.0 stable until those release gates are reviewed.
 
 ## Pending task tracker
 
@@ -145,7 +145,7 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 - [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence on physical devices.
 - [x] Add automated unsigned Windows installer build and SHA-256 artifact. Code signing remains pending until a valid certificate and protected signing secret are supplied.
 - [x] Add a repeatable physical-device validation record template; actual device rows remain pending until testing occurs on physical hardware.
-- [x] Publish the `v0.2.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
+- [x] Publish the `v0.3.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
 - [ ] Run clean-machine install/uninstall and first-launch checks before declaring v1.0.0 stable.
 
 ### Later, conditional work
