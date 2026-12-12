@@ -17,7 +17,7 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Build portable ZIP and versioned unsigned installer
+      - name: Build portable ZIP and versioned installer
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         shell: pwsh
@@ -28,45 +28,55 @@ jobs:
           $tag = if ($env:RELEASE_TAG) { $env:RELEASE_TAG } else { "v0.3.0-beta" }
           $version = $tag -replace '^v', ''
           if ($version -notmatch '^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$') { throw "Invalid release version: $version" }
-          $outputName = "CACE-Setup-$($version -replace '\.', '-')-unsigned"
+          $outputName = "CACE-Setup-$($version -replace '\.', '-')"
           $sourceScript = Get-Content installer/CACE.iss -Raw
           $buildScript = $sourceScript.Replace('#define AppVersion "0.2.0-beta"', "#define AppVersion `"$version`"")
           $buildScript = $buildScript.Replace('#define AppOutputBaseFilename "CACE-Setup-0.2.0-beta-unsigned"', "#define AppOutputBaseFilename `"$outputName`"")
           if ($buildScript -eq $sourceScript) { throw "Could not prepare versioned installer script" }
-          $buildPath = "installer/CACE-release.iss"
-          Set-Content -Path $buildPath -Value $buildScript -Encoding UTF8
+          Set-Content -Path installer/CACE-release.iss -Value $buildScript -Encoding UTF8
           try {
-            & $compiler $buildPath
+            & $compiler installer/CACE-release.iss
             if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
           } finally {
-            Remove-Item $buildPath -ErrorAction SilentlyContinue
+            Remove-Item installer/CACE-release.iss -ErrorAction SilentlyContinue
           }
           $installer = "dist/$outputName.exe"
           if (!(Test-Path $installer)) { throw "Installer output missing: $installer" }
+          $pfxPath = Join-Path $env:RUNNER_TEMP "cace-signing.pfx"
+          if ($env:CACE_SIGNING_CERT_BASE64 -and $env:CACE_SIGNING_CERT_PASSWORD) {
+            [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:CACE_SIGNING_CERT_BASE64))
+            try {
+              $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -Recurse | Where-Object { $_.FullName -match '\\x64\\signtool.exe$' } | Sort-Object FullName -Descending | Select-Object -First 1
+              if (!$signtool) { throw "Windows SDK signtool.exe not found" }
+              & $signtool.FullName sign /f $pfxPath /p $env:CACE_SIGNING_CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $installer
+              if ($LASTEXITCODE -ne 0) { throw "Authenticode signing failed" }
+              & $signtool.FullName verify /pa /v $installer
+              if ($LASTEXITCODE -ne 0) { throw "Authenticode signature verification failed" }
+            } finally { Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue }
+          } else {
+            Write-Warning "No signing certificate secrets configured. Installer will be unsigned; Smart App Control trust is not guaranteed."
+            $unsigned = "dist/$outputName-unsigned.exe"
+            Move-Item $installer $unsigned -Force
+            $installer = $unsigned
+          }
           $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $(Split-Path $installer -Leaf)" | Set-Content "$installer.sha256" -Encoding ASCII
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CACE-Windows-installer-unsigned
+          name: CACE-Windows-installer
           path: |
-            dist/CACE-Setup-*-unsigned.exe
-            dist/CACE-Setup-*-unsigned.exe.sha256
+            dist/CACE-Setup-*.exe
+            dist/CACE-Setup-*.exe.sha256
             dist/CACE-portable-source.zip
             dist/CACE-portable-source.zip.sha256
-      - name: Attach installer to published release
+      - name: Attach assets to published release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         shell: pwsh
         run: |
-          $version = $env:RELEASE_TAG -replace '^v', ''
-          $safeVersion = $version -replace '\.', '-'
-          $installer = "dist/CACE-Setup-$safeVersion-unsigned.exe"
-          $portable = "dist/CACE-portable-source.zip"
-          $portableHash = "$portable.sha256"
-          foreach ($asset in @($installer, "$installer.sha256", $portable, $portableHash)) {
-            if (!(Test-Path $asset)) { throw "Release asset missing: $asset" }
-          }
-          gh release upload "$env:RELEASE_TAG" $installer "$installer.sha256" $portable $portableHash --clobber
+          $installer = Get-ChildItem dist/CACE-Setup-*.exe | Select-Object -First 1
+          if (!$installer) { throw "Windows installer asset missing" }
+          gh release upload "$env:RELEASE_TAG" $installer.FullName "$($installer.FullName).sha256" dist/CACE-portable-source.zip dist/CACE-portable-source.zip.sha256 --clobber
