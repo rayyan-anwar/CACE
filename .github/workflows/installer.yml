@@ -20,6 +20,8 @@ jobs:
       - name: Build portable ZIP and versioned installer
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+          CACE_SIGNING_CERT_BASE64: ${{ secrets.CACE_SIGNING_CERT_BASE64 }}
+          CACE_SIGNING_CERT_PASSWORD: ${{ secrets.CACE_SIGNING_CERT_PASSWORD }}
         shell: pwsh
         run: |
           ./build_portable.ps1
