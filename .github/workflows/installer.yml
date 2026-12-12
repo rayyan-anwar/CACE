@@ -35,9 +35,10 @@ jobs:
           $buildScript = $sourceScript.Replace('#define AppVersion "0.2.0-beta"', "#define AppVersion `"$version`"")
           $buildScript = $buildScript.Replace('#define AppOutputBaseFilename "CACE-Setup-0.2.0-beta-unsigned"', "#define AppOutputBaseFilename `"$outputName`"")
           if ($buildScript -eq $sourceScript) { throw "Could not prepare versioned installer script" }
-          Set-Content -Path installer/CACE-release.iss -Value $buildScript -Encoding UTF8
+          $buildPath = "installer/CACE-release.iss"
+          Set-Content -Path $buildPath -Value $buildScript -Encoding UTF8
           try {
-            & $compiler installer/CACE-release.iss
+            & $compiler $buildPath
             if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
           } finally {
             Remove-Item installer/CACE-release.iss -ErrorAction SilentlyContinue
