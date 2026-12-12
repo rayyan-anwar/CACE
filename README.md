@@ -5,7 +5,7 @@
 **Project creator and maintainer:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/)  
 **Source attribution:** Copyright (c) 2026 Rayyan Anwar
 
-CACE is an open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. It is CPU-first: device analysis, CPU benchmarks and the dashboard do not require an NVIDIA GPU. NVIDIA CUDA and Windows DirectML are optional acceleration paths. CUDA requires compatible NVIDIA hardware and a CUDA-enabled PyTorch build; DirectML requires Windows, a compatible GPU/driver and the optional torch-directml package.
+CACE is a free, open-source, browser-first computing analysis platform with an optional local Python desktop dashboard. CACE has no paid tiers, checkout, subscription, payment collection or licence activation. It is CPU-first: device analysis, CPU benchmarks and the dashboard do not require an NVIDIA GPU. NVIDIA CUDA and Windows DirectML are optional acceleration paths. CUDA requires compatible NVIDIA hardware and a CUDA-enabled PyTorch build; DirectML requires Windows, a compatible GPU/driver and the optional torch-directml package.
 
 **Website:** https://rayyan-anwar.github.io/CACE/  
 **Created and maintained by:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/) · [GitHub](https://github.com/rayyan-anwar) · [LinkedIn](https://www.linkedin.com/in/rayyananwar21/)
@@ -102,7 +102,7 @@ The CLI reuses CACE's hardware detection, workload rules, benchmark safety prefl
 
 ## Pending task tracker
 
-Tasks are split by what can be completed in code/CI and what requires physical hardware or paid signing credentials. Simulated CI is not physical-device certification.
+Tasks are split by what can be completed in code/CI and what requires physical hardware or a code-signing certificate. Simulated CI is not physical-device certification.
 
 ### Software tasks
 - [x] Add detailed per-device capability report with CPU/RAM, adapter/vendor, backend availability and detection evidence.
@@ -163,5 +163,6 @@ Browser analysis and local dashboard workloads run on the user's device. No acco
 
 CACE is created and maintained by **Rayyan Anwar**. For project updates, collaboration and professional information, visit the [creator portfolio](https://rayyan-anwar.github.io/Portfolio/), [GitHub profile](https://github.com/rayyan-anwar) or [LinkedIn](https://www.linkedin.com/in/rayyananwar21/).
 
-## License
-MIT. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md).
+## Free and open-source policy
+
+CACE is free to use and open source. There are no paid plans, subscriptions, checkout flows, payment collection or licence activation. The project is distributed under the MIT License. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md).

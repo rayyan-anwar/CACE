@@ -99,7 +99,7 @@ def main():
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
     st.sidebar.markdown('<div class="creator-credit">Created and maintained by<br><a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Rayyan Anwar ↗</a></div>', unsafe_allow_html=True)
-    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Device Intelligence", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Plans & Licensing", "Settings"])
+    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Device Intelligence", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
     hw = cached_hardware_info()
@@ -454,43 +454,6 @@ def main():
             st.write("• " + note)
         if not hw.notes:
             st.success("No hardware detection warnings reported.")
-
-    elif page == "Plans & Licensing":
-        from core.plans import PLANS, current_entitlement
-
-        st.title("Plans & Licensing")
-        st.caption("A straightforward model: keep essential device intelligence free, then pay once for advanced workflows.")
-        entitlement = current_entitlement()
-        st.info(entitlement["message"])
-        st.warning("Beta status: every current feature remains free. The prices below are proposals only; checkout and activation are not available.")
-
-        for row_start in (0, 2):
-            columns = st.columns(2, gap="large")
-            for column, plan in zip(columns, PLANS[row_start:row_start + 2]):
-                with column:
-                    with st.container(border=True):
-                        st.subheader(plan.name)
-                        if plan.price_inr is None:
-                            st.markdown("## Custom")
-                        elif plan.price_inr == 0:
-                            st.markdown("## Free")
-                        else:
-                            st.markdown(f"## ₹{plan.price_inr:,}")
-                        st.caption(plan.billing + " · " + plan.audience)
-                        st.divider()
-                        for feature in plan.features:
-                            st.markdown("- " + feature)
-                        if plan.price_inr == 0:
-                            st.link_button("Download current beta", "https://github.com/rayyan-anwar/CACE/releases", use_container_width=True)
-                        else:
-                            st.button("Purchases not available yet", disabled=True, use_container_width=True, key=f"plan-disabled-{plan.key}")
-
-        st.subheader("Your current licence")
-        a, b, c = st.columns(3)
-        a.metric("Current plan", "Community")
-        b.metric("Licence status", "Free beta")
-        c.metric("Paid activation", "Not available")
-        st.caption("Before selling licences, CACE will publish version coverage, update policy, device-transfer rules, refunds and support terms.")
 
     else:
         st.title("Settings")

@@ -1,42 +1,28 @@
-# CACE plans and licensing
+# CACE free and open-source policy
 
 Copyright (c) 2026 Rayyan Anwar.
 
-## Proposed model
+CACE is free to use and open source under the repository's MIT License.
 
-| Plan | Proposed price | Billing |
-|---|---:|---|
-| Community | ₹0 | Free forever |
-| Personal | ₹499 | One-time |
-| Professional | ₹999 | One-time |
-| Business / Education | Custom | Quotation |
+## No payment or paid tiers
 
-These are planning prices, not active offers.
+CACE does not offer paid plans, subscriptions, one-time purchases, paid activations,
+checkout, payment processing or licence keys. The website and local dashboard must
+not display pricing, purchase prompts or paid-tier comparisons.
 
-## Current beta
-
-CACE remains freely usable. No feature is currently locked, no payment is collected,
-and no licence key is accepted. The catalogue is informational only.
-
-## Required before selling licences
-
-1. Publish final terms defining supported versions and update coverage.
-2. Integrate a payment provider with verified payment webhooks.
-3. Build a licence issuer with unique order and licence records.
-4. Sign licences with a private key held only by the issuer; verify with a public key.
-5. Support activation, deactivation, device transfer, refunds, revocation and offline grace.
-6. Enforce hosted-service entitlements server-side. A local check cannot securely protect
-   code shipped to a customer.
-7. Publish privacy, refund, tax and support terms before checkout.
+All currently shipped CACE features are available without payment. Do not add a
+payment provider, billing workflow, licence issuer or entitlement gate unless the
+project owner explicitly changes this policy in a future decision.
 
 ## Open-source boundary
 
-The repository currently declares MIT. A paid plan must not be represented as revoking
-rights already granted by that licence. Premium entitlements should cover separately
-identified services, support, hosted capabilities or future separately licensed
-components, with legal review.
+The MIT License governs use, copying, modification, distribution and sublicensing
+of this repository. Preserve the copyright and licence notices as required by the
+MIT License. Do not imply that users must pay to access functionality already
+distributed under the MIT License.
 
-## One-time licence wording
+## Support and contributions
 
-A one-time licence must specify which major version and updates it covers. Do not
-promise lifetime updates unless the business has committed to fund them.
+Users may inspect the source, report issues and contribute improvements through
+the public GitHub repository. No paid support or service-level agreement is offered
+by this project at this time.
