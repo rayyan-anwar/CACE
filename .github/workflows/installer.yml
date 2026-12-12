@@ -64,4 +64,9 @@ jobs:
           $version = $env:RELEASE_TAG -replace '^v', ''
           $safeVersion = $version -replace '\.', '-'
           $installer = "dist/CACE-Setup-$safeVersion-unsigned.exe"
-          gh release upload "$env:RELEASE_TAG" $installer "$installer.sha256" --clobber
+          $portable = "dist/CACE-portable-source.zip"
+          $portableHash = "$portable.sha256"
+          foreach ($asset in @($installer, "$installer.sha256", $portable, $portableHash)) {
+            if (!(Test-Path $asset)) { throw "Release asset missing: $asset" }
+          }
+          gh release upload "$env:RELEASE_TAG" $installer "$installer.sha256" $portable $portableHash --clobber
