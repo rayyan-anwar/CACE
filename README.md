@@ -114,7 +114,7 @@ The portable release ZIP includes `start_cace.bat`. The one-click launcher is lo
 
 The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`. On Windows, DirectML availability is verified with a real device allocation through torch-directml; AMD/Intel adapters are never mislabeled as CUDA. CPU workloads remain the fallback.
 
-## Available now
+### AppFit: pre-installation inspection (local dashboard)\n- Inspect APK ZIP contents, supported native ABI folders, and readable text-XML Android manifests for declared permissions and SDK metadata. Most production APKs use binary Android XML; in that case CACE explicitly reports that detailed manifest parsing is unavailable.\n- Inspect Windows PE executable headers for x86/x64/ARM64 architecture without running the installer. This does not inspect MSI packages, embedded installer actions, signatures, runtime dependencies or permissions.\n- Compare publisher-supplied RAM, free-storage and CPU-core requirements against the current device. Unknown requirements stay unknown; a passing result is not a smooth-performance or safety guarantee.\n- Uploaded packages are processed locally in the dashboard's temporary file and are not executed or automatically uploaded to a remote service.\n\n## Available now
 - Responsive desktop, tablet and mobile website.
 - Browser capability profile and local CPU benchmark.
 - Optional WebGPU vector-add benchmark.
@@ -124,7 +124,7 @@ The local dashboard uses native operating-system tools where available to list g
 - Local Python dashboard for CPU/CUDA/DirectML benchmarks, system monitoring, a PyTorch inference demo and safe local model inference.
 - Extended Device Health telemetry for disk capacity/usage, battery level and charging state when the OS exposes them, plus system uptime.
 - Session-only CPU/RAM/disk monitoring samples with a lightweight trend chart; samples are not written to disk or uploaded.
-- Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
+- Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; AppFit read-only APK/Windows PE metadata inspection; and manual two-device RAM/core comparison.
 - Local benchmark history capped at 100 records, stored under the user's home directory and exportable as JSON.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
 - Conservative CPU/CUDA/DirectML memory preflight checks, a 768 MiB dashboard safety gate for new benchmarks/inference, smaller low-resource defaults, cached hardware discovery, and hard process-level time limits for CPU, optional CUDA and DirectML benchmark workers.
