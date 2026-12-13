@@ -2,6 +2,7 @@
 import json
 import tempfile
 import zipfile
+import struct
 from pathlib import Path
 import streamlit as st
 import plotly.express as px
@@ -241,55 +242,65 @@ def main():
         st.caption("Rule-based guidance only. It does not install software or verify exact vendor-specific system requirements.")
 
     elif page == "AppFit":
-        st.title("CACE AppFit")
-        st.caption("Inspect application packages before installation. CACE never runs the uploaded installer.")
-        uploaded = st.file_uploader("Choose Android APK or Windows EXE", type=["apk", "exe"])
-        if uploaded:
-            suffix = Path(uploaded.name).suffix.lower()
-            try:
-                with tempfile.NamedTemporaryFile(suffix=suffix) as temp:
-                    temp.write(uploaded.getbuffer())
-                    temp.flush()
-                    result = inspect_apk(temp.name) if suffix == ".apk" else inspect_pe(temp.name)
-                st.subheader(result["format"])
-                st.write(f"Package size: {result['file_size_bytes'] / 1024**2:.2f} MB")
-                if suffix == ".apk":
-                    st.write("Package:", result.get("package_name") or "Unavailable")
-                    st.write("Supported native ABIs:", ", ".join(result["abis"]) or "Not declared")
-                    st.write("Manifest readable:", "Yes" if result["manifest_readable"] else "No")
-                    if result["permissions"]:
-                        st.subheader("Declared permissions")
-                        st.dataframe(pd.DataFrame({"Permission": result["permissions"]}), use_container_width=True, hide_index=True)
-                        for note in result.get("permission_notes", []):
-                            st.warning(note)
-                    if not result["manifest_readable"]:
-                        st.info("This APK uses binary Android XML. Detailed permission parsing is not available in this lightweight build.")
+        st.markdown('<div class="hero"><h1>AppFit</h1><p class="muted">Know what an app asks for before you install it.</p><p class="creator-byline">Package intelligence · Compatibility · Permission transparency</p></div>', unsafe_allow_html=True)
+        st.caption("Local inspection only. CACE never executes uploaded installers or sends packages to a server.")
+        inspect_tab, compare_tab = st.tabs(["Package inspector", "Device compatibility"])
+        with inspect_tab:
+            uploaded = st.file_uploader("Drop an Android APK or Windows EXE", type=["apk", "exe"], help="Maximum 100 MB. MSI and other formats are not supported yet.")
+            if uploaded:
+                suffix = Path(uploaded.name).suffix.lower()
+                if uploaded.size > 100 * 1024 * 1024:
+                    st.error("File exceeds the 100 MB inspection limit.")
                 else:
-                    st.write("Executable architecture:", result["architecture"])
-                for note in result.get("notes", []):
-                    st.caption(note)
-            except (ValueError, OSError, zipfile.BadZipFile) as exc:
-                st.error(f"Package inspection failed: {exc}")
-        st.divider()
-        st.subheader("Compare declared requirements with this device")
-        st.caption("Enter requirements from the application's official publisher. Unknown values remain unknown.")
-        left, middle, right = st.columns(3)
-        required_ram = left.number_input("Required RAM (GB)", min_value=0.0, value=0.0, step=0.5)
-        required_storage = middle.number_input("Required free storage (GB)", min_value=0.0, value=0.0, step=0.5)
-        required_cores = right.number_input("Required logical CPU cores", min_value=0, value=0, step=1)
-        if st.button("Assess compatibility", type="primary"):
-            device = {
-                "ram_gb": round(psutil.virtual_memory().total / 1024**3, 2),
-                "storage_gb": round(psutil.disk_usage(str(Path.home())).free / 1024**3, 2),
-                "cpu_cores": psutil.cpu_count(logical=True),
-            }
-            requirements = {"ram_gb": required_ram or None, "storage_gb": required_storage or None,
-                            "cpu_cores": required_cores or None}
-            assessment = assess_requirements(requirements, device)
-            st.metric("Declared requirement match", assessment["status"].replace("_", " ").title(),
-                      f'{assessment["score"]}% of known checks passed' if assessment["score"] is not None else "No comparable data")
-            st.dataframe(pd.DataFrame(assessment["checks"]), use_container_width=True, hide_index=True)
-            st.caption(assessment["disclaimer"])
+                    try:
+                        with tempfile.NamedTemporaryFile(suffix=suffix) as temp:
+                            temp.write(uploaded.getbuffer())
+                            temp.flush()
+                            result = inspect_apk(temp.name) if suffix == ".apk" else inspect_pe(temp.name)
+                        st.success("Static inspection completed")
+                        a, b, d = st.columns(3)
+                        a.metric("Package size", f'{result["file_size_bytes"] / 1024**2:.1f} MB')
+                        b.metric("Format", "Android APK" if suffix == ".apk" else "Windows EXE")
+                        d.metric("Architecture", ", ".join(result["abis"]) if suffix == ".apk" and result["abis"] else result.get("architecture", "Unknown"))
+                        if suffix == ".apk":
+                            st.subheader(result.get("package_name") or "Android application")
+                            x, y, z = st.columns(3)
+                            x.metric("Minimum Android SDK", result.get("min_sdk") or "Unknown")
+                            y.metric("Target Android SDK", result.get("target_sdk") or "Unknown")
+                            z.metric("Manifest", "Readable" if result["manifest_readable"] else "Binary / unsupported")
+                            if result["permissions"]:
+                                st.subheader("Permission transparency")
+                                st.dataframe(pd.DataFrame([{"Permission": p, "What it may access": next((note for note in result.get("permission_notes", []) if note.lower() in p.lower()), "Additional permission; review publisher documentation")} for p in result["permissions"]]), use_container_width=True, hide_index=True)
+                            else:
+                                st.info("No permissions were parsed. This is not proof that the app requests none.")
+                            if not result["manifest_readable"]:
+                                st.warning("This APK uses binary Android XML. Detailed permission and SDK parsing is not yet available.")
+                        for note in result.get("notes", []):
+                            st.caption(note)
+                        st.download_button("Export inspection report", json.dumps(result, indent=2), file_name=f"{Path(uploaded.name).stem}-appfit.json", mime="application/json")
+                    except (ValueError, OSError, zipfile.BadZipFile, struct.error) as exc:
+                        st.error(f"Package inspection failed: {exc}")
+            else:
+                st.info("Choose a package to inspect. Supported now: Android APK and Windows EXE.")
+        with compare_tab:
+            st.subheader("Will it meet the declared requirements?")
+            st.caption("Use requirements from the application's official publisher. Leave unknown values at zero.")
+            left, middle, right = st.columns(3)
+            required_ram = left.number_input("Required RAM (GB)", min_value=0.0, value=0.0, step=0.5)
+            required_storage = middle.number_input("Required free storage (GB)", min_value=0.0, value=0.0, step=0.5)
+            required_cores = right.number_input("Required logical CPU cores", min_value=0, value=0, step=1)
+            if st.button("Check compatibility", type="primary"):
+                device = {"ram_gb": round(psutil.virtual_memory().total / 1024**3, 2),
+                          "storage_gb": round(psutil.disk_usage(str(Path.home())).free / 1024**3, 2),
+                          "cpu_cores": psutil.cpu_count(logical=True)}
+                requirements = {"ram_gb": required_ram or None, "storage_gb": required_storage or None,
+                                "cpu_cores": required_cores or None}
+                assessment = assess_requirements(requirements, device)
+                st.metric("Compatibility with declared minimums", assessment["status"].replace("_", " ").title(),
+                          f'{assessment["score"]}% of known checks passed' if assessment["score"] is not None else "No comparable data")
+                st.dataframe(pd.DataFrame(assessment["checks"]), use_container_width=True, hide_index=True)
+                st.caption(assessment["disclaimer"])
+                st.warning("Meeting minimum requirements does not guarantee smooth performance. Real-world speed depends on software version, drivers, workload and thermal limits.")
 
     elif page == "Device Compare":
         st.title("Device Comparison")
