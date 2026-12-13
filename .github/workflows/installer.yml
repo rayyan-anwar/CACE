@@ -82,9 +82,9 @@ jobs:
         if: github.event_name == 'release' || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         shell: pwsh
         run: |
           $installer = Get-ChildItem dist/CACE-Setup-*.exe | Select-Object -First 1
           if (!$installer) { throw "Windows installer asset missing" }
-          gh release upload "$env:RELEASE_TAG" $installer.FullName "$($installer.FullName).sha256" dist/CACE-portable-source.zip dist/CACE-portable-source.zip.sha256 --clobber
+          gh release upload "$env:RELEASE_TAG" $installer.FullName "$($installer.FullName).sha256" --clobber
