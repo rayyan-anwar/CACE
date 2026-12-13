@@ -213,6 +213,8 @@ Tasks are split by what can be completed in code/CI and what requires physical h
 
 ### Software tasks
 - [x] Add detailed per-device capability report with CPU/RAM, adapter/vendor, backend availability and detection evidence.
+- [x] Add local AppFit inspection for Android APK manifests/permissions and Windows PE architecture, with declared-requirement comparison and explicit unknown states.
+- [x] Bound AppFit manifest decompression, reject duplicate manifests and read only the PE header to keep untrusted package inspection memory-bounded.
 - [x] Add conservative CPU/CUDA/DirectML system-memory preflight checks and accelerator failure reporting with CPU fallback.
 - [x] Cache dashboard hardware discovery for 120 seconds, lower benchmark defaults for low-resource systems, and pause new benchmark/inference runs below 768 MiB available RAM.
 - [x] Add process-isolated CPU, optional CUDA and DirectML benchmark workers with hard parent-enforced timeouts and regression tests.
