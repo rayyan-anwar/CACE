@@ -48,7 +48,7 @@ def inspect_apk(path: str | os.PathLike) -> dict:
         result["permissions"] = sorted({node.attrib[ANDROID_NS + "name"]
             for tag in ("uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m")
             for node in root.findall(tag) if ANDROID_NS + "name" in node.attrib})
-        result["permission_notes"] = [PERMISSION_RISK[p] for p in result["permissions"] if p in PERMISSION_RISK]
+        result["permission_notes"] = {p: PERMISSION_RISK[p] for p in result["permissions"] if p in PERMISSION_RISK}
     return result
 
 def inspect_pe(path: str | os.PathLike) -> dict:
