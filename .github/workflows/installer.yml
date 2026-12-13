@@ -87,4 +87,4 @@ jobs:
         run: |
           $installer = Get-ChildItem dist/CACE-Setup-*.exe | Select-Object -First 1
           if (!$installer) { throw "Windows installer asset missing" }
-          gh release upload "$env:RELEASE_TAG" $installer.FullName "$($installer.FullName).sha256" dist/CACE-portable-source.zip dist/CACE-portable-source.zip.sha256 --clobber
+          gh release upload "$env:RELEASE_TAG" $installer.FullName "$($installer.FullName).sha256" --clobber
