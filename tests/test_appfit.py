@@ -44,3 +44,37 @@ def test_invalid_executable_is_rejected(tmp_path):
     path.write_bytes(b"not an executable")
     with pytest.raises(ValueError):
         inspect_pe(path)
+
+def test_binary_manifest_parser_reads_package_sdk_and_permissions():
+    from core.appfit import _parse_binary_manifest
+    strings = ["manifest", "package", "org.example.binary", "uses-sdk", "minSdkVersion",
+               "targetSdkVersion", "uses-permission", "name", "android.permission.CAMERA"]
+    encoded = bytearray()
+    offsets = []
+    for value in strings:
+        raw = value.encode()
+        offsets.append(len(encoded))
+        encoded += bytes([len(value), len(raw)]) + raw + b"\0"
+    string_header_size = 28
+    string_data_start = string_header_size + 4 * len(strings)
+    string_chunk_size = string_data_start + len(encoded)
+    string_pool = struct.pack("<HHI", 0x0001, string_header_size, string_chunk_size)
+    string_pool += struct.pack("<5I", len(strings), 0, 0x100, string_data_start, 0)
+    string_pool += struct.pack("<" + "I" * len(offsets), *offsets) + encoded
+    def element(name_index, attrs):
+        ext = struct.pack("<IIHHHH", 0xffffffff, name_index, 20, 20, len(attrs), 0)
+        body = b""
+        for attr_name, raw_value, typed_value in attrs:
+            body += struct.pack("<IIIHBBI", 0xffffffff, attr_name, raw_value, 8, 0, 0x03, typed_value)
+        size = 16 + len(ext) + len(body)
+        return struct.pack("<HHI", 0x0102, 16, size) + struct.pack("<II", 0xffffffff, 0xffffffff) + ext + body
+    chunks = [element(0, [(1, 2, 2)]),
+              element(3, [(4, 0xffffffff, 23), (5, 0xffffffff, 35)]),
+              element(6, [(7, 8, 8)])]
+    xml_size = 8 + len(string_pool) + sum(map(len, chunks))
+    binary = struct.pack("<HHI", 0x0003, 8, xml_size) + string_pool + b"".join(chunks)
+    result = _parse_binary_manifest(binary)
+    assert result["package_name"] == "org.example.binary"
+    assert result["min_sdk"] == "23"
+    assert result["target_sdk"] == "35"
+    assert result["permissions"] == ["android.permission.CAMERA"]
