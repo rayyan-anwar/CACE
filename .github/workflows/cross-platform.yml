@@ -6,6 +6,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional existing GitHub release tag to update with macOS/Linux source archives"
+        required: false
+        type: string
   release:
     types: [published]
 
@@ -40,8 +45,8 @@ jobs:
           name: CACE-source-${{ runner.os }}
           path: dist/*.tar.gz
       - name: Attach platform source archive to release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: gh release upload "$RELEASE_TAG" dist/*.tar.gz --clobber

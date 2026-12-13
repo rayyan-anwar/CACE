@@ -3,6 +3,11 @@ name: Build portable CACE release
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional existing GitHub release tag to update with this portable ZIP"
+        required: false
+        type: string
   release:
     types: [published]
 
@@ -25,9 +30,9 @@ jobs:
             dist/CACE-portable-source.zip
             dist/CACE-portable-source.zip.sha256
       - name: Attach assets to published GitHub release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         shell: pwsh
         run: gh release upload "$env:RELEASE_TAG" dist/CACE-portable-source.zip dist/CACE-portable-source.zip.sha256 --clobber

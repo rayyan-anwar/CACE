@@ -3,6 +3,11 @@ name: Build CACE Windows installer
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional existing GitHub release tag to update with installer and portable ZIP"
+        required: false
+        type: string
   release:
     types: [published]
 
@@ -19,7 +24,7 @@ jobs:
         run: choco install innosetup --yes --no-progress
       - name: Build portable ZIP and versioned installer
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
           CACE_SIGNING_CERT_BASE64: ${{ secrets.CACE_SIGNING_CERT_BASE64 }}
           CACE_SIGNING_CERT_PASSWORD: ${{ secrets.CACE_SIGNING_CERT_PASSWORD }}
         shell: pwsh
@@ -74,7 +79,7 @@ jobs:
             dist/CACE-portable-source.zip
             dist/CACE-portable-source.zip.sha256
       - name: Attach assets to published release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}

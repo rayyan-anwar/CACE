@@ -42,3 +42,19 @@ def test_beta_installer_includes_the_one_click_launcher_and_matching_version():
     assert '& $compiler $buildPath' in workflow
     assert 'dist/$outputName.exe' in workflow
     assert "Python 3.11 or 3.12" in installer
+
+
+
+def test_portable_zip_is_the_primary_free_windows_download():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    website = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    portable = "CACE-portable-source.zip"
+    assert portable in readme
+    assert portable in website
+    assert "Do not disable Smart App Control or antivirus" in readme
+    assert "The optional Setup.exe may be unsigned" in website
+
+
+def test_readme_launcher_heading_uses_real_markdown_newlines():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "### Desktop launchers and Windows security\\n\\n" not in readme
