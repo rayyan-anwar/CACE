@@ -8,6 +8,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+MAX_MANIFEST_BYTES = 8 * 1024 * 1024
 PERMISSION_RISK = {
     "android.permission.CAMERA": "Camera access",
     "android.permission.RECORD_AUDIO": "Microphone access",
@@ -91,11 +92,20 @@ def inspect_apk(path: str | os.PathLike) -> dict:
               "min_sdk": None, "target_sdk": None, "notes": []}
     with zipfile.ZipFile(file_path) as archive:
         names = set(archive.namelist())
-        if "AndroidManifest.xml" not in names:
+        manifest_entries = [item for item in archive.infolist() if item.filename == "AndroidManifest.xml"]
+        if not manifest_entries:
             raise ValueError("APK does not contain AndroidManifest.xml")
+        if len(manifest_entries) != 1:
+            raise ValueError("APK contains duplicate AndroidManifest.xml entries")
         result["abis"] = sorted({name.split("/")[1] for name in names
                                   if name.startswith("lib/") and len(name.split("/")) > 2})
-        manifest = archive.read("AndroidManifest.xml")
+        manifest_info = manifest_entries[0]
+        if manifest_info.file_size > MAX_MANIFEST_BYTES:
+            raise ValueError("AndroidManifest.xml exceeds the 8 MiB inspection limit")
+        with archive.open(manifest_info) as stream:
+            manifest = stream.read(MAX_MANIFEST_BYTES + 1)
+        if len(manifest) > MAX_MANIFEST_BYTES:
+            raise ValueError("AndroidManifest.xml exceeds the 8 MiB inspection limit")
         try:
             root = ElementTree.fromstring(manifest)
             result["package_name"] = root.attrib.get("package")
@@ -123,15 +133,21 @@ def inspect_apk(path: str | os.PathLike) -> dict:
 def inspect_pe(path: str | os.PathLike) -> dict:
     """Read PE header architecture only. Does not execute or extract the installer."""
     file_path = Path(path)
-    data = file_path.read_bytes()
-    if len(data) < 64 or data[:2] != b"MZ":
-        raise ValueError("Not a valid Windows PE executable (MZ header missing).")
-    offset = struct.unpack_from("<I", data, 0x3C)[0]
-    if offset + 6 > len(data) or data[offset:offset + 4] != b"PE\x00\x00":
+    file_size = file_path.stat().st_size
+    with file_path.open("rb") as executable:
+        dos_header = executable.read(64)
+        if len(dos_header) < 64 or dos_header[:2] != b"MZ":
+            raise ValueError("Not a valid Windows PE executable (MZ header missing).")
+        offset = struct.unpack_from("<I", dos_header, 0x3C)[0]
+        if offset < 64 or offset + 6 > file_size:
+            raise ValueError("Invalid or truncated PE header.")
+        executable.seek(offset)
+        pe_header = executable.read(6)
+    if len(pe_header) != 6 or pe_header[:4] != b"PE\x00\x00":
         raise ValueError("Invalid or truncated PE header.")
-    machine = struct.unpack_from("<H", data, offset + 4)[0]
+    machine = struct.unpack_from("<H", pe_header, 4)[0]
     return {"format": "Windows PE executable", "file_name": file_path.name,
-            "file_size_bytes": len(data), "machine": hex(machine),
+            "file_size_bytes": file_size, "machine": hex(machine),
             "architecture": {0x014C: "x86", 0x8664: "x64", 0xAA64: "ARM64"}.get(machine, "Unknown"),
             "notes": ["PE metadata only. Runtime dependencies, installer actions and permissions are not inferred."]}
 
