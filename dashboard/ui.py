@@ -150,16 +150,25 @@ def main():
                 st.success(component + " pressure: normal")
         for recommendation in health["recommendations"]:
             st.info(recommendation)
-        st.subheader("Storage snapshot")
-        try:
-            disk = psutil.disk_usage(str(Path.home()))
-            a, b = st.columns(2)
-            a.metric("Free disk space", str(round(disk.free / 1024**3, 2)) + " GB")
-            b.metric("Disk usage", str(disk.percent) + "%")
-            if disk.percent >= 90:
+        st.subheader("Storage and battery intelligence")
+        if metrics["disk_percent"] is not None:
+            a, b, c = st.columns(3)
+            a.metric("Disk usage", f'{metrics["disk_percent"]}%')
+            b.metric("Free storage", f'{metrics["disk_free_gb"]} GB')
+            c.metric("Total storage", f'{metrics["disk_total_gb"]} GB')
+            if metrics["disk_percent"] >= 90:
                 st.warning("Disk space is running low. Review large files before starting heavy workloads.")
-        except (OSError, PermissionError):
+        else:
             st.caption("Storage information is unavailable for the current user path.")
+        if metrics["battery_available"]:
+            a, b, c = st.columns(3)
+            a.metric("Battery level", f'{metrics["battery_percent"]}%')
+            b.metric("Power", "Plugged in" if metrics["battery_plugged"] else "On battery")
+            remaining = metrics["battery_seconds_left"]
+            c.metric("Estimated remaining", f'{remaining // 3600}h {(remaining % 3600) // 60}m' if remaining is not None and remaining >= 0 else "Unavailable")
+        else:
+            st.caption("Battery telemetry is not exposed by this device or operating system.")
+        st.caption(f'System uptime: {metrics["uptime_seconds"] // 86400} days, {(metrics["uptime_seconds"] % 86400) // 3600} hours')
         st.subheader("Top memory-consuming processes")
         processes = []
         for process in psutil.process_iter(["pid", "name", "memory_percent"]):
@@ -421,10 +430,27 @@ def main():
         st.title("System Monitoring")
         m = system_metrics()
         g = gpu_metrics()
-        a, b, c = st.columns(3)
+        a, b, c, d = st.columns(4)
         a.metric("CPU", f"{m['cpu_percent']}%")
         b.metric("RAM", f"{m['ram_percent']}%")
-        c.metric("RAM used", f"{m['ram_used_gb']} / {m['ram_total_gb']} GB")
+        c.metric("Disk", f"{m['disk_percent']}%" if m["disk_percent"] is not None else "Unavailable")
+        d.metric("Uptime", f'{m["uptime_seconds"] // 86400}d {(m["uptime_seconds"] % 86400) // 3600}h')
+        if m["battery_available"]:
+            st.metric("Battery", f'{m["battery_percent"]}% · {"Plugged in" if m["battery_plugged"] else "On battery"}')
+        if "cace_live_samples" not in st.session_state:
+            st.session_state.cace_live_samples = []
+        if st.button("Capture monitoring sample"):
+            st.session_state.cace_live_samples.append({
+                "Sample": len(st.session_state.cace_live_samples) + 1,
+                "CPU %": m["cpu_percent"],
+                "RAM %": m["ram_percent"],
+                "Disk %": m["disk_percent"],
+            })
+            st.session_state.cace_live_samples = st.session_state.cace_live_samples[-60:]
+        if st.session_state.cace_live_samples:
+            st.subheader("Local monitoring session")
+            st.line_chart(pd.DataFrame(st.session_state.cace_live_samples).set_index("Sample"))
+            st.caption("Samples stay in this Streamlit session and are not uploaded or saved to disk.")
         if g["available"]:
             x, y, z = st.columns(3)
             x.metric("GPU utilization", f"{g['gpu_percent']}%")
