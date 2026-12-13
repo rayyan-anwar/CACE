@@ -2,10 +2,10 @@
 ; Unsigned Windows source installer. Requires Python 3.11 or 3.12 and the Python Launcher.
 #define AppName "CACE"
 #ifndef AppVersion
-#define AppVersion "0.2.0-beta"
+#define AppVersion "0.5.0-beta"
 #endif
 #ifndef AppOutputBaseFilename
-#define AppOutputBaseFilename "CACE-Setup-0.2.0-beta-unsigned"
+#define AppOutputBaseFilename "CACE-Setup-0.5.0-beta-unsigned"
 #endif
 
 [Setup]

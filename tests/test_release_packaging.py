@@ -29,7 +29,8 @@ def test_beta_installer_includes_the_one_click_launcher_and_matching_version():
     installer = (ROOT / "installer" / "CACE.iss").read_text(encoding="utf-8")
     workflow = (ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8")
     assert '#ifndef AppVersion' in installer
-    assert '#define AppVersion "0.2.0-beta"' in installer
+    assert '#define AppVersion "0.5.0-beta"' in installer
+    assert '#define AppOutputBaseFilename "CACE-Setup-0.5.0-beta-unsigned"' in installer
     assert r'"..\start_cace.bat"' in installer
     assert r'"..\start_cace_directml.bat"' in installer
     assert r'"..\directml_engine\*"' in installer
