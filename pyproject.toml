@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cace-compute"
-version = "0.3.0b1"
+version = "0.5.0b1"
 description = "CPU-first device diagnostics and AI workload readiness CLI"
 readme = "README.md"
 requires-python = ">=3.11"
