@@ -12,11 +12,18 @@ CACE is a free, open-source, browser-first computing analysis platform with an o
 
 ## Download and use
 
-- **[Download the latest CACE release](https://github.com/rayyan-anwar/CACE/releases/latest)** (Windows installer, portable ZIP and SHA-256 checksums). Current beta: [v0.3.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.3.0-beta).
+- **[Download CACE Portable ZIP (recommended for Windows)](https://github.com/rayyan-anwar/CACE/releases/latest/download/CACE-portable-source.zip)**. It is the primary ₹0 distribution package and includes the one-click launcher. [All release assets](https://github.com/rayyan-anwar/CACE/releases/latest) include checksums and the optional Windows Setup.exe. Current beta: [v0.3.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.3.0-beta).
 - [Browse source code](https://github.com/rayyan-anwar/CACE) or [download the repository ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip).
 - [Previous CACE v0.1.0-beta release](https://github.com/rayyan-anwar/CACE/releases/tag/v0.1.0-beta) is the CPU-first baseline and predates DirectML. **CACE v1.0.0 has not been officially released.**
 
-### Desktop launchers and Windows security\n\n- **Windows:** Prefer the portable ZIP if Smart App Control blocks the installer. Extract it to a user-writable folder and run `start_cace.bat`. The launcher creates an isolated Python 3.11/3.12 environment and installs CPU-only dependencies. Do not disable Smart App Control or antivirus to run CACE.\n- **Windows installer signing:** GitHub Actions signs the installer only when repository secrets `CACE_SIGNING_CERT_BASE64` (base64-encoded PFX) and `CACE_SIGNING_CERT_PASSWORD` are configured. Without both secrets, the workflow clearly labels the installer unsigned and Windows may block it. A trusted certificate must be purchased/issued and configured by the maintainer; CI cannot manufacture publisher trust.\n- **macOS/Linux:** Install Python 3.11 or 3.12, extract the source archive, open Terminal in that folder, and run `bash start_cace.sh`. This creates `.venv`, installs CPU dependencies and launches the dashboard.\n- These launchers do not bypass OS security controls. macOS Gatekeeper notarization and Linux distribution-specific package signing are separate release tasks; source launch is available without claiming native-app signing.\n\n### Browser version
+### Desktop launchers and Windows security
+
+- **Windows (recommended):** Download the [portable ZIP](https://github.com/rayyan-anwar/CACE/releases/latest/download/CACE-portable-source.zip), extract it to a user-writable folder, and run `start_cace.bat`. The launcher creates an isolated Python 3.11/3.12 environment and installs CPU-only dependencies.
+- **Windows Setup.exe (optional):** Available from [all release assets](https://github.com/rayyan-anwar/CACE/releases/latest). The free release is unsigned unless the maintainer configures a genuine code-signing certificate. Smart App Control may block unsigned builds. Do not disable Smart App Control or antivirus; use the portable ZIP instead.
+- **macOS/Linux:** Download the platform source archive from [the latest release](https://github.com/rayyan-anwar/CACE/releases/latest), extract it, open Terminal in that folder, and run `bash start_cace.sh`. This creates `.venv`, installs CPU dependencies and launches the dashboard.
+- These launchers do not bypass OS security controls. macOS Gatekeeper notarization and Linux distribution-specific package signing are separate release tasks; source launch is available without claiming native-app signing.
+
+### Browser version
 1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) on a laptop, desktop or supported mobile browser.
 2. Press **Analyze device**.
 3. Choose **Light** or **Standard**, run the benchmark and download the JSON report.
