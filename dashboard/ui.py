@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Rayyan Anwar
 import json
+import tempfile
 from pathlib import Path
 import streamlit as st
 import plotly.express as px
@@ -15,6 +16,7 @@ from reports.history import load_history, save_history
 from core.workload_advisor import PROFILES as WORKLOAD_PROFILES, assess_workload
 from core.upgrade_advisor import analyze_bottlenecks, device_score, upgrade_recommendations
 from reports.health_pdf import build_health_pdf
+from core.appfit import inspect_apk, inspect_pe, assess_requirements
 
 
 MIN_BENCHMARK_AVAILABLE_BYTES = 768 * 1024 * 1024
@@ -99,7 +101,7 @@ def main():
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
     st.sidebar.markdown('<div class="creator-credit">Created and maintained by<br><a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Rayyan Anwar ↗</a></div>', unsafe_allow_html=True)
-    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "Device Compare", "Device Intelligence", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
+    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "AppFit", "Device Compare", "Device Intelligence", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
     hw = cached_hardware_info()
@@ -236,6 +238,57 @@ def main():
         c.metric("Logical CPU cores", hw.logical_cores)
         st.write(result["note"])
         st.caption("Rule-based guidance only. It does not install software or verify exact vendor-specific system requirements.")
+
+    elif page == "AppFit":
+        st.title("CACE AppFit")
+        st.caption("Inspect application packages before installation. CACE never runs the uploaded installer.")
+        uploaded = st.file_uploader("Choose Android APK or Windows EXE", type=["apk", "exe"])
+        if uploaded:
+            suffix = Path(uploaded.name).suffix.lower()
+            try:
+                with tempfile.NamedTemporaryFile(suffix=suffix) as temp:
+                    temp.write(uploaded.getbuffer())
+                    temp.flush()
+                    result = inspect_apk(temp.name) if suffix == ".apk" else inspect_pe(temp.name)
+                st.subheader(result["format"])
+                st.write(f"Package size: {result['file_size_bytes'] / 1024**2:.2f} MB")
+                if suffix == ".apk":
+                    st.write("Package:", result.get("package_name") or "Unavailable")
+                    st.write("Supported native ABIs:", ", ".join(result["abis"]) or "Not declared")
+                    st.write("Manifest readable:", "Yes" if result["manifest_readable"] else "No")
+                    if result["permissions"]:
+                        st.subheader("Declared permissions")
+                        st.dataframe(pd.DataFrame({"Permission": result["permissions"]}), use_container_width=True, hide_index=True)
+                        for note in result.get("permission_notes", []):
+                            st.warning(note)
+                    if not result["manifest_readable"]:
+                        st.info("This APK uses binary Android XML. Detailed permission parsing is not available in this lightweight build.")
+                else:
+                    st.write("Executable architecture:", result["architecture"])
+                for note in result.get("notes", []):
+                    st.caption(note)
+            except (ValueError, OSError, zipfile.BadZipFile) as exc:
+                st.error(f"Package inspection failed: {exc}")
+        st.divider()
+        st.subheader("Compare declared requirements with this device")
+        st.caption("Enter requirements from the application's official publisher. Unknown values remain unknown.")
+        left, middle, right = st.columns(3)
+        required_ram = left.number_input("Required RAM (GB)", min_value=0.0, value=0.0, step=0.5)
+        required_storage = middle.number_input("Required free storage (GB)", min_value=0.0, value=0.0, step=0.5)
+        required_cores = right.number_input("Required logical CPU cores", min_value=0, value=0, step=1)
+        if st.button("Assess compatibility", type="primary"):
+            device = {
+                "ram_gb": round(psutil.virtual_memory().total / 1024**3, 2),
+                "storage_gb": round(psutil.disk_usage(str(Path.home())).free / 1024**3, 2),
+                "cpu_cores": psutil.cpu_count(logical=True),
+            }
+            requirements = {"ram_gb": required_ram or None, "storage_gb": required_storage or None,
+                            "cpu_cores": required_cores or None}
+            assessment = assess_requirements(requirements, device)
+            st.metric("Declared requirement match", assessment["status"].replace("_", " ").title(),
+                      f'{assessment["score"]}% of known checks passed' if assessment["score"] is not None else "No comparable data")
+            st.dataframe(pd.DataFrame(assessment["checks"]), use_container_width=True, hide_index=True)
+            st.caption(assessment["disclaimer"])
 
     elif page == "Device Compare":
         st.title("Device Comparison")
