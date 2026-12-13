@@ -122,6 +122,8 @@ The local dashboard uses native operating-system tools where available to list g
 - Cancellable browser CPU and WebGPU benchmarks with bounded execution deadlines.
 - Downloadable JSON browser benchmark report.
 - Local Python dashboard for CPU/CUDA/DirectML benchmarks, system monitoring, a PyTorch inference demo and safe local model inference.
+- Extended Device Health telemetry for disk capacity/usage, battery level and charging state when the OS exposes them, plus system uptime.
+- Session-only CPU/RAM/disk monitoring samples with a lightweight trend chart; samples are not written to disk or uploaded.
 - Device Health Center with live CPU/RAM pressure guidance; Workload Readiness Advisor; AI model-weight memory estimator; software requirement checker; and manual two-device RAM/core comparison.
 - Local benchmark history capped at 100 records, stored under the user's home directory and exportable as JSON.
 - Best-effort graphics-adapter inventory across Windows, Linux and macOS, with per-adapter evidence source.
@@ -176,7 +178,8 @@ cace doctor
 To install without optional PDF report support, use `pipx install .`. To update after pulling new source changes, run `pipx reinstall cace-compute` from the repository folder.
 
 ## Device intelligence limitations
-- Health status is based on live CPU/RAM utilization only; it is not a hardware fault diagnosis and does not currently claim battery, temperature, fan or SSD health when sensor data is unavailable.
+- Battery telemetry depends on OS support. Desktop systems may not expose a battery; remaining-time estimates may be unavailable even when charge level is reported. Disk capacity is not the same as SSD/HDD health or SMART status.
+- CPU/RAM pressure indicators are usage guidance, not hardware fault diagnosis. Battery and disk-capacity readings are best-effort OS telemetry; CACE does not claim SSD SMART health, battery wear, temperature or fan health without a supported sensor source.
 - Software and workload checks are transparent heuristics, not vendor-certified compatibility checks.
 - AI model memory estimates cover weights plus a 25% planning margin only; KV cache, runtime overhead, OS use and exact engine requirements vary.
 - Device comparison uses user-entered RAM and logical-core counts only; it is not a performance ranking.
