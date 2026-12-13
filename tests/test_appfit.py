@@ -65,7 +65,8 @@ def test_binary_manifest_parser_reads_package_sdk_and_permissions():
         ext = struct.pack("<IIHHHHHH", 0xffffffff, name_index, 20, 20, len(attrs), 0, 0, 0)
         body = b""
         for attr_name, raw_value, typed_value in attrs:
-            body += struct.pack("<IIIHBBI", 0xffffffff, attr_name, raw_value, 8, 0, 0x03, typed_value)
+            value_type = 0x10 if raw_value == 0xffffffff else 0x03
+            body += struct.pack("<IIIHBBI", 0xffffffff, attr_name, raw_value, 8, 0, value_type, typed_value)
         size = 16 + len(ext) + len(body)
         return struct.pack("<HHI", 0x0102, 16, size) + struct.pack("<II", 0xffffffff, 0xffffffff) + ext + body
     chunks = [element(0, [(1, 2, 2)]),
