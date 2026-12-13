@@ -270,7 +270,7 @@ def main():
                             z.metric("Manifest", "Readable" if result["manifest_readable"] else "Binary / unsupported")
                             if result["permissions"]:
                                 st.subheader("Permission transparency")
-                                st.dataframe(pd.DataFrame([{"Permission": p, "What it may access": next((note for note in result.get("permission_notes", []) if note.lower() in p.lower()), "Additional permission; review publisher documentation")} for p in result["permissions"]]), use_container_width=True, hide_index=True)
+                                st.dataframe(pd.DataFrame([{"Permission": p, "What it may access": result.get("permission_notes", {}).get(p, "Additional permission; review publisher documentation")} for p in result["permissions"]]), use_container_width=True, hide_index=True)
                             else:
                                 st.info("No permissions were parsed. This is not proof that the app requests none.")
                             if not result["manifest_readable"]:
