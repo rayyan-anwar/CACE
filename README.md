@@ -10,6 +10,79 @@ CACE is a free, open-source, browser-first computing analysis platform with an o
 **Website:** https://rayyan-anwar.github.io/CACE/  
 **Created and maintained by:** [Rayyan Anwar](https://rayyan-anwar.github.io/Portfolio/) · [GitHub](https://github.com/rayyan-anwar) · [LinkedIn](https://www.linkedin.com/in/rayyananwar21/)
 
+## Ways to use CACE
+
+CACE provides three user-facing ways to run analysis. Choose the level of access that matches your needs:
+
+| Access method | Best for | What it can analyze |
+|---|---|---|
+| **Browser website** | Quick checks without installing Python | Browser-visible device capabilities, local CPU vector-add benchmark, optional WebGPU benchmark and downloadable JSON report |
+| **Python desktop dashboard** | Detailed local device diagnostics | Native hardware discovery, CPU/RAM monitoring, CPU benchmarks, optional CUDA/DirectML paths, workload readiness and local reports |
+| **pipx command-line interface** | Developers, support teams and automation | Hardware scan, readiness score, bottleneck and upgrade guidance, workload checks, bounded CPU benchmark, live monitoring and PDF report |
+
+All three paths are free. CACE is CPU-first; an NVIDIA GPU is not required for browser CPU checks, the desktop dashboard's CPU mode or the CLI.
+
+### 1. Analyze from the website
+
+1. Open the [CACE website](https://rayyan-anwar.github.io/CACE/) in a supported browser.
+2. Select **Analyze device** to inspect browser-visible capabilities.
+3. Choose a benchmark size and run the CPU benchmark. If WebGPU is supported, the website can also attempt its separate WebGPU test.
+4. Download the JSON report if you want to keep or share the result.
+
+**Browser privacy and limits:** The analysis and benchmark run locally in the browser. A normal website cannot read unrestricted operating-system hardware details, installed drivers, exact physical CPU topology, or all GPU telemetry. Results are therefore a browser-level assessment, not a full native hardware scan. Review a report before sharing it.
+
+### 2. Analyze with the Python desktop dashboard
+
+Use the portable release package for the simplest setup:
+
+1. Download the [CACE Portable ZIP](https://github.com/rayyan-anwar/CACE/releases/latest/download/CACE-portable-source.zip).
+2. Extract the ZIP to a folder you can write to.
+3. On Windows, double-click `start_cace.bat`. On macOS/Linux, open Terminal in the extracted folder and run `bash start_cace.sh`.
+4. On first launch, the script creates an isolated Python 3.11/3.12 environment and installs the CPU dashboard dependencies. Internet access is needed for this initial setup.
+5. Keep the terminal window open while using the dashboard. Close it to stop the local dashboard.
+
+This runs on the user's own computer. It is not a centrally hosted service and does not automatically upload device reports.
+
+### 3. Analyze with pipx (CLI)
+
+The CLI is intended for terminal users and automation. Python 3.11 or newer is required. Install pipx using its [official installation guide](https://pipx.pypa.io/stable/installation/), then clone and install CACE:
+
+```bash
+git clone https://github.com/rayyan-anwar/CACE.git
+cd CACE
+pipx install ".[pdf]"
+cace doctor
+```
+
+On Windows, if pipx is not installed, PowerShell can use:
+
+```powershell
+py -m pip install --user pipx
+py -m pipx ensurepath
+```
+
+Close and reopen PowerShell after `ensurepath`, then run the clone/install commands above from the CACE repository folder. On macOS, Homebrew users can install pipx with `brew install pipx`; on Linux, use the distribution package manager or the official pipx guide.
+
+Useful commands:
+
+```bash
+cace doctor
+cace scan
+cace score
+cace bottleneck
+cace upgrade
+cace workload list
+cace benchmark
+cace report --pdf
+cace watch
+```
+
+To install without optional PDF report support, use `pipx install .`. After pulling updated source code, run `pipx reinstall cace-compute` from the repository folder. The CLI is currently installed from the GitHub source; it is not being presented as a PyPI-published package.
+
+### Future option: website-connected local agent
+
+A lightweight, permission-based local agent could eventually let the website request deeper native diagnostics from a user's own computer. This is a **proposed future feature, not currently implemented**. It would require an explicit local installation, a secure localhost-only connection, clear per-scan consent, and reports that stay local unless the user chooses to export or share them. Until that feature is implemented and security-reviewed, use the desktop dashboard for native diagnostics.
+
 ## Download and use
 
 - **[Download CACE Portable ZIP (recommended for Windows)](https://github.com/rayyan-anwar/CACE/releases/latest/download/CACE-portable-source.zip)**. It is the primary ₹0 distribution package and includes the one-click launcher. [All release assets](https://github.com/rayyan-anwar/CACE/releases/latest) include checksums and the optional Windows Setup.exe. Current beta: [v0.3.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.3.0-beta).
@@ -164,7 +237,7 @@ NVIDIA CUDA testing is optional and is not required to use or release the CPU-fi
 - [ ] Consider hosted model/API integrations only after funding, privacy, security and usage-cost controls are ready.
 
 ## Run browser version locally
-No package installation is needed:
+No package installation is needed. This serves the static browser experience only; it does not provide native operating-system diagnostics:
 ```powershell
 py -m http.server 8000 -d web
 ```
