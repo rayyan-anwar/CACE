@@ -85,7 +85,7 @@ A lightweight, permission-based local agent could eventually let the website req
 
 ## Download and use
 
-- **[Download CACE Portable ZIP (recommended for Windows)](https://github.com/rayyan-anwar/CACE/releases/latest/download/CACE-portable-source.zip)**. It is the primary ₹0 distribution package and includes the one-click launcher. [All release assets](https://github.com/rayyan-anwar/CACE/releases/latest) include checksums and the optional Windows Setup.exe. Current beta: [v0.3.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.3.0-beta).
+- **[Download CACE Portable ZIP (recommended for Windows)](https://github.com/rayyan-anwar/CACE/releases/latest/download/CACE-portable-source.zip)**. It is the primary ₹0 distribution package and includes the one-click launcher. [All release assets](https://github.com/rayyan-anwar/CACE/releases/latest) include checksums and the optional Windows Setup.exe. Current published beta: [v0.3.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.3.0-beta). AppFit is merged into `main`; the next release will include it after release validation.
 - [Browse source code](https://github.com/rayyan-anwar/CACE) or [download the repository ZIP](https://github.com/rayyan-anwar/CACE/archive/refs/heads/main.zip).
 - [Previous CACE v0.1.0-beta release](https://github.com/rayyan-anwar/CACE/releases/tag/v0.1.0-beta) is the CPU-first baseline and predates DirectML. **CACE v1.0.0 has not been officially released.**
 
@@ -114,7 +114,14 @@ The portable release ZIP includes `start_cace.bat`. The one-click launcher is lo
 
 The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`. On Windows, DirectML availability is verified with a real device allocation through torch-directml; AMD/Intel adapters are never mislabeled as CUDA. CPU workloads remain the fallback.
 
-### AppFit: pre-installation inspection (local dashboard)\n- Inspect APK ZIP contents, supported native ABI folders, and readable text-XML Android manifests for declared permissions and SDK metadata. Most production APKs use binary Android XML; in that case CACE explicitly reports that detailed manifest parsing is unavailable.\n- Inspect Windows PE executable headers for x86/x64/ARM64 architecture without running the installer. This does not inspect MSI packages, embedded installer actions, signatures, runtime dependencies or permissions.\n- Compare publisher-supplied RAM, free-storage and CPU-core requirements against the current device. Unknown requirements stay unknown; a passing result is not a smooth-performance or safety guarantee.\n- Uploaded packages are processed locally in the dashboard's temporary file and are not executed or automatically uploaded to a remote service.\n\n## Available now
+### AppFit: pre-installation inspection (local dashboard)
+
+- **Android APK:** Inspect APK archive metadata, native ABI folders, package name, minimum/target SDK values and declared permissions when the manifest structures are supported. Text XML and supported binary Android XML are parsed locally. Unsupported or malformed manifest fields remain unknown and are shown as unreadable, never as an empty permission list.
+- **Windows EXE:** Read PE headers to identify x86, x64 or ARM64 architecture without executing the file. This is not a full installer analysis: MSI, embedded actions, signatures, runtime dependencies and all vendor requirements are not inferred.
+- **Compatibility:** Compare requirements explicitly supplied by the publisher (RAM, free storage and logical CPU cores) with available device facts. Missing requirements remain unknown. A passing comparison is not a guarantee of smooth performance or application safety.
+- **Privacy:** Package files are inspected locally in temporary storage, are not executed and are not automatically uploaded to a remote service.
+
+## Available now
 - Responsive desktop, tablet and mobile website.
 - Browser capability profile and local CPU benchmark.
 - Optional WebGPU vector-add benchmark.
