@@ -62,7 +62,7 @@ def test_binary_manifest_parser_reads_package_sdk_and_permissions():
     string_pool += struct.pack("<5I", len(strings), 0, 0x100, string_data_start, 0)
     string_pool += struct.pack("<" + "I" * len(offsets), *offsets) + encoded
     def element(name_index, attrs):
-        ext = struct.pack("<IIHHHH", 0xffffffff, name_index, 20, 20, len(attrs), 0)
+        ext = struct.pack("<IIHHHHHH", 0xffffffff, name_index, 20, 20, len(attrs), 0, 0, 0)
         body = b""
         for attr_name, raw_value, typed_value in attrs:
             body += struct.pack("<IIIHBBI", 0xffffffff, attr_name, raw_value, 8, 0, 0x03, typed_value)
