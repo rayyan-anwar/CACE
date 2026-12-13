@@ -79,3 +79,19 @@ def test_binary_manifest_parser_reads_package_sdk_and_permissions():
     assert result["min_sdk"] == "23"
     assert result["target_sdk"] == "35"
     assert result["permissions"] == ["android.permission.CAMERA"]
+
+def test_apk_rejects_oversized_manifest_without_expanding_it(tmp_path):
+    path = tmp_path / "large-manifest.apk"
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("AndroidManifest.xml", b"x" * (8 * 1024 * 1024 + 1))
+    with pytest.raises(ValueError, match="8 MiB inspection limit"):
+        inspect_apk(path)
+
+
+def test_apk_rejects_duplicate_manifests(tmp_path):
+    path = tmp_path / "duplicate-manifest.apk"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+    with pytest.raises(ValueError, match="duplicate"):
+        inspect_apk(path)
