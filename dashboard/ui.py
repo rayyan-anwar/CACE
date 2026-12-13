@@ -246,7 +246,7 @@ def main():
         st.caption("Local inspection only. CACE never executes uploaded installers or sends packages to a server.")
         inspect_tab, compare_tab = st.tabs(["Package inspector", "Device compatibility"])
         with inspect_tab:
-            uploaded = st.file_uploader("Drop an Android APK or Windows EXE", type=["apk", "exe"], help="Maximum 100 MB. MSI and other formats are not supported yet.")
+            uploaded = st.file_uploader("Drop an Android APK or Windows EXE", type=["apk", "exe"], help="Maximum 100 MB. APK binary/text manifests and Windows PE headers are inspected locally. MSI is not supported yet.")
             if uploaded:
                 suffix = Path(uploaded.name).suffix.lower()
                 if uploaded.size > 100 * 1024 * 1024:
@@ -267,14 +267,14 @@ def main():
                             x, y, z = st.columns(3)
                             x.metric("Minimum Android SDK", result.get("min_sdk") or "Unknown")
                             y.metric("Target Android SDK", result.get("target_sdk") or "Unknown")
-                            z.metric("Manifest", "Readable" if result["manifest_readable"] else "Binary / unsupported")
+                            z.metric("Manifest", "Decoded" if result["manifest_readable"] else "Unreadable")
                             if result["permissions"]:
                                 st.subheader("Permission transparency")
                                 st.dataframe(pd.DataFrame([{"Permission": p, "What it may access": result.get("permission_notes", {}).get(p, "Additional permission; review publisher documentation")} for p in result["permissions"]]), use_container_width=True, hide_index=True)
                             else:
                                 st.info("No permissions were parsed. This is not proof that the app requests none.")
                             if not result["manifest_readable"]:
-                                st.warning("This APK uses binary Android XML. Detailed permission and SDK parsing is not yet available.")
+                                st.warning("CACE could not decode this manifest. Permission and SDK details remain unknown; this is not proof that the APK has no permissions.")
                         for note in result.get("notes", []):
                             st.caption(note)
                         st.download_button("Export inspection report", json.dumps(result, indent=2), file_name=f"{Path(uploaded.name).stem}-appfit.json", mime="application/json")
@@ -284,7 +284,7 @@ def main():
                 st.info("Choose a package to inspect. Supported now: Android APK and Windows EXE.")
         with compare_tab:
             st.subheader("Will it meet the declared requirements?")
-            st.caption("Use requirements from the application's official publisher. Leave unknown values at zero.")
+            st.caption("Use requirements from the official publisher and the target device. Leave unknown values at zero. Android SDK compatibility is based on declared APK metadata, not this PC.")
             left, middle, right = st.columns(3)
             required_ram = left.number_input("Required RAM (GB)", min_value=0.0, value=0.0, step=0.5)
             required_storage = middle.number_input("Required free storage (GB)", min_value=0.0, value=0.0, step=0.5)
