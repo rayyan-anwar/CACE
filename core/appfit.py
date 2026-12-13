@@ -58,7 +58,7 @@ def inspect_pe(path: str | os.PathLike) -> dict:
     if len(data) < 64 or data[:2] != b"MZ":
         raise ValueError("Not a valid Windows PE executable (MZ header missing).")
     offset = struct.unpack_from("<I", data, 0x3C)[0]
-    if offset + 6 > len(data) or data[offset:offset + 4] != b"PE\\0\\0":
+    if offset + 6 > len(data) or data[offset:offset + 4] != b"PE\\x00\\x00":
         raise ValueError("Invalid or truncated PE header.")
     machine = struct.unpack_from("<H", data, offset + 4)[0]
     return {"format": "Windows PE executable", "file_name": file_path.name,
