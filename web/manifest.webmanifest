@@ -1,0 +1,8 @@
+{
+  "id":"./","name":"CACE | Compute Analysis & Evaluation","short_name":"CACE",
+  "description":"Local-first device capability checks and CPU/WebGPU benchmarks.",
+  "start_url":"./","scope":"./","display":"standalone","orientation":"any",
+  "background_color":"#f1efe8","theme_color":"#f1efe8",
+  "categories":["utilities","productivity","education"],
+  "icons":[{"src":"./pwa-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
