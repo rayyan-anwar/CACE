@@ -12,6 +12,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.ralpha.cace.ios
         PRODUCT_NAME: CACE
+        MARKETING_VERSION: 0.5.0
+        CURRENT_PROJECT_VERSION: 5
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
