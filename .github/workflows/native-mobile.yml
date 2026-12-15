@@ -34,6 +34,13 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Build and test Android client
         run: gradle -p native/android :app:assembleDebug :app:testDebugUnitTest
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CACE-Android-debug
+          path: native/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
 
   ios:
     name: iOS simulator build
@@ -47,4 +54,14 @@ jobs:
         run: xcodegen generate
       - name: Build for iOS Simulator
         working-directory: native/ios
-        run: xcodebuild -project CACEiOS.xcodeproj -scheme CACEiOS -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project CACEiOS.xcodeproj -scheme CACEiOS -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
+      - name: Package iOS Simulator app
+        working-directory: native/ios
+        run: ditto -c -k --sequesterRsrc --keepParent build/DerivedData/Build/Products/Debug-iphonesimulator/CACE.app CACE-iOS-Simulator.zip
+      - name: Upload iOS Simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: CACE-iOS-Simulator
+          path: native/ios/CACE-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 14
