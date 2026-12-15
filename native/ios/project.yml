@@ -1,0 +1,19 @@
+name: CACEiOS
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  CACEiOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.ralpha.cace.ios
+        PRODUCT_NAME: CACE
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: CACE
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES

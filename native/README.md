@@ -1,0 +1,42 @@
+# CACE native mobile clients
+
+Copyright (c) 2026 Rayyan Anwar.
+
+These are native starter clients, separate from the installable PWA.
+
+## Android
+
+- Project: `native/android`
+- Kotlin + Jetpack Compose; min Android 8.0 (API 26), target API 35.
+- Device snapshot: model, Android version, logical CPU count, memory, app-accessible storage and battery when available.
+- CPU benchmark: bounded local square-root workload.
+- APK Inspector: user-selected APK metadata and declared permissions only. It never installs or executes the selected APK.
+- No runtime permissions, analytics SDK, account, or upload endpoint is included.
+
+Build with JDK 17, Android SDK platform 35 and Gradle 8.9:
+
+```sh
+gradle -p native/android :app:assembleDebug :app:testDebugUnitTest
+```
+
+## iOS / iPadOS
+
+- Project specification: `native/ios/project.yml` (XcodeGen).
+- SwiftUI app targeting iOS 16+ and iPadOS.
+- Device snapshot uses public ProcessInfo, UIDevice and FileManager APIs.
+- CPU benchmark is local and bounded; reports use the native share sheet.
+- iOS sandbox rules prevent unrestricted inspection of other apps or detailed hardware counters.
+
+Generate and build with Xcode and XcodeGen:
+
+```sh
+cd native/ios
+xcodegen generate
+xcodebuild -project CACEiOS.xcodeproj -scheme CACEiOS -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
+
+## Limits and validation
+
+These first native clients are a functional baseline, not feature parity with the desktop Python application. The Android APK inspector reports only manifest metadata exposed by Android's package parser; it is not a malware scanner or safety verdict. iOS reports only information Apple makes available to ordinary apps.
+
+CI builds are not a substitute for installation and validation on physical devices. Record real-device model, OS version, test date and outcomes before describing a platform as fully validated. Do not upload diagnostic data automatically.

@@ -2,31 +2,38 @@
 
 Copyright (c) 2026 Rayyan Anwar.
 
-## Available now
+## Available clients
 
-| Platform | Browser/PWA access | Native local diagnostics |
-|---|---|---|
-| Windows | Responsive website and installable PWA | Python dashboard, CLI, AppFit EXE inspection |
-| macOS | Responsive website and installable PWA | Python dashboard and CLI; physical-device validation pending |
-| Linux | Responsive website and installable PWA | Python dashboard and CLI; distribution validation pending |
-| Android | Responsive website and installable PWA where supported | Not implemented; APK inspection is currently performed by desktop AppFit |
-| iOS/iPadOS | Safari website and Add to Home Screen web app | Not implemented |
+| Platform | Web/PWA | Native client | Validation |
+|---|---|---|---|
+| Windows | Yes | Python desktop + CLI | CI; hardware validation is device-specific |
+| Linux | Yes | Python desktop + CLI | Source/package CI; distro validation pending |
+| macOS | Yes | Python desktop + CLI | Source/package CI; physical-device validation pending |
+| Android | Yes | Kotlin + Jetpack Compose starter | CI build/test required; physical-device validation pending |
+| iOS/iPadOS | Yes | SwiftUI starter | Xcode simulator build required; physical-device validation pending |
+
+## Native mobile capabilities
+
+### Android
+- Device model, OS/API, logical CPU count, RAM, app-accessible storage and battery where available.
+- Bounded CPU workload benchmark.
+- User-selected APK manifest metadata: package/version, min/target SDK and requested permissions.
+- APK inspection never installs or executes a selected package.
+- No runtime permission, account, analytics SDK, or automatic upload.
+
+### iOS/iPadOS
+- Public-API device and OS summary, logical CPU count, physical memory, filesystem capacity and battery when available.
+- Bounded local CPU workload and shareable text report.
+- iOS sandboxing prevents unrestricted installed-app inventory, arbitrary app inspection, thermal sensor access and low-level hardware counters.
 
 ## PWA behavior and limits
 
-- The app shell is cached for repeat visits. The first load requires network access.
-- Offline mode serves the cached application shell. Device checks and benchmarks still depend on browser APIs available on that device.
-- A browser/PWA cannot inspect arbitrary installed applications, unrestricted CPU/GPU topology, drivers, thermal sensors, or native package state.
-- WebGPU is optional and depends on browser, operating system, driver and secure context.
-- Reports remain local unless a user manually exports or shares them.
-
-## Native application roadmap
-
-1. **Android:** Native Kotlin app, permission-minimal device inventory, supported Android system telemetry, local benchmark runner, APK metadata inspection and export. No silent package execution or upload.
-2. **iOS/iPadOS:** Swift/SwiftUI app using Apple-public APIs, on-device benchmarks and transparent capability reporting. iOS sandboxing prevents unrestricted inspection of other apps and hardware internals.
-3. **Desktop packaging:** Signed/notarized installers for Windows, macOS and supported Linux distributions, followed by clean-machine installation tests.
-4. **Parity:** Shared report schema and benchmark definitions across clients, with platform-specific capability flags and explicit unknown states.
+- First visit and installation require network access; the local app shell is cached for repeat visits.
+- Device checks and benchmarks depend on browser APIs available on that device.
+- Browser/PWA clients cannot inspect arbitrary installed applications, unrestricted CPU/GPU topology, drivers or native package state.
+- WebGPU is optional and depends on browser, OS, driver and secure context.
+- Reports remain local unless the user explicitly shares or exports them.
 
 ## Release gates
 
-Native apps are not complete until they build in platform CI, pass automated tests, install on physical devices, and complete a documented validation record. Android requires Android SDK/emulator and physical-device checks. iOS builds require macOS/Xcode; App Store distribution additionally requires Apple's signing and developer account processes. Do not claim native support based only on the PWA.
+A platform is not fully validated until CI builds pass, the app installs on physical hardware, representative tests are recorded, and privacy behavior is reviewed. iOS App Store distribution requires Apple signing and account processes. Do not claim native parity with the desktop Python application based only on a successful build.
