@@ -9,8 +9,8 @@ Copyright (c) 2026 Rayyan Anwar.
 | Windows | Yes | Python desktop + CLI | CI; hardware validation is device-specific |
 | Linux | Yes | Python desktop + CLI | Source/package CI; distro validation pending |
 | macOS | Yes | Python desktop + CLI | Source/package CI; physical-device validation pending |
-| Android | Yes | Kotlin + Jetpack Compose starter | CI build/test required; physical-device validation pending |
-| iOS/iPadOS | Yes | SwiftUI starter | Xcode simulator build required; physical-device validation pending |
+| Android | Yes | Kotlin + Jetpack Compose client | Android build and unit tests passed in CI; physical-device validation pending |
+| iOS/iPadOS | Yes | SwiftUI client | iOS Simulator build passed in CI; physical-device validation pending |
 
 ## Native mobile capabilities
 
@@ -36,4 +36,4 @@ Copyright (c) 2026 Rayyan Anwar.
 
 ## Release gates
 
-A platform is not fully validated until CI builds pass, the app installs on physical hardware, representative tests are recorded, and privacy behavior is reviewed. iOS App Store distribution requires Apple signing and account processes. Do not claim native parity with the desktop Python application based only on a successful build.
+CI build and unit-test checks passed for the native Android and iOS clients on 2026-12-15. Android debug APK and iOS Simulator app ZIP are uploaded as short-lived CI artifacts (14-day retention) on successful main-branch builds. These artifacts are for engineering validation, not store-ready releases. A platform is not fully validated until the app installs on physical hardware, representative tests are recorded, and privacy behavior is reviewed. iOS App Store distribution requires Apple signing and account processes. Do not claim native parity with the desktop Python application based only on a successful build.
