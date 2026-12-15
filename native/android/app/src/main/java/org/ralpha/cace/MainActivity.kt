@@ -26,7 +26,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -50,22 +52,23 @@ private fun CaceHome() {
         if (uri == null) return@rememberLauncherForActivityResult
         busy = true
         message = "Inspecting APK metadata…"
-        androidx.lifecycle.LifecycleOwner::class // keep this screen independent of a custom lifecycle scope
         val resolver = context.contentResolver
-        kotlinx.coroutines.CoroutineScope(Dispatchers.IO).let { scope ->
-            scope.launch {
-                val result = runCatching {
-                    val file = File.createTempFile("cace-apk-", ".apk", context.cacheDir)
-                    resolver.openInputStream(uri)?.use { input -> file.outputStream().use(input::copyTo) }
-                        ?: error("The selected file could not be opened.")
-                    try { ApkInspector.inspect(context, file) ?: error("Android could not read this APK manifest.") }
-                    finally { file.delete() }
+        CoroutineScope(Dispatchers.IO).launch {
+            val result = runCatching {
+                val file = File.createTempFile("cace-apk-", ".apk", context.cacheDir)
+                try {
+                    resolver.openInputStream(uri)?.use { input ->
+                        file.outputStream().use { output -> input.copyTo(output) }
+                    } ?: error("The selected file could not be opened.")
+                    ApkInspector.inspect(context, file) ?: error("Android could not read this APK manifest.")
+                } finally {
+                    file.delete()
                 }
-                withContext(Dispatchers.Main) {
-                    apkReport = result.getOrNull()
-                    message = result.exceptionOrNull()?.message ?: "APK metadata inspection complete."
-                    busy = false
-                }
+            }
+            withContext(Dispatchers.Main) {
+                apkReport = result.getOrNull()
+                message = result.exceptionOrNull()?.message ?: "APK metadata inspection complete."
+                busy = false
             }
         }
     }
@@ -94,9 +97,13 @@ private fun CaceHome() {
                 Text(benchmark?.let { "${it.operationsPerSecond} operations/s • ${it.elapsedMs} ms • checksum ${"%.2f".format(it.checksum)}" } ?: "Run a bounded local CPU workload. Results vary by device temperature and background activity.")
                 Button(enabled = !busy, onClick = {
                     busy = true
-                    kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+                    CoroutineScope(Dispatchers.IO).launch {
                         val result = runCatching { CpuBenchmark.run() }
-                        withContext(Dispatchers.Main) { benchmark = result.getOrNull(); message = result.exceptionOrNull()?.message ?: "Benchmark complete."; busy = false }
+                        withContext(Dispatchers.Main) {
+                            benchmark = result.getOrNull()
+                            message = result.exceptionOrNull()?.message ?: "Benchmark complete."
+                            busy = false
+                        }
                     }
                 }) { Text(if (busy) "Working…" else "Run CPU benchmark") }
             }
@@ -117,7 +124,9 @@ private fun CaceHome() {
                     apkReport?.let { appendLine().appendLine(it.asReport()) }
                 }
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, "CACE Android report"); putExtra(Intent.EXTRA_TEXT, report)
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "CACE Android report")
+                    putExtra(Intent.EXTRA_TEXT, report)
                 }, "Share CACE report"))
             }) { Text("Share report") }
         }
