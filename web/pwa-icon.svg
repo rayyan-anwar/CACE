@@ -1,0 +1,6 @@
+<!-- Copyright (c) 2026 Rayyan Anwar -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#172b3a"/>
+<circle cx="256" cy="256" r="174" fill="none" stroke="#8fd3c7" stroke-width="20"/>
+<path d="M176 365V147h112c66 0 105 35 105 91 0 42-23 70-62 82l72 45h-94l-62-41h-1v41zm70-103h39c26 0 39-8 39-25s-13-25-39-25h-39z" fill="#f1efe8"/>
+</svg>

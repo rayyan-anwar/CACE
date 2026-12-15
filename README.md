@@ -275,3 +275,16 @@ CACE is created and maintained by **Rayyan Anwar**. For project updates, collabo
 ## Free and open-source policy
 
 CACE is free to use and open source. There are no paid plans, subscriptions, checkout flows, payment collection or licence activation. The project is distributed under the MIT License. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md).
+
+
+## Install CACE on desktop and mobile
+
+The browser experience is packaged as an installable Progressive Web App (PWA). It can be installed from supported browsers on Windows, macOS, Linux, Android and iOS/iPadOS:
+
+- **Android:** Open the CACE website in Chrome or another supported browser, then use the browser's **Install app** or **Add to Home screen** command.
+- **iPhone/iPad:** Open the CACE website in Safari, tap **Share**, then choose **Add to Home Screen**. iOS controls the installation flow.
+- **Windows/macOS/Linux:** Use the install icon in a supported desktop browser's address bar or browser menu.
+
+The PWA caches its local application shell for repeat visits and provides an offline fallback. The first visit and initial installation require an internet connection. Browser sandbox restrictions still apply: the PWA does not provide unrestricted native CPU/GPU telemetry, installed-app inventory, or native package inspection. The Python desktop dashboard remains the path for deeper local diagnostics on Windows, macOS and Linux. Android APK inspection is performed by the desktop AppFit tool; it is not a native Android scanner.
+
+**Native Android and iOS applications are not yet shipped.** The PWA is the cross-platform mobile-access milestone, not a claim that native applications or full mobile hardware diagnostics are complete. See [platform support and roadmap](docs/platform-support.md).
