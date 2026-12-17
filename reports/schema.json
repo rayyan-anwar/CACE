@@ -3,37 +3,169 @@
   "$id": "https://github.com/rayyan-anwar/CACE/blob/main/reports/schema.json",
   "title": "CACE Device and Benchmark Report",
   "type": "object",
-  "required": ["schema", "schema_version", "generated_at", "platform", "device", "capabilities", "benchmarks", "limitations", "privacy"],
+  "required": [
+    "schema",
+    "schema_version",
+    "generated_at",
+    "platform",
+    "device",
+    "capabilities",
+    "benchmarks",
+    "limitations",
+    "privacy"
+  ],
   "properties": {
-    "schema": { "const": "cace.device-report" },
-    "schema_version": { "const": "1.2" },
-    "generated_at": { "type": "string", "format": "date-time" },
-    "source_revision": { "type": ["string", "null"], "maxLength": 64 },
+    "schema": {
+      "const": "cace.device-report"
+    },
+    "schema_version": {
+      "const": "1.2"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 64
+    },
     "platform": {
       "type": "object",
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
-        "name": { "enum": ["Windows", "Linux", "macOS", "Android", "iOS", "Web", "Unknown"] },
-        "version": { "type": ["string", "null"] },
-        "architecture": { "type": ["string", "null"] }
+        "name": {
+          "enum": [
+            "Windows",
+            "Linux",
+            "macOS",
+            "Android",
+            "iOS",
+            "Web",
+            "Unknown"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "architecture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       },
       "additionalProperties": false
     },
     "device": {
       "type": "object",
       "properties": {
-        "manufacturer": { "type": ["string", "null"] },
-        "model": { "type": ["string", "null"] },
-        "cpu_model": { "type": ["string", "null"] },
-        "logical_cores": { "type": ["integer", "null"], "minimum": 1 },
-        "physical_cores": { "type": ["integer", "null"], "minimum": 1 },
-        "ram_total_bytes": { "type": ["integer", "null"], "minimum": 0 },
-        "ram_available_bytes": { "type": ["integer", "null"], "minimum": 0 },
-        "storage_total_bytes": { "type": ["integer", "null"], "minimum": 0 },
-        "storage_available_bytes": { "type": ["integer", "null"], "minimum": 0 },
-        "gpu_name": { "type": ["string", "null"] },
-        "gpu_vendor": { "type": ["string", "null"] },
-        "gpu_backend": { "type": ["string", "null"] }
+        "manufacturer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cpu_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logical_cores": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "physical_cores": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "ram_total_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "ram_available_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "storage_total_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "storage_available_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "gpu_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gpu_vendor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gpu_backend": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device_memory_gb_estimate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Browser-provided approximate memory bucket; not exact physical RAM."
+        },
+        "gpu_vram_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "driver_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       },
       "additionalProperties": false
     },
@@ -41,12 +173,39 @@
       "type": "object",
       "description": "Use true/false only when checked; use null when the platform cannot determine the capability.",
       "properties": {
-        "cpu_benchmark": { "type": "boolean" },
-        "gpu_benchmark": { "type": ["boolean", "null"] },
-        "cuda": { "type": ["boolean", "null"] },
-        "directml": { "type": ["boolean", "null"] },
-        "apk_metadata_inspection": { "type": ["boolean", "null"] },
-        "thermal_data": { "type": ["boolean", "null"] }
+        "cpu_benchmark": {
+          "type": "boolean"
+        },
+        "gpu_benchmark": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cuda": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "directml": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "apk_metadata_inspection": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "thermal_data": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
       },
       "additionalProperties": true
     },
@@ -54,27 +213,77 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "status"],
+        "required": [
+          "name",
+          "status"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "status": { "enum": ["completed", "unsupported", "skipped", "failed"] },
-          "backend": { "type": ["string", "null"] },
-          "duration_ms": { "type": ["number", "null"], "minimum": 0 },
-          "throughput": { "type": ["number", "null"], "minimum": 0 },
-          "unit": { "type": ["string", "null"] },
-          "details": { "type": "object" }
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "unsupported",
+              "skipped",
+              "failed"
+            ]
+          },
+          "backend": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "throughput": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "details": {
+            "type": "object"
+          }
         },
         "additionalProperties": true
       }
     },
-    "limitations": { "type": "array", "items": { "type": "string" } },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "privacy": {
       "type": "object",
-      "required": ["local_only", "uploaded"],
+      "required": [
+        "local_only",
+        "uploaded"
+      ],
       "properties": {
-        "local_only": { "type": "boolean" },
-        "uploaded": { "const": false },
-        "redacted": { "type": "boolean" }
+        "local_only": {
+          "type": "boolean"
+        },
+        "uploaded": {
+          "const": false
+        },
+        "redacted": {
+          "type": "boolean"
+        }
       },
       "additionalProperties": false
     }
