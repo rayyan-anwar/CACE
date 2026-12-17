@@ -1,13 +1,19 @@
 # Copyright (c) 2026 Rayyan Anwar
 """Explainable driver metadata checks. Does not install, update or download drivers."""
 from __future__ import annotations
+
 import re
 
+
 def _version(value: str) -> tuple[int, ...]:
-    parts = re.findall(r"\d+", value)
-    if not parts:
-        raise ValueError("Driver versions must contain at least one numeric component.")
-    return tuple(int(part) for part in parts)
+    if not isinstance(value, str) or not re.fullmatch(r"[vV]?\d+(?:\.\d+)*(?:[-+][A-Za-z0-9.-]+)?", value.strip()):
+        raise ValueError("Use a numeric dotted driver version, optionally with a suffix.")
+    normalized = value.strip().lstrip("vV").split("-", 1)[0].split("+", 1)[0]
+    parts = [int(part) for part in normalized.split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
 
 def assess_driver(installed: str | None, minimum: str | None = None,
                   expected_vendor: str | None = None, detected_vendor: str | None = None) -> dict:
@@ -15,6 +21,7 @@ def assess_driver(installed: str | None, minimum: str | None = None,
         status = "unknown"
         comparison = None
     elif minimum is None:
+        _version(installed)
         status = "version_detected"
         comparison = None
     else:
