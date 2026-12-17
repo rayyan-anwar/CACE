@@ -121,7 +121,7 @@ The local dashboard uses native operating-system tools where available to list g
 - **DriverFit** compares a driver version and vendor that the user enters with a declared minimum. It does not automatically install, update or certify drivers.
 - These are transparent requirement checks, not vendor-certified compatibility tests. Do not interpret a pass as a guarantee of performance or stability.
 
-### AppFit: pre-installation inspection (local dashboard)
+### Compatibility readiness tools\n\n- **GameFit** compares declared game requirements with detected device facts. It does not predict FPS or guarantee gameplay.\n- **ModelFit** estimates model weights plus a planning margin and optional KV-cache memory. Actual runtime requirements vary.\n- **DriverFit** compares manually supplied driver versions and vendors; it does not install or certify drivers.\n- **Portable reports:** use the `cace.device-report` schema 1.2 JSON contract across desktop and native clients.\n\n### AppFit: pre-installation inspection (local dashboard)
 
 - **Android APK:** Inspect APK archive metadata, native ABI folders, package name, minimum/target SDK values and declared permissions when the manifest structures are supported. Text XML and supported binary Android XML are parsed locally. Unsupported or malformed manifest fields remain unknown and are shown as unreadable, never as an empty permission list.
 - **Windows EXE:** Read PE headers to identify x86, x64 or ARM64 architecture without executing the file. This is not a full installer analysis: MSI, embedded actions, signatures, runtime dependencies and all vendor requirements are not inferred.
