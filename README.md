@@ -114,6 +114,13 @@ The portable release ZIP includes `start_cace.bat`. The one-click launcher is lo
 
 The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`. On Windows, DirectML availability is verified with a real device allocation through torch-directml; AMD/Intel adapters are never mislabeled as CUDA. CPU workloads remain the fallback.
 
+### GameFit, ModelFit and DriverFit
+
+- **GameFit** compares publisher/user-entered minimum RAM, free storage, logical CPU cores and GPU memory against locally observed values. Missing GPU telemetry remains unknown. It does not launch games or predict FPS.
+- **ModelFit** estimates model-weight memory with a 25% planning margin and an optional user-supplied KV-cache estimate. It does not download or load models and does not guarantee runtime compatibility.
+- **DriverFit** compares a driver version and vendor that the user enters with a declared minimum. It does not automatically install, update or certify drivers.
+- These are transparent requirement checks, not vendor-certified compatibility tests. Do not interpret a pass as a guarantee of performance or stability.
+
 ### AppFit: pre-installation inspection (local dashboard)
 
 - **Android APK:** Inspect APK archive metadata, native ABI folders, package name, minimum/target SDK values and declared permissions when the manifest structures are supported. Text XML and supported binary Android XML are parsed locally. Unsupported or malformed manifest fields remain unknown and are shown as unreadable, never as an empty permission list.
