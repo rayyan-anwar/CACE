@@ -37,3 +37,7 @@ Copyright (c) 2026 Rayyan Anwar.
 ## Release gates
 
 CI build and unit-test checks passed for the native Android and iOS clients on 2026-12-15. Android debug APK and iOS Simulator app ZIP are uploaded as short-lived CI artifacts (14-day retention) on successful main-branch builds. These artifacts are for engineering validation, not store-ready releases. A platform is not fully validated until the app installs on physical hardware, representative tests are recorded, and privacy behavior is reviewed. iOS App Store distribution requires Apple signing and account processes. Do not claim native parity with the desktop Python application based only on a successful build.
+
+## Validation record
+
+Use the [beta validation checklist](beta-validation-checklist.md) to record CI, clean-install, physical-device, privacy and tester-feedback evidence. A build passing CI alone is not a physical-device validation result.
