@@ -56,3 +56,85 @@ def export_report(data, directory="reports", hardware=None, redact=True):
     out = path / f"cace_report_{stamp}.json"
     out.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
     return out
+
+
+def export_device_report(data, directory="reports", hardware=None, benchmark_name="benchmark"):
+    """Export the portable cace.device-report schema 1.2 without host identifiers."""
+    from datetime import datetime, timezone
+
+    hardware = hardware or {}
+    system = platform.system()
+    platform_name = {"Windows": "Windows", "Linux": "Linux", "Darwin": "macOS"}.get(system, "Unknown")
+    adapters = hardware.get("gpu_adapters") or []
+    gpu_names = [item.get("name") for item in adapters if isinstance(item, dict) and item.get("name")]
+    gpu_name = hardware.get("gpu_name") or (", ".join(gpu_names) if gpu_names else None)
+    ram_gb = hardware.get("ram_total_gb")
+    vram_mb = hardware.get("vram_total_mb")
+    raw_results = data.get("results", []) if isinstance(data, dict) else []
+    benchmarks = []
+    backends = set()
+    for result in raw_results:
+        if not isinstance(result, dict):
+            continue
+        backend = str(result.get("backend") or "Unknown")
+        backends.add(backend.casefold())
+        metric = next((key for key in ("gflops", "million_elements_per_second", "operations_per_second")
+                       if isinstance(result.get(key), (int, float))), None)
+        details = {key: result[key] for key in (
+            "size", "repeats", "checksum", "best_seconds", "worst_seconds"
+        ) if key in result and isinstance(result[key], (str, int, float, bool, type(None)))}
+        seconds = result.get("seconds")
+        benchmarks.append({
+            "name": benchmark_name,
+            "status": "completed",
+            "backend": backend,
+            "duration_ms": round(float(seconds) * 1000, 3) if isinstance(seconds, (int, float)) and seconds >= 0 else None,
+            "throughput": result.get(metric) if metric else None,
+            "unit": metric or None,
+            "details": details,
+        })
+    has_gpu = any(token in backend for backend in backends for token in ("cuda", "gpu", "directml"))
+    capabilities = {
+        "cpu_benchmark": any("cpu" in backend for backend in backends),
+        "gpu_benchmark": has_gpu,
+        "cuda": hardware.get("cuda_available") if isinstance(hardware.get("cuda_available"), bool) else None,
+        "directml": hardware.get("directml_available") if isinstance(hardware.get("directml_available"), bool) else None,
+        "apk_metadata_inspection": None,
+        "thermal_data": None,
+    }
+    report = {
+        "schema": "cace.device-report",
+        "schema_version": "1.2",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source_revision": _source_revision(),
+        "platform": {
+            "name": platform_name,
+            "version": platform.release() or None,
+            "architecture": platform.machine() or None,
+        },
+        "device": {
+            "cpu_model": hardware.get("cpu_model"),
+            "logical_cores": hardware.get("logical_cores"),
+            "physical_cores": hardware.get("physical_cores"),
+            "ram_total_bytes": int(float(ram_gb) * 1024**3) if isinstance(ram_gb, (int, float)) and ram_gb >= 0 else None,
+            "gpu_name": gpu_name,
+            "gpu_vendor": hardware.get("gpu_vendor"),
+            "gpu_backend": hardware.get("backend"),
+        },
+        "capabilities": capabilities,
+        "benchmarks": benchmarks,
+        "limitations": [
+            "Measurements are local samples and are not sustained-performance certification.",
+            "Unavailable hardware fields remain null; no device identifiers or filesystem paths are exported.",
+            "CPU, CUDA and DirectML results are reported separately and should not be compared as identical execution environments.",
+        ],
+        "privacy": {"local_only": True, "uploaded": False, "redacted": True},
+    }
+    # Remove null device properties while preserving explicit unknown capability values.
+    report["device"] = {key: value for key, value in report["device"].items() if value is not None}
+    path = Path(directory)
+    path.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+    out = path / f"cace_device_report_{stamp}.json"
+    out.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
+    return out
