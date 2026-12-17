@@ -2,8 +2,21 @@
 """Conservative game readiness checks using declared requirements and observed device facts."""
 from __future__ import annotations
 
+import math
+from numbers import Real
+
+
+def _valid_nonnegative(value):
+    return value is None or (
+        isinstance(value, Real) and not isinstance(value, bool)
+        and math.isfinite(float(value)) and float(value) >= 0
+    )
+
+
 def assess_game(requirements: dict, device: dict) -> dict:
-    """Compare user/publisher-declared game requirements; never infer FPS or compatibility."""
+    """Compare declared requirements; never infer FPS or compatibility."""
+    if not isinstance(requirements, dict) or not isinstance(device, dict):
+        raise TypeError("requirements and device must be dictionaries")
     checks = []
     fields = (
         ("ram_gb", "minimum_ram_gb", "RAM"),
@@ -14,6 +27,8 @@ def assess_game(requirements: dict, device: dict) -> dict:
     for device_key, requirement_key, label in fields:
         required = requirements.get(requirement_key)
         available = device.get(device_key)
+        if not _valid_nonnegative(required) or not _valid_nonnegative(available):
+            raise ValueError(f"{label} values must be finite, non-negative numbers or unknown.")
         status = "unknown" if required is None or available is None else (
             "pass" if float(available) >= float(required) else "insufficient"
         )
