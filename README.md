@@ -114,6 +114,9 @@ The portable release ZIP includes `start_cace.bat`. The one-click launcher is lo
 
 The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`. On Windows, DirectML availability is verified with a real device allocation through torch-directml; AMD/Intel adapters are never mislabeled as CUDA. CPU workloads remain the fallback.
 
+
+Release validation status and physical-device test matrix: [Beta validation checklist](docs/beta-validation-checklist.md).
+
 ### GameFit, ModelFit and DriverFit
 
 - **GameFit** compares publisher/user-entered minimum RAM, free storage, logical CPU cores and GPU memory against locally observed values. Missing GPU telemetry remains unknown. It does not launch games or predict FPS.
