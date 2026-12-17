@@ -1,6 +1,7 @@
 """Versioned, local-only CACE report export."""
 # Copyright (c) 2026 Rayyan Anwar
 import json
+import math
 import os
 import platform
 import subprocess
@@ -60,8 +61,6 @@ def export_report(data, directory="reports", hardware=None, redact=True):
 
 def export_device_report(data, directory="reports", hardware=None, benchmark_name="benchmark"):
     """Export the portable cace.device-report schema 1.2 without host identifiers."""
-    from datetime import datetime, timezone
-
     hardware = hardware or {}
     system = platform.system()
     platform_name = {"Windows": "Windows", "Linux": "Linux", "Darwin": "macOS"}.get(system, "Unknown")
@@ -72,6 +71,9 @@ def export_device_report(data, directory="reports", hardware=None, benchmark_nam
     vram_mb = hardware.get("vram_total_mb")
     raw_results = data.get("results", []) if isinstance(data, dict) else []
     benchmarks = []
+
+    def finite_number(value):
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
     backends = set()
     for result in raw_results:
         if not isinstance(result, dict):
@@ -79,7 +81,7 @@ def export_device_report(data, directory="reports", hardware=None, benchmark_nam
         backend = str(result.get("backend") or "Unknown")
         backends.add(backend.casefold())
         metric = next((key for key in ("gflops", "million_elements_per_second", "operations_per_second")
-                       if isinstance(result.get(key), (int, float))), None)
+                       if finite_number(result.get(key))), None)
         details = {key: result[key] for key in (
             "size", "repeats", "checksum", "best_seconds", "worst_seconds"
         ) if key in result and isinstance(result[key], (str, int, float, bool, type(None)))}
@@ -88,7 +90,7 @@ def export_device_report(data, directory="reports", hardware=None, benchmark_nam
             "name": benchmark_name,
             "status": "completed",
             "backend": backend,
-            "duration_ms": round(float(seconds) * 1000, 3) if isinstance(seconds, (int, float)) and seconds >= 0 else None,
+            "duration_ms": round(float(seconds) * 1000, 3) if finite_number(seconds) and seconds >= 0 else None,
             "throughput": result.get(metric) if metric else None,
             "unit": metric or None,
             "details": details,
@@ -116,7 +118,7 @@ def export_device_report(data, directory="reports", hardware=None, benchmark_nam
             "cpu_model": hardware.get("cpu_model"),
             "logical_cores": hardware.get("logical_cores"),
             "physical_cores": hardware.get("physical_cores"),
-            "ram_total_bytes": int(float(ram_gb) * 1024**3) if isinstance(ram_gb, (int, float)) and ram_gb >= 0 else None,
+            "ram_total_bytes": int(float(ram_gb) * 1024**3) if finite_number(ram_gb) and ram_gb >= 0 else None,
             "gpu_name": gpu_name,
             "gpu_vendor": hardware.get("gpu_vendor"),
             "gpu_backend": hardware.get("backend"),
