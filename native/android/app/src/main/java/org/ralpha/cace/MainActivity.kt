@@ -126,7 +126,7 @@ private fun CaceHome() {
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_SUBJECT, "CACE Android report")
-                    putExtra(Intent.EXTRA_TEXT, report)
+                    putExtra(Intent.EXTRA_TEXT, report + "\n\nPortable JSON report (schema 1.2):\n" + snapshot.asJson(benchmark))
                 }, "Share CACE report"))
             }) { Text("Share report") }
         }
