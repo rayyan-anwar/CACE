@@ -268,9 +268,9 @@ def main():
         context = st.number_input("Context tokens (optional KV estimate)", min_value=0, max_value=2_000_000, value=0, step=1024)
         kv_per_token = st.number_input("KV cache bytes per token (if known)", min_value=0, max_value=10_000_000, value=0, step=1024)
         available_ram = psutil.virtual_memory().available / 1024**3
-        available_vram = hw.vram_total_mb / 1024 if hw.vram_total_mb else None
+        detected_vram_capacity = hw.vram_total_mb / 1024 if hw.vram_total_mb else None
         result = estimate_model_fit(params, bits, available_ram_gb=available_ram,
-                                    available_vram_gb=available_vram,
+                                    available_vram_gb=detected_vram_capacity,
                                     context_tokens=context or None,
                                     kv_bytes_per_token=kv_per_token if context and kv_per_token else None)
         a, b, c = st.columns(3)
@@ -278,7 +278,7 @@ def main():
         b.metric("Planned memory", f'{result["planned_memory_gb"]} GB')
         c.metric("Available system RAM", f'{available_ram:.2f} GB')
         st.write("System RAM assessment:", result["ram_fit"])
-        st.write("GPU memory assessment:", result["vram_fit"])
+        st.write("Detected GPU VRAM capacity assessment:", result["vram_fit"])
         if result["kv_cache_estimate_gb"] is None:
             st.caption("KV cache is not included because per-token memory was not supplied.")
         for note in result["notes"]:
@@ -287,10 +287,10 @@ def main():
     elif page == "DriverFit":
         st.title("DriverFit | Driver Metadata Check")
         st.caption("Compare a driver version you provide with a declared minimum. CACE does not download or install drivers.")
-        vendor = st.selectbox("GPU vendor", ["Unknown", "NVIDIA", "AMD", "Intel", "Apple", "Other"])
+        vendor = st.selectbox("GPU vendor (enter the vendor shown by your OS)", ["Unknown", "NVIDIA", "AMD", "Intel", "Apple", "Other"])
         installed = st.text_input("Installed driver version", placeholder="Example: 31.0.15.4624")
         minimum = st.text_input("Required minimum version (optional)", placeholder="Example: 31.0.15.4000")
-        expected = st.selectbox("Expected vendor (optional)", ["Unknown", "NVIDIA", "AMD", "Intel", "Apple", "Other"])
+        expected = st.selectbox("Vendor required by software (optional)", ["Unknown", "NVIDIA", "AMD", "Intel", "Apple", "Other"])
         if st.button("Assess driver metadata"):
             result = assess_driver(installed.strip() or None, minimum.strip() or None,
                                    expected if expected != "Unknown" else None,
