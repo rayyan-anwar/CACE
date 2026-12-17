@@ -19,6 +19,9 @@ from core.workload_advisor import PROFILES as WORKLOAD_PROFILES, assess_workload
 from core.upgrade_advisor import analyze_bottlenecks, device_score, upgrade_recommendations
 from reports.health_pdf import build_health_pdf
 from core.appfit import inspect_apk, inspect_pe, assess_requirements
+from core.gamefit import assess_game
+from core.modelfit import estimate_model_fit
+from core.driverfit import assess_driver
 
 
 MIN_BENCHMARK_AVAILABLE_BYTES = 768 * 1024 * 1024
@@ -103,7 +106,7 @@ def main():
     st.sidebar.markdown("# ⚡ CACE")
     st.sidebar.caption("CPU-first compute workspace")
     st.sidebar.markdown('<div class="creator-credit">Created and maintained by<br><a href="https://rayyan-anwar.github.io/Portfolio/" target="_blank" rel="noopener noreferrer">Rayyan Anwar ↗</a></div>', unsafe_allow_html=True)
-    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "Software Checker", "AppFit", "Device Compare", "Device Intelligence", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
+    page = st.sidebar.radio("WORKSPACE", ["Overview", "Device Health", "Workload Advisor", "AI Model Estimator", "GameFit", "ModelFit", "DriverFit", "Software Checker", "AppFit", "Device Compare", "Device Intelligence", "Benchmark History", "Benchmarks", "AI Accelerator", "Monitoring", "Diagnostics", "Settings"])
     st.sidebar.markdown("---")
     st.sidebar.caption("Local processing · No cloud uploads")
     hw = cached_hardware_info()
@@ -222,6 +225,84 @@ def main():
             st.warning("This estimate exceeds the conservative system-RAM budget. Loading may fail or force heavy swapping.")
         st.info(estimate["caveat"])
         st.caption("This is not a model compatibility guarantee. KV cache, context length, runtime, OS use and GPU memory are not included.")
+
+    elif page == "GameFit":
+        st.title("GameFit | Game Requirement Checker")
+        st.caption("Compare declared game requirements with detected hardware. No game is launched and FPS is not predicted.")
+        with st.form("gamefit_requirements"):
+            st.subheader("Enter the game's minimum requirements")
+            g1, g2 = st.columns(2)
+            min_ram = g1.number_input("Minimum RAM (GB)", min_value=0.0, value=8.0, step=1.0)
+            min_storage = g2.number_input("Free storage required (GB)", min_value=0.0, value=20.0, step=5.0)
+            min_cores = g1.number_input("Minimum logical CPU cores", min_value=0, value=4, step=1)
+            min_vram = g2.number_input("Minimum GPU memory (GB)", min_value=0.0, value=0.0, step=1.0,
+                                       help="Set 0 when the publisher does not state a VRAM minimum.")
+            submitted = st.form_submit_button("Check game requirements")
+        if submitted:
+            result = assess_game(
+                {"minimum_ram_gb": min_ram or None, "storage_gb": min_storage or None,
+                 "minimum_logical_cores": min_cores or None,
+                 "minimum_gpu_vram_gb": min_vram or None},
+                {"ram_gb": hw.ram_total_gb,
+                 "storage_gb": psutil.disk_usage(str(Path.home())).free / 1024**3,
+                 "logical_cores": hw.logical_cores,
+                 "gpu_vram_gb": hw.vram_total_mb / 1024 if hw.vram_total_mb else None,
+                 "gpu_name": hw.gpu_name}
+            )
+            if result["status"] == "meets_declared_minimums":
+                st.success("Detected values meet all entered minimums.")
+            elif result["status"] == "below_minimum":
+                st.warning("At least one detected value is below the entered minimum.")
+            else:
+                st.info("More requirement or device information is needed.")
+            st.dataframe(pd.DataFrame(result["checks"]), use_container_width=True, hide_index=True)
+            for note in result["notes"]:
+                st.caption(note)
+
+    elif page == "ModelFit":
+        st.title("ModelFit | Local AI Model Readiness")
+        st.caption("Estimate memory needs before downloading or loading a model. No model is downloaded or executed.")
+        m1, m2 = st.columns(2)
+        params = m1.number_input("Model parameters (billions)", min_value=0.1, max_value=2000.0, value=7.0, step=0.5)
+        bits = m2.selectbox("Weight precision", [4, 8, 16, 32], index=0, format_func=lambda value: f"{value}-bit")
+        context = st.number_input("Context tokens (optional KV estimate)", min_value=0, max_value=2_000_000, value=0, step=1024)
+        kv_per_token = st.number_input("KV cache bytes per token (if known)", min_value=0, max_value=10_000_000, value=0, step=1024)
+        available_ram = psutil.virtual_memory().available / 1024**3
+        available_vram = hw.vram_total_mb / 1024 if hw.vram_total_mb else None
+        result = estimate_model_fit(params, bits, available_ram_gb=available_ram,
+                                    available_vram_gb=available_vram,
+                                    context_tokens=context or None,
+                                    kv_bytes_per_token=kv_per_token if context and kv_per_token else None)
+        a, b, c = st.columns(3)
+        a.metric("Weights", f'{result["weight_memory_gb"]} GB')
+        b.metric("Planned memory", f'{result["planned_memory_gb"]} GB')
+        c.metric("Available system RAM", f'{available_ram:.2f} GB')
+        st.write("System RAM assessment:", result["ram_fit"])
+        st.write("GPU memory assessment:", result["vram_fit"])
+        if result["kv_cache_estimate_gb"] is None:
+            st.caption("KV cache is not included because per-token memory was not supplied.")
+        for note in result["notes"]:
+            st.info(note)
+
+    elif page == "DriverFit":
+        st.title("DriverFit | Driver Metadata Check")
+        st.caption("Compare a driver version you provide with a declared minimum. CACE does not download or install drivers.")
+        vendor = st.selectbox("GPU vendor", ["Unknown", "NVIDIA", "AMD", "Intel", "Apple", "Other"])
+        installed = st.text_input("Installed driver version", placeholder="Example: 31.0.15.4624")
+        minimum = st.text_input("Required minimum version (optional)", placeholder="Example: 31.0.15.4000")
+        expected = st.selectbox("Expected vendor (optional)", ["Unknown", "NVIDIA", "AMD", "Intel", "Apple", "Other"])
+        if st.button("Assess driver metadata"):
+            result = assess_driver(installed.strip() or None, minimum.strip() or None,
+                                   expected if expected != "Unknown" else None,
+                                   vendor if vendor != "Unknown" else None)
+            if result["status"] in ("meets_declared_minimum", "version_detected"):
+                st.success(result["status"])
+            elif result["status"] == "unknown":
+                st.info("Driver version is unknown. Enter a version to compare.")
+            else:
+                st.warning(result["status"])
+            st.json(result)
+        st.caption("A version match is not a vendor certification or a guarantee of acceleration or stability.")
 
     elif page == "Software Checker":
         st.title("Software Compatibility Checker")
