@@ -27,7 +27,6 @@ gradle -p native/android :app:assembleDebug :app:testDebugUnitTest
 - Device snapshot uses public ProcessInfo, UIDevice and FileManager APIs.
 - CPU benchmark is local and bounded; reports use the native share sheet.
 - The share sheet includes a portable schema 1.2 JSON report; platform-unavailable telemetry is left unknown.
-- Exports a local JSON report using the shared `cace.device-report` schema 1.2 contract.
 - iOS sandbox rules prevent unrestricted inspection of other apps or detailed hardware counters.
 
 Generate and build with Xcode and XcodeGen:
