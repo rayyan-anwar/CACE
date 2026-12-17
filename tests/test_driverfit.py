@@ -19,3 +19,9 @@ def test_driverfit_vendor_mismatch_overrides_version():
 def test_driverfit_rejects_unparseable_version():
     with pytest.raises(ValueError):
         assess_driver("unknown", "1.0")
+
+def test_driverfit_treats_trailing_zero_components_as_equal():
+    assert assess_driver("31.0.0", "31.0")["status"] == "meets_declared_minimum"
+
+def test_driverfit_accepts_version_suffix_but_compares_numeric_release():
+    assert assess_driver("31.0.15.4624-beta", "31.0.15.4000")["status"] == "meets_declared_minimum"
