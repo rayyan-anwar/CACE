@@ -16,7 +16,7 @@ CACE provides three user-facing ways to run analysis. Choose the level of access
 
 | Access method | Best for | What it can analyze |
 |---|---|---|
-| **Browser website** | Quick checks without installing Python | Browser-visible device capabilities, local CPU vector-add benchmark, optional WebGPU benchmark and downloadable JSON report |
+| **Browser website** | Quick checks without installing Python | Browser-visible device capabilities, local CPU vector-add benchmark, optional WebGPU benchmark and downloadable JSON report using the shared CACE device-report schema 1.2 |
 | **Python desktop dashboard** | Detailed local device diagnostics | Native hardware discovery, CPU/RAM monitoring, CPU benchmarks, optional CUDA/DirectML paths, workload readiness and local reports |
 | **pipx command-line interface** | Developers, support teams and automation | Hardware scan, readiness score, bottleneck and upgrade guidance, workload checks, bounded CPU benchmark, live monitoring and PDF report |
 
