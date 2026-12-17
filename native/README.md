@@ -26,6 +26,7 @@ gradle -p native/android :app:assembleDebug :app:testDebugUnitTest
 - SwiftUI app targeting iOS 16+ and iPadOS.
 - Device snapshot uses public ProcessInfo, UIDevice and FileManager APIs.
 - CPU benchmark is local and bounded; reports use the native share sheet.
+- The share sheet includes a portable schema 1.2 JSON report; platform-unavailable telemetry is left unknown.
 - Exports a local JSON report using the shared `cace.device-report` schema 1.2 contract.
 - iOS sandbox rules prevent unrestricted inspection of other apps or detailed hardware counters.
 
@@ -39,6 +40,6 @@ xcodebuild -project CACEiOS.xcodeproj -scheme CACEiOS -sdk iphonesimulator -dest
 
 ## Limits and validation
 
-These first native clients are a functional baseline, not feature parity with the desktop Python application. Their device and benchmark exports now use the shared JSON report schema; native feature parity remains incomplete. The Android APK inspector reports only manifest metadata exposed by Android's package parser; it is not a malware scanner or safety verdict. iOS reports only information Apple makes available to ordinary apps.
+These first native clients are a functional baseline, not feature parity with the desktop Python application. Android and iOS report sharing includes the shared `cace.device-report` JSON schema 1.2 alongside a readable text report. Physical-device validation remains pending. The Android APK inspector reports only manifest metadata exposed by Android's package parser; it is not a malware scanner or safety verdict. iOS reports only information Apple makes available to ordinary apps.
 
 CI builds are not a substitute for installation and validation on physical devices. Record real-device model, OS version, test date and outcomes before describing a platform as fully validated. Do not upload diagnostic data automatically.
