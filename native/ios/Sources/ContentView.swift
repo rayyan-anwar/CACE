@@ -47,7 +47,7 @@ struct ContentView: View {
             }
             .navigationTitle("CACE")
             .sheet(isPresented: $showingShare) {
-                ShareSheet(items: [report.asText() + "\n\nCPU benchmark: " + benchmarkText])
+                ShareSheet(items: [report.asText() + "\n\nCPU benchmark: " + benchmarkText, report.asJSON(benchmarkText: benchmarkText)])
             }
         }
     }
@@ -61,6 +61,9 @@ struct DeviceReport {
     let storageFreeText: String
     let storageTotalText: String
     let batteryText: String
+    let physicalMemoryBytes: Int64
+    let storageFreeBytes: Int64?
+    let storageTotalBytes: Int64?
 
     static func collect() -> DeviceReport {
         let process = ProcessInfo.processInfo
@@ -76,8 +79,61 @@ struct DeviceReport {
             memoryText: ByteCountFormatter.string(fromByteCount: Int64(process.physicalMemory), countStyle: .memory),
             storageFreeText: free > 0 ? ByteCountFormatter.string(fromByteCount: free, countStyle: .file) : "Unavailable",
             storageTotalText: total > 0 ? ByteCountFormatter.string(fromByteCount: total, countStyle: .file) : "Unavailable",
-            batteryText: battery >= 0 ? "\(Int((battery * 100).rounded()))%" : "Unavailable"
+            batteryText: battery >= 0 ? "\(Int((battery * 100).rounded()))%" : "Unavailable",
+            physicalMemoryBytes: Int64(process.physicalMemory),
+            storageFreeBytes: free > 0 ? free : nil,
+            storageTotalBytes: total > 0 ? total : nil
         )
+    }
+
+    func asJSON(benchmarkText: String) -> String {
+        let parts = benchmarkText.components(separatedBy: " • ")
+        let rate = parts.first?.replacingOccurrences(of: " operations/s", with: "").trimmingCharacters(in: .whitespaces)
+        let elapsed = parts.count > 1 ? parts[1].replacingOccurrences(of: " ms", with: "").trimmingCharacters(in: .whitespaces) : nil
+        let checksum = parts.count > 2 ? parts[2].replacingOccurrences(of: "checksum ", with: "") : nil
+        let throughput = rate.flatMap { UInt64($0) }
+        let duration = elapsed.flatMap { Double($0) }
+        let didRun = throughput != nil && duration != nil
+        let benchmark: [String: Any] = [
+            "name": "bounded_cpu_sqrt",
+            "status": didRun ? "completed" : "skipped",
+            "backend": "CPU",
+            "duration_ms": duration as Any? ?? NSNull(),
+            "throughput": throughput as Any? ?? NSNull(),
+            "unit": "operations_per_second",
+            "details": ["iterations": 400000, "checksum": checksum as Any? ?? NSNull()]
+        ]
+        let formatter = ISO8601DateFormatter()
+        let payload: [String: Any] = [
+            "schema": "cace.device-report",
+            "schema_version": "1.2",
+            "generated_at": formatter.string(from: Date()),
+            "source_revision": NSNull(),
+            "platform": ["name": "iOS", "version": osVersion, "architecture": NSNull()] as [String: Any],
+            "device": [
+                "manufacturer": "Apple", "model": deviceModel, "logical_cores": logicalCores,
+                "ram_total_bytes": physicalMemoryBytes,
+                "storage_total_bytes": storageTotalBytes as Any? ?? NSNull(),
+                "storage_available_bytes": storageFreeBytes as Any? ?? NSNull(),
+                "ram_available_bytes": NSNull(), "physical_cores": NSNull(), "cpu_model": NSNull(),
+                "gpu_name": NSNull(), "gpu_vendor": NSNull(), "gpu_backend": NSNull()
+            ] as [String: Any],
+            "capabilities": [
+                "cpu_benchmark": true, "gpu_benchmark": NSNull(), "cuda": NSNull(),
+                "directml": NSNull(), "apk_metadata_inspection": NSNull(), "thermal_data": NSNull()
+            ] as [String: Any],
+            "benchmarks": didRun ? [benchmark] : [],
+            "limitations": [
+                "iOS public APIs do not expose detailed GPU, thermal or physical-core telemetry to ordinary apps.",
+                "The CPU benchmark is a short sample, not sustained performance certification."
+            ],
+            "privacy": ["local_only": true, "uploaded": false, "redacted": true]
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
+              let text = String(data: data, encoding: .utf8) else {
+            return "{\"error\":\"Unable to serialize CACE report\"}"
+        }
+        return text
     }
 
     func asText() -> String {
