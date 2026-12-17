@@ -18,7 +18,8 @@ CACE uses a portable JSON contract for device snapshots and benchmark measuremen
 
 ## Implementations
 
-- **Desktop Python:** `export_device_report()` writes schema 1.2 JSON for CPU, CUDA and DirectML benchmark results. The previous `cace.compatibility-report` 1.1 exporter remains available for backwards compatibility.
+- **Desktop Python:** `export_device_report()` writes schema 1.2 JSON for CPU, CUDA and DirectML benchmark results.
+- **Browser/PWA:** downloadable vector-add reports use the same schema. Browser-only memory is named `device_memory_gb_estimate` and is not presented as exact physical RAM. The previous `cace.compatibility-report` 1.1 exporter remains available for backwards compatibility.
 - **Android:** native share includes schema 1.2 JSON and a readable text report.
 - **iOS/iPadOS:** native share includes schema 1.2 JSON and a readable text report. Fields not exposed by public iOS APIs remain null or omitted.
 
