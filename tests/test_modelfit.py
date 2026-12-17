@@ -20,3 +20,9 @@ def test_modelfit_does_not_assume_unknown_vram():
 def test_modelfit_rejects_invalid_inputs(kwargs):
     with pytest.raises(ValueError):
         estimate_model_fit(**kwargs)
+
+def test_modelfit_rejects_nan_and_infinite_memory_inputs():
+    with pytest.raises(ValueError):
+        estimate_model_fit(float("nan"))
+    with pytest.raises(ValueError):
+        estimate_model_fit(7, available_ram_gb=float("inf"))
