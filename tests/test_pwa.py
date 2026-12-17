@@ -32,3 +32,12 @@ def test_pwa_registration_uses_secure_context():
     assert 'navigator.serviceWorker.register("./sw.js"' in script
     assert 'location.protocol==="https:"' in script
     assert 'beforeinstallprompt' in script
+
+def test_browser_report_uses_shared_schema_12_and_local_privacy_contract():
+    script=(WEB/"app.js").read_text(encoding="utf-8")
+    schema=json.loads((ROOT/"reports"/"schema.json").read_text(encoding="utf-8"))
+    assert 'schema:"cace.device-report"' in script
+    assert 'schema_version:"1.2"' in script
+    assert 'uploaded:false' in script
+    assert schema["properties"]["platform"]["properties"]["name"]["enum"].count("Web")==1
+    assert "device_memory_gb_estimate" in schema["properties"]["device"]["properties"]
