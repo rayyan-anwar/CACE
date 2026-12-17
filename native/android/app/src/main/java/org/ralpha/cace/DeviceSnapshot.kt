@@ -9,6 +9,9 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.StatFs
 import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.Instant
 
 data class DeviceSnapshot(
     val manufacturer: String,
@@ -35,6 +38,62 @@ data class DeviceSnapshot(
         Battery: ${batteryPercent?.let { "$it%" } ?: "Unavailable"}
         Collection: local device APIs; no upload
     """.trimIndent()
+
+    fun asJson(benchmark: BenchmarkResult?): String {
+        val device = JSONObject()
+            .put("manufacturer", manufacturer)
+            .put("model", model)
+            .put("logical_cores", cpuCores)
+            .put("ram_total_bytes", totalRamBytes)
+            .put("ram_available_bytes", availableRamBytes)
+            .put("storage_total_bytes", totalStorageBytes)
+            .put("storage_available_bytes", freeStorageBytes)
+            .put("cpu_model", JSONObject.NULL)
+            .put("physical_cores", JSONObject.NULL)
+            .put("gpu_name", JSONObject.NULL)
+            .put("gpu_vendor", JSONObject.NULL)
+            .put("gpu_backend", JSONObject.NULL)
+        val capabilities = JSONObject()
+            .put("cpu_benchmark", true)
+            .put("gpu_benchmark", JSONObject.NULL)
+            .put("cuda", JSONObject.NULL)
+            .put("directml", JSONObject.NULL)
+            .put("apk_metadata_inspection", true)
+            .put("thermal_data", JSONObject.NULL)
+        val benchmarkItems = JSONArray()
+        if (benchmark != null) {
+            benchmarkItems.put(JSONObject()
+                .put("name", "bounded_cpu_sqrt")
+                .put("status", "completed")
+                .put("backend", "CPU")
+                .put("duration_ms", benchmark.elapsedMs)
+                .put("throughput", benchmark.operationsPerSecond)
+                .put("unit", "operations_per_second")
+                .put("details", JSONObject()
+                    .put("iterations", benchmark.iterations)
+                    .put("checksum", benchmark.checksum)))
+        }
+        return JSONObject()
+            .put("schema", "cace.device-report")
+            .put("schema_version", "1.2")
+            .put("generated_at", Instant.now().toString())
+            .put("source_revision", JSONObject.NULL)
+            .put("platform", JSONObject()
+                .put("name", "Android")
+                .put("version", androidVersion)
+                .put("architecture", Build.SUPPORTED_ABIS.firstOrNull() ?: JSONObject.NULL))
+            .put("device", device)
+            .put("capabilities", capabilities)
+            .put("benchmarks", benchmarkItems)
+            .put("limitations", JSONArray()
+                .put("GPU and thermal telemetry are not collected by this client.")
+                .put("The CPU benchmark is a short sample, not sustained performance certification."))
+            .put("privacy", JSONObject()
+                .put("local_only", true)
+                .put("uploaded", false)
+                .put("redacted", true))
+            .toString(2)
+    }
 
     companion object {
         fun collect(context: Context): DeviceSnapshot {
