@@ -32,7 +32,7 @@ Copyright (c) 2026 Rayyan Anwar.
 - Device checks and benchmarks depend on browser APIs available on that device.
 - Browser/PWA clients cannot inspect arbitrary installed applications, unrestricted CPU/GPU topology, drivers or native package state.
 - WebGPU is optional and depends on browser, OS, driver and secure context.
-- Reports remain local unless the user explicitly shares or exports them.
+- Reports remain local unless the user explicitly shares or exports them. Browser JSON downloads use the shared `cace.device-report` schema 1.2; browser memory is labelled as an estimate, not exact physical RAM.
 
 ## Release gates
 
