@@ -18,7 +18,7 @@ def test_pwa_manifest_has_installable_app_metadata():
 
 def test_pwa_service_worker_caches_local_app_shell_only():
     worker=(WEB/"sw.js").read_text(encoding="utf-8")
-    assert 'const CACHE_NAME="cace-pwa-v1"' in worker
+    assert 'const CACHE_NAME="cace-pwa-v2"' in worker
     assert '"./index.html"' in worker
     assert 'request.method!=="GET"' in worker
     assert 'new URL(request.url).origin!==self.location.origin' in worker
