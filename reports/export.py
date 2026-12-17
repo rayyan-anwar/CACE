@@ -119,6 +119,8 @@ def export_device_report(data, directory="reports", hardware=None, benchmark_nam
             "logical_cores": hardware.get("logical_cores"),
             "physical_cores": hardware.get("physical_cores"),
             "ram_total_bytes": int(float(ram_gb) * 1024**3) if finite_number(ram_gb) and ram_gb >= 0 else None,
+            "gpu_vram_bytes": int(float(vram_mb) * 1024**2) if finite_number(vram_mb) and vram_mb >= 0 else None,
+            "driver_version": hardware.get("driver_version"),
             "gpu_name": gpu_name,
             "gpu_vendor": hardware.get("gpu_vendor"),
             "gpu_backend": hardware.get("backend"),
