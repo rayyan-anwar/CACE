@@ -9,8 +9,8 @@ Copyright (c) 2026 Rayyan Anwar.
 | Windows | Yes | Python desktop + CLI | CI; hardware validation is device-specific |
 | Linux | Yes | Python desktop + CLI | Source/package CI; distro validation pending |
 | macOS | Yes | Python desktop + CLI | Source/package CI; physical-device validation pending |
-| Android | Yes | Kotlin + Jetpack Compose client | Android build and unit tests passed in CI; physical-device validation pending |
-| iOS/iPadOS | Yes | SwiftUI client | iOS Simulator build passed in CI; physical-device validation pending |
+| Android | Yes | Kotlin + Jetpack Compose client | Android build and unit tests passed in CI on earlier validated commits; latest report serializer changes await CI; physical-device validation pending |
+| iOS/iPadOS | Yes | SwiftUI client | iOS Simulator build passed in CI on earlier validated commits; latest report serializer changes await CI; physical-device validation pending |
 
 ## Native mobile capabilities
 
@@ -23,7 +23,7 @@ Copyright (c) 2026 Rayyan Anwar.
 
 ### iOS/iPadOS
 - Public-API device and OS summary, logical CPU count, physical memory, filesystem capacity and battery when available.
-- Bounded local CPU workload and shareable text report.
+- Bounded local CPU workload and shareable text and schema 1.2 JSON reports.
 - iOS sandboxing prevents unrestricted installed-app inventory, arbitrary app inspection, thermal sensor access and low-level hardware counters.
 
 ## PWA behavior and limits
