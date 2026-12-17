@@ -22,10 +22,12 @@ Historical successful baseline:
 - Android debug APK/unit tests and iOS Simulator build: [workflow run 49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735) passed; artifacts were retained until 2026-12-31.
 - Browser/PWA deployment: [workflow run 49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337) passed.
 
-Latest main validation observed before this checklist update:
-- Commit `b55602b26d1a9f5a89a56561a8573a3e897ae33e`: Python test workflow [50066773838](https://github.com/rayyan-anwar/CACE/actions/runs/50066773838) was pending.
-- The same commit's cross-platform packaging workflow [50066773749](https://github.com/rayyan-anwar/CACE/actions/runs/50066773749) had Ubuntu passed while macOS remained queued.
-- These newer runs are not considered successful until every required job completes. Recheck GitHub Actions before publishing a beta release.
+Latest main validation rechecked on 2026-12-17:
+- Current main commit: `59288fe4932fdefe26077436d5e720041f74bc18`.
+- Python test workflow [50067482433](https://github.com/rayyan-anwar/CACE/actions/runs/50067482433) is still pending; GitHub has not exposed job results for this run. It is not counted as a pass.
+- Cross-platform source packaging workflow [50067482443](https://github.com/rayyan-anwar/CACE/actions/runs/50067482443): Ubuntu passed; macOS remains queued. The workflow is not green until macOS completes.
+- Earlier complete Python matrix [50035012366](https://github.com/rayyan-anwar/CACE/actions/runs/50035012366), package checks [50035012018](https://github.com/rayyan-anwar/CACE/actions/runs/50035012018), and native mobile build [49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735) remain historical successful evidence on their respective commits, not proof for current main.
+- Do not publish v0.5.0-beta until the current commit's required checks complete successfully and release artifacts are verified.
 
 ## Physical device checks
 For every test, record device make/model, OS version, app build/commit, date, tester, outcome and any issue. Do not upload private diagnostic reports without explicit consent.
