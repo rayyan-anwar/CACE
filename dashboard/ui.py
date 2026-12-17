@@ -12,7 +12,7 @@ from core.hardware import detect_hardware
 from monitoring.metrics import system_metrics, gpu_metrics
 from benchmark.runner import run_matmul, run_vector
 from ai_engine.accelerator import device_info, tensor_demo, load_safetensors_mlp, run_safetensors_demo
-from reports.export import export_report
+from reports.export import export_report, export_device_report
 from core.device_intelligence import SOFTWARE_PROFILES, assess_software, compare_devices, estimate_model_memory, health_status
 from reports.history import load_history, save_history
 from core.workload_advisor import PROFILES as WORKLOAD_PROFILES, assess_workload
@@ -500,7 +500,7 @@ def main():
             if result.get("directml_error"):
                 st.warning("DirectML not benchmarked: " + result["directml_error"])
             if st.button("Export benchmark report"):
-                p = export_report(result, hardware=hw.__dict__)
+                p = export_device_report(result, hardware=hw.__dict__, benchmark_name="matrix")
                 st.success(f"Saved locally: {p}")
         st.divider()
         st.subheader("Vector processing")
