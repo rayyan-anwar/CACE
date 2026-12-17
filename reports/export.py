@@ -82,9 +82,14 @@ def export_device_report(data, directory="reports", hardware=None, benchmark_nam
         backends.add(backend.casefold())
         metric = next((key for key in ("gflops", "million_elements_per_second", "operations_per_second")
                        if finite_number(result.get(key))), None)
-        details = {key: result[key] for key in (
-            "size", "repeats", "checksum", "best_seconds", "worst_seconds"
-        ) if key in result and isinstance(result[key], (str, int, float, bool, type(None)))}
+        details = {
+            key: result[key] for key in ("size", "repeats", "checksum", "best_seconds", "worst_seconds")
+            if key in result and (
+                isinstance(result[key], (str, bool, type(None)))
+                or isinstance(result[key], int)
+                or finite_number(result[key])
+            )
+        }
         seconds = result.get("seconds")
         benchmarks.append({
             "name": benchmark_name,
