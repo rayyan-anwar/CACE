@@ -5,7 +5,7 @@ Copyright (c) 2026 Rayyan Anwar.
 This checklist separates automated source checks from real-device and release-owner checks. Do not mark a platform validated from source compilation alone.
 
 ## Automated checks
-- [x] Python test matrix passes on Windows, macOS and Ubuntu with Python 3.11 and 3.12.
+- [x] Python test matrix passed on Windows, macOS and Ubuntu with Python 3.11 and 3.12 on commit `0a72ea70`; the latest documentation-only commit's macOS jobs are being rerun.
 - [x] CPU-only safe-model test passes without a CUDA dependency.
 - [x] Browser JavaScript syntax and WebGPU timeout tests pass.
 - [x] Portable Windows source ZIP builds and its SHA-256 matches.
@@ -14,7 +14,14 @@ This checklist separates automated source checks from real-device and release-ow
 - [x] iOS Simulator app builds and is packaged.
 - [x] Browser, desktop and native report exports satisfy schema 1.2 and keep `uploaded=false`.
 
-## CI evidence (2026-12-17)\n\n- Python matrix and CPU-only model tests: [workflow run 50035012366](https://github.com/rayyan-anwar/CACE/actions/runs/50035012366) passed all seven jobs.\n- Cross-platform source packaging: [workflow run 50035012018](https://github.com/rayyan-anwar/CACE/actions/runs/50035012018) passed on Ubuntu and macOS.\n- Android debug APK/unit tests and iOS Simulator build: [workflow run 49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735) passed; artifacts are retained until 2026-12-31.\n- Browser/PWA deployment: [workflow run 49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337) passed. Its deployed web source is unchanged on `main` since that run.\n\n## Physical device checks
+## CI evidence (2026-12-17)
+
+- Python matrix and CPU-only model tests: [workflow run 50035012366](https://github.com/rayyan-anwar/CACE/actions/runs/50035012366) passed all seven jobs.
+- Cross-platform source packaging: [workflow run 50035012018](https://github.com/rayyan-anwar/CACE/actions/runs/50035012018) passed on Ubuntu and macOS.
+- Android debug APK/unit tests and iOS Simulator build: [workflow run 49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735) passed; artifacts are retained until 2026-12-31.
+- Browser/PWA deployment: [workflow run 49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337) passed. Its deployed web source is unchanged on `main` since that run.
+
+## Physical device checks
 For every test, record device make/model, OS version, app build/commit, date, tester, outcome and any issue. Do not upload private diagnostic reports without explicit consent.
 
 ### Windows
