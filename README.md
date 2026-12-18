@@ -83,6 +83,10 @@ To install without optional PDF report support, use `pipx install .`. After pull
 
 A lightweight, permission-based local agent could eventually let the website request deeper native diagnostics from a user's own computer. This is a **proposed future feature, not currently implemented**. It would require an explicit local installation, a secure localhost-only connection, clear per-scan consent, and reports that stay local unless the user chooses to export or share them. Until that feature is implemented and security-reviewed, use the desktop dashboard for native diagnostics.
 
+## Stable release status
+
+CACE v1.0.0 is **not yet released**. Automated CI has passed for the latest recorded main commit, but stable release remains blocked on physical-device validation, signing, external beta feedback, and the remaining gates in [docs/v1.0.0-release-gate.md](docs/v1.0.0-release-gate.md). Do not treat CI or simulator builds as proof of stable cross-platform support.
+
 ## Download and use
 
 - **[Download CACE Portable ZIP (recommended for Windows)](https://github.com/rayyan-anwar/CACE/releases/latest/download/CACE-portable-source.zip)**. It is the primary ₹0 distribution package and includes the one-click launcher. [All release assets](https://github.com/rayyan-anwar/CACE/releases/latest) include checksums and the optional Windows Setup.exe. Current published beta: [v0.3.0-beta](https://github.com/rayyan-anwar/CACE/releases/tag/v0.3.0-beta). AppFit is merged into `main`; the next release will include it after release validation.
