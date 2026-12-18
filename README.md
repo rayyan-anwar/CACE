@@ -119,7 +119,7 @@ The portable release ZIP includes `start_cace.bat`. The one-click launcher is lo
 The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`. On Windows, DirectML availability is verified with a real device allocation through torch-directml; AMD/Intel adapters are never mislabeled as CUDA. CPU workloads remain the fallback.
 
 
-Latest verified main commit `ca62d43fd4642277234ccb5bc150f6a83359d2c5`: the complete Python 3.11/3.12 matrix passed on Windows, macOS and Ubuntu, including the CPU-only safe-model test and Windows portable ZIP/unsigned installer build checks ([test run](https://github.com/rayyan-anwar/CACE/actions/runs/50069632313)). Linux and macOS source archives also built successfully ([package run](https://github.com/rayyan-anwar/CACE/actions/runs/50069632130)). These are CI/source-package results, not physical-device certification. Physical-device testing, external beta feedback and platform signing remain release-owner tasks. See the [beta validation checklist](docs/beta-validation-checklist.md) for run-by-run evidence and remaining gates.
+Latest fully verified main commit `a40dcf93eaafd1a6db998ea90e95e4159468cd95`: Python 3.11/3.12 matrix and CPU-only safe-model tests passed on Windows, macOS and Ubuntu ([test run](https://github.com/rayyan-anwar/CACE/actions/runs/50224812030)); Linux/macOS source packaging passed ([package run](https://github.com/rayyan-anwar/CACE/actions/runs/50224811976)); Android debug build/unit tests and iOS Simulator build passed ([native run](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154)). These are automated CI results, not physical-device certification. Physical-device testing, external beta feedback and platform signing remain release-owner tasks. See the [beta validation checklist](docs/beta-validation-checklist.md) and [v1.0.0 release gate](docs/v1.0.0-release-gate.md).
 
 ### GameFit, ModelFit and DriverFit
 
@@ -277,7 +277,7 @@ python -m pip install -r requirements-ai.txt
 python -m pytest -q
 node --check web/app.js
 ```
-Tests cover Python code, browser WebGPU timeout behavior, browser integration contracts and the Windows portable package build. The `v0.2.0-beta` release includes `start_cace.bat`; a clean-machine install/uninstall and first-launch check is still required before calling a future v1.0.0 release production-ready. The CI matrix covers Windows, Linux and macOS software environments; it does not simulate physical GPUs or replace testing on real devices.
+Tests cover Python code, browser WebGPU timeout behavior, browser integration contracts and the Windows portable package build. The current published `v0.3.0-beta` release includes `start_cace.bat`; a clean-machine install/uninstall and first-launch check is still required before calling a future v1.0.0 release production-ready. The CI matrix covers Windows, Linux and macOS software environments; it does not simulate physical GPUs or replace testing on real devices.
 
 ## Privacy
 Browser analysis and local dashboard workloads run on the user's device. No accounts, analytics, cookies, telemetry endpoint or automatic upload are included. Review downloaded or manually submitted reports before sharing.
@@ -288,7 +288,7 @@ CACE is created and maintained by **Rayyan Anwar**. For project updates, collabo
 
 ## Free and open-source policy
 
-CACE is free to use and open source. There are no paid plans, subscriptions, checkout flows, payment collection or licence activation. The project is distributed under the MIT License. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md).
+CACE is free to use and open source. There are no paid plans, subscriptions, checkout flows, payment collection or licence activation. The project is distributed under the MIT License. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md). See the [changelog](CHANGELOG.md), [support policy](docs/support-policy.md), and [known limitations](docs/known-limitations.md) before relying on a platform-specific capability.
 
 
 ## Install CACE on desktop and mobile
@@ -301,4 +301,4 @@ The browser experience is packaged as an installable Progressive Web App (PWA). 
 
 The PWA caches its local application shell for repeat visits and provides an offline fallback. The first visit and initial installation require an internet connection. Browser sandbox restrictions still apply: the PWA does not provide unrestricted native CPU/GPU telemetry, installed-app inventory, or native package inspection. The Python desktop dashboard remains the path for deeper local diagnostics on Windows, macOS and Linux. Android APK inspection is performed by the desktop AppFit tool; it is not a native Android scanner.
 
-**Native Android and iOS client source and CI build workflows exist, but signed native apps are not yet published as public release downloads.** The PWA is available for cross-platform mobile access; it does not provide unrestricted native hardware diagnostics. Physical-device validation and platform signing remain release gates. See [platform support and roadmap](docs/platform-support.md).
+**Native Android and iOS client source and CI build workflows exist, but signed native apps are not yet published as public release downloads.** The PWA is available for cross-platform mobile access; it does not provide unrestricted native hardware diagnostics. Physical-device validation and platform signing remain release gates. See [platform support](docs/platform-support.md), [support policy](docs/support-policy.md), and [known limitations](docs/known-limitations.md).
