@@ -37,15 +37,16 @@ jobs:
       - name: Audit CPU runtime and desktop dependencies
         run: pip-audit -r requirements-cpu.txt --strict
       - name: Audit optional AI dependency set
-        run: pip-audit -r requirements-ai.txt --strict
-      - name: Generate CPU dependency inventory
+        run: pip-audit -r requirements-ai.txt --strict --vulnerability-service osv
+      - name: Generate CPU and AI dependency inventories
         run: |
           mkdir -p dist
           pip-audit -r requirements-cpu.txt --format cyclonedx-json --output dist/cace-cpu-sbom.cdx.json
+          pip-audit -r requirements-ai.txt --vulnerability-service osv --format cyclonedx-json --output dist/cace-ai-sbom.cdx.json
       - name: Upload dependency inventory
         uses: actions/upload-artifact@v4
         with:
           name: CACE-CPU-dependency-SBOM
-          path: dist/cace-cpu-sbom.cdx.json
+          path: dist/*.cdx.json
           if-no-files-found: error
           retention-days: 30
