@@ -4,6 +4,7 @@ import json
 import math
 import os
 import platform
+import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +27,35 @@ def _source_revision():
         return None
 
 
+
+def _safe_label(value, default="Unknown"):
+    """Keep exported labels short and free of control characters or path-like text."""
+    if not isinstance(value, str):
+        return default
+    value = re.sub(r"[^A-Za-z0-9 ._+()/:-]", "", value)[:64].strip()
+    return value or default
+
+
+def _safe_legacy_benchmark(data):
+    """Export only bounded benchmark metrics, never arbitrary diagnostic payloads."""
+    if not isinstance(data, dict):
+        return {"results": []}
+    safe_results = []
+    allowed_numeric = {
+        "size", "repeats", "seconds", "best_seconds", "worst_seconds",
+        "gflops", "million_elements_per_second", "operations_per_second", "checksum",
+    }
+    for item in data.get("results", []):
+        if not isinstance(item, dict):
+            continue
+        result = {"backend": _safe_label(item.get("backend"))}
+        for key in allowed_numeric:
+            value = item.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)):
+                result[key] = value
+        safe_results.append(result)
+    return {"results": safe_results}
+
 def export_report(data, directory="reports", hardware=None, redact=True):
     report = {
         "schema": "cace.compatibility-report",
@@ -42,9 +72,9 @@ def export_report(data, directory="reports", hardware=None, redact=True):
             "cpu_model", "logical_cores", "physical_cores", "ram_total_gb",
             "gpu_name", "gpu_vendor", "vram_total_mb", "driver_version",
             "cuda_available", "cuda_runtime", "torch_version", "backend",
-            "gpu_adapters", "gpu_detection_source",
-        )} if hardware else {},
-        "benchmark": data,
+            "gpu_detection_source",
+        ) if isinstance((hardware or {}).get(key), (str, int, float, bool)) or (hardware or {}).get(key) is None} if hardware else {},
+        "benchmark": _safe_legacy_benchmark(data),
     }
     if redact:
         report["privacy"] = {
@@ -78,21 +108,17 @@ def export_device_report(data, directory="reports", hardware=None, benchmark_nam
     for result in raw_results:
         if not isinstance(result, dict):
             continue
-        backend = str(result.get("backend") or "Unknown")
+        backend = _safe_label(result.get("backend"))
         backends.add(backend.casefold())
         metric = next((key for key in ("gflops", "million_elements_per_second", "operations_per_second")
                        if finite_number(result.get(key))), None)
         details = {
             key: result[key] for key in ("size", "repeats", "checksum", "best_seconds", "worst_seconds")
-            if key in result and (
-                isinstance(result[key], (str, bool, type(None)))
-                or isinstance(result[key], int)
-                or finite_number(result[key])
-            )
+            if key in result and finite_number(result[key])
         }
         seconds = result.get("seconds")
         benchmarks.append({
-            "name": benchmark_name,
+            "name": _safe_label(benchmark_name, "benchmark"),
             "status": "completed",
             "backend": backend,
             "duration_ms": round(float(seconds) * 1000, 3) if finite_number(seconds) and seconds >= 0 else None,
