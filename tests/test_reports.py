@@ -14,6 +14,9 @@ def test_export_is_versioned_and_redacted(tmp_path, monkeypatch):
             "gpu_vendor": "AMD",
             "gpu_adapters": [{"name": "Radeon", "vendor": "AMD", "evidence": "lspci"}],
             "notes": ["private diagnostic"],
+            "hostname": "private-host",
+            "serial_number": "private-serial",
+            "user_path": "C:/Users/private-user",
         },
     )
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -22,9 +25,12 @@ def test_export_is_versioned_and_redacted(tmp_path, monkeypatch):
     assert data["source_revision"] == "test-revision"
     assert data["environment"]["machine"]
     assert data["hardware"]["gpu_vendor"] == "AMD"
-    assert data["hardware"]["gpu_adapters"][0]["evidence"] == "lspci"
+    assert "gpu_adapters" not in data["hardware"]
     assert "notes" not in data["hardware"]
     assert data["benchmark"]["results"][0]["backend"] == "CPU"
+    encoded = path.read_text(encoding="utf-8")
+    for private_value in ("private-host", "private-serial", "private-user", "private diagnostic", "lspci"):
+        assert private_value not in encoded
     assert data["privacy"]["redacted"] is True
 
 
@@ -35,7 +41,7 @@ def test_portable_device_report_matches_schema_contract_and_redacts_host_data(tm
     path = export_device_report(
         {"results": [
             {"backend": "CPU/NumPy", "seconds": 0.02, "million_elements_per_second": 12.5,
-             "size": 100000, "repeats": 3, "checksum": 4.5},
+             "size": 100000, "repeats": 3, "checksum": 4.5, "notes": "private diagnostic"},
             {"backend": "DirectML", "seconds": 0.01, "gflops": 2.2, "size": 256, "repeats": 1},
         ]},
         directory=tmp_path,
