@@ -288,7 +288,7 @@ CACE is created and maintained by **Rayyan Anwar**. For project updates, collabo
 
 ## Free and open-source policy
 
-CACE is free to use and open source. There are no paid plans, subscriptions, checkout flows, payment collection or licence activation. The project is distributed under the MIT License. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md). See the [changelog](CHANGELOG.md), [support policy](docs/support-policy.md), and [known limitations](docs/known-limitations.md) before relying on a platform-specific capability.
+CACE is free to use and open source. There are no paid plans, subscriptions, checkout flows, payment collection or licence activation. The project is distributed under the MIT License. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md). See the [changelog](CHANGELOG.md), [support policy](docs/support-policy.md), [known limitations](docs/known-limitations.md), and [security policy](SECURITY.md) before relying on a platform-specific capability.
 
 
 ## Install CACE on desktop and mobile
