@@ -46,7 +46,7 @@ jobs:
       - name: Upload dependency inventory
         uses: actions/upload-artifact@v4
         with:
-          name: CACE-CPU-dependency-SBOM
+          name: CACE-Python-dependency-SBOM
           path: dist/*.cdx.json
           if-no-files-found: error
           retention-days: 30
