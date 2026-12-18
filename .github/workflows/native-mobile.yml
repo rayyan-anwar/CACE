@@ -11,6 +11,7 @@ on:
       - ".github/workflows/native-mobile.yml"
   push:
     branches: [main]
+    tags: ["v*"]
     paths:
       - "native/**"
       - ".github/workflows/native-mobile.yml"
