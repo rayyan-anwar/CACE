@@ -4,13 +4,13 @@ Copyright (c) 2026 Rayyan Anwar.
 
 ## Available clients
 
-| Platform | Web/PWA | Native client | Validation |
-|---|---|---|---|
-| Windows | Yes | Python desktop + CLI | CI; hardware validation is device-specific |
-| Linux | Yes | Python desktop + CLI | Source/package CI; distro validation pending |
-| macOS | Yes | Python desktop + CLI | Source/package CI; physical-device validation pending |
-| Android | Yes | Kotlin + Jetpack Compose client | Android build and unit tests passed in CI; physical-device validation pending |
-| iOS/iPadOS | Yes | SwiftUI client | iOS Simulator build passed in CI; physical-device validation pending |
+| Platform | Web/PWA | Native client | Automated validation | Physical validation |
+|---|---|---|---|---|
+| Windows | Yes | Python desktop + CLI | Python 3.11/3.12 CI and portable/installer packaging passed | Pending |
+| Linux | Yes | Python desktop + CLI | Python 3.11/3.12 CI and source archive packaging passed | Pending |
+| macOS | Yes | Python desktop + CLI | Python 3.11/3.12 CI and source archive packaging passed | Pending |
+| Android | Yes | Kotlin + Jetpack Compose client | Android debug build and unit tests passed in CI | Pending |
+| iOS/iPadOS | Yes | SwiftUI client | iOS Simulator build passed in CI | Pending |
 
 ## Native mobile capabilities
 
@@ -27,17 +27,19 @@ Copyright (c) 2026 Rayyan Anwar.
 - iOS sandboxing prevents unrestricted installed-app inventory, arbitrary app inspection, thermal sensor access and low-level hardware counters.
 
 ## PWA behavior and limits
-
 - First visit and installation require network access; the local app shell is cached for repeat visits.
 - Device checks and benchmarks depend on browser APIs available on that device.
 - Browser/PWA clients cannot inspect arbitrary installed applications, unrestricted CPU/GPU topology, drivers or native package state.
 - WebGPU is optional and depends on browser, OS, driver and secure context.
 - Reports remain local unless the user explicitly shares or exports them. Browser JSON downloads use the shared `cace.device-report` schema 1.2; browser memory is labelled as an estimate, not exact physical RAM.
 
-## Release gates
+## Automated CI evidence
+- Main-branch Python tests, CPU-only safe-model test, Windows portable ZIP/checksum/installer packaging and Python 3.11/3.12 matrix passed on [run 50224036477](https://github.com/rayyan-anwar/CACE/actions/runs/50224036477).
+- Linux and macOS source archive packaging passed on [run 50224036148](https://github.com/rayyan-anwar/CACE/actions/runs/50224036148).
+- Android debug build/unit tests and iOS Simulator build passed on [run 49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735).
+- Browser/PWA deployment passed on [run 49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337).
 
-CI build and unit-test checks passed for the native Android and iOS clients on 2026-12-17 (workflow run [49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735)). The Python test matrix and cross-platform source packaging also passed on 2026-12-17 (workflow runs [50035012366](https://github.com/rayyan-anwar/CACE/actions/runs/50035012366) and [50035012018](https://github.com/rayyan-anwar/CACE/actions/runs/50035012018)). Android debug APK and iOS Simulator app ZIP are uploaded as short-lived CI artifacts (14-day retention) on successful main-branch builds. These artifacts are for engineering validation, not store-ready releases. A platform is not fully validated until the app installs on physical hardware, representative tests are recorded, and privacy behavior is reviewed. iOS App Store distribution requires Apple signing and account processes. Do not claim native parity with the desktop Python application based only on a successful build.
+CI and simulator builds are not proof of successful installation or operation on physical hardware. These clients are not yet feature-equivalent: the Android/iOS native clients are intentionally smaller than the Python desktop dashboard. Do not claim a platform as fully validated until representative physical-device tests are recorded. iOS App Store distribution requires Apple signing and account processes.
 
 ## Validation record
-
-Use the [beta validation checklist](beta-validation-checklist.md) to record CI, clean-install, physical-device, privacy and tester-feedback evidence. A build passing CI alone is not a physical-device validation result.
+Use the [beta validation checklist](beta-validation-checklist.md) and [v1.0.0 release gate](v1.0.0-release-gate.md) to record CI, clean-install, physical-device, privacy and tester-feedback evidence.
