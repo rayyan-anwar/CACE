@@ -5,24 +5,26 @@ Copyright (c) 2026 Rayyan Anwar.
 This checklist separates automated source checks from real-device and release-owner checks. Do not mark a platform validated from source compilation alone.
 
 ## Automated checks
-- [x] Python test matrix passed on Windows, macOS and Ubuntu with Python 3.11 and 3.12 on commit `0a72ea70`; a newer run for the current main commit is still pending and is not counted as green.
-- [x] CPU-only safe-model test passes without a CUDA dependency.
-- [x] Browser JavaScript syntax and WebGPU timeout tests pass.
-- [x] Portable Windows source ZIP builds and its SHA-256 matches.
-- [x] Unsigned Windows installer builds and contains the expected launchers.
-- [x] Android debug APK builds and Android unit tests pass.
-- [x] iOS Simulator app builds and is packaged.
-- [x] Browser, desktop and native report exports satisfy schema 1.2 and keep `uploaded=false`.
+- [x] Python test matrix passed on Windows, macOS and Ubuntu with Python 3.11 and 3.12 on commit `4695d4f4c0f6a5d101dda04edb8f497c8f37f5ac`.
+- [x] CPU-only safe-model test passed without a CUDA dependency.
+- [x] Browser JavaScript syntax and WebGPU timeout tests passed.
+- [x] Portable Windows source ZIP built and its SHA-256 verified.
+- [x] Unsigned Windows installer built and expected launchers verified.
+- [x] Version-overridden Windows installer build for 1.0.0 passed as a packaging check only; it is not a signed or published stable release.
+- [x] Linux and macOS source archives built and uploaded as CI artifacts.
+- [x] Android debug APK build and Android unit tests passed in CI (run 49946927735).
+- [x] iOS Simulator app build passed in CI (run 49946927735).
+- [x] Browser, desktop and native report exports are covered by schema 1.2 tests and keep `uploaded=false`.
 
 ## CI evidence (2026-12-18)
 
-Latest verified main commit before this documentation refresh: `ca62d43fd4642277234ccb5bc150f6a83359d2c5`.
-- Python test workflow [50069632313](https://github.com/rayyan-anwar/CACE/actions/runs/50069632313) completed successfully: Windows, macOS and Ubuntu on Python 3.11 and 3.12, plus the CPU-only safe-model test. The Windows Python 3.11 job also built and verified the portable ZIP, SHA-256 checksum, launchers and unsigned beta installer.
-- Cross-platform source packaging workflow [50069632130](https://github.com/rayyan-anwar/CACE/actions/runs/50069632130) completed successfully on Ubuntu and macOS and uploaded both source archives.
-- Android debug build/unit tests and iOS Simulator build passed on the earlier recorded run [49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735); this is simulator/CI evidence, not physical-device validation.
-- Browser/PWA deployment passed on its recorded run [49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337).
-- These successful workflows establish automated source validation for their respective commits. They do not certify physical hardware, signed distribution or real-world install/uninstall behavior.
-- Do not publish v0.5.0-beta until release-owner validation and release asset/checksum review are complete. Keep v1.0.0 blocked until broader compatibility evidence exists.
+Latest verified main commit: `4695d4f4c0f6a5d101dda04edb8f497c8f37f5ac`.
+- Python test workflow [50224036477](https://github.com/rayyan-anwar/CACE/actions/runs/50224036477) completed successfully: Windows, macOS and Ubuntu on Python 3.11 and 3.12, plus the CPU-only safe-model test. The Windows Python 3.11 job also built and verified the portable ZIP, SHA-256 checksum, launchers and unsigned beta installer, and compiled a version-overridden 1.0.0 installer for packaging validation.
+- Cross-platform source packaging workflow [50224036148](https://github.com/rayyan-anwar/CACE/actions/runs/50224036148) completed successfully on Ubuntu and macOS and uploaded both source archives.
+- Native Android debug build/unit tests and iOS Simulator build passed on [run 49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735). These are CI/simulator results, not physical-device validation.
+- Browser/PWA deployment passed on its recorded [run 49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337). Documentation-only commits since then do not change the deployed web assets.
+- Automated checks do not certify physical hardware, signed distribution, accessibility across devices, or real-world install/uninstall behavior.
+
 ## Physical device checks
 For every test, record device make/model, OS version, app build/commit, date, tester, outcome and any issue. Do not upload private diagnostic reports without explicit consent.
 
@@ -58,7 +60,7 @@ For every test, record device make/model, OS version, app build/commit, date, te
 - [ ] Confirm release version, changelog, checksums and downloadable artifacts.
 - [ ] Sign Windows installer only when a valid certificate and timestamping credentials are configured.
 - [ ] Sign/notarize Apple distribution only with the maintainer's valid Apple developer credentials.
-- [ ] Publish v0.5.0-beta only after automated checks and release artifacts are verified. Keep v1.0.0 blocked until broader compatibility evidence exists.
+- [ ] Publish v0.5.0-beta only after automated checks and release artifacts are verified.
 
 ## Current known blockers
-Physical-device access, Apple/Windows signing credentials and external tester feedback are release-owner activities. They cannot be truthfully completed by editing repository source or running CI.
+Physical-device access, Apple/Windows signing credentials and external tester feedback are release-owner activities. They cannot be truthfully completed by editing repository source or running CI. The v1.0.0 criteria are tracked in [the v1.0.0 release gate](v1.0.0-release-gate.md).
