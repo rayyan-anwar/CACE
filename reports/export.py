@@ -68,12 +68,20 @@ def export_report(data, directory="reports", hardware=None, redact=True):
             "machine": platform.machine(),
             "python": platform.python_version(),
         },
-        "hardware": {key: (hardware or {}).get(key) for key in (
-            "cpu_model", "logical_cores", "physical_cores", "ram_total_gb",
-            "gpu_name", "gpu_vendor", "vram_total_mb", "driver_version",
-            "cuda_available", "cuda_runtime", "torch_version", "backend",
-            "gpu_detection_source",
-        ) if isinstance((hardware or {}).get(key), (str, int, float, bool)) or (hardware or {}).get(key) is None} if hardware else {},
+        "hardware": {
+            key: (_safe_label((hardware or {}).get(key)) if isinstance((hardware or {}).get(key), str) else (hardware or {}).get(key))
+            for key in (
+                "cpu_model", "logical_cores", "physical_cores", "ram_total_gb",
+                "gpu_name", "gpu_vendor", "vram_total_mb", "driver_version",
+                "cuda_available", "cuda_runtime", "torch_version", "backend",
+                "gpu_detection_source",
+            )
+            if (
+                isinstance((hardware or {}).get(key), bool)
+                or (isinstance((hardware or {}).get(key), (int, float)) and math.isfinite(float((hardware or {}).get(key))))
+                or isinstance((hardware or {}).get(key), str)
+            )
+        } if hardware else {},
         "benchmark": _safe_legacy_benchmark(data),
     }
     if redact:
@@ -96,7 +104,9 @@ def export_device_report(data, directory="reports", hardware=None, benchmark_nam
     platform_name = {"Windows": "Windows", "Linux": "Linux", "Darwin": "macOS"}.get(system, "Unknown")
     adapters = hardware.get("gpu_adapters") or []
     gpu_names = [item.get("name") for item in adapters if isinstance(item, dict) and item.get("name")]
-    gpu_name = hardware.get("gpu_name") or (", ".join(gpu_names) if gpu_names else None)
+    gpu_name = _safe_label(hardware.get("gpu_name")) if hardware.get("gpu_name") else (
+        ", ".join(_safe_label(name) for name in gpu_names) if gpu_names else None
+    )
     ram_gb = hardware.get("ram_total_gb")
     vram_mb = hardware.get("vram_total_mb")
     raw_results = data.get("results", []) if isinstance(data, dict) else []
@@ -146,15 +156,15 @@ def export_device_report(data, directory="reports", hardware=None, benchmark_nam
             "architecture": platform.machine() or None,
         },
         "device": {
-            "cpu_model": hardware.get("cpu_model"),
+            "cpu_model": _safe_label(hardware.get("cpu_model")) if hardware.get("cpu_model") else None,
             "logical_cores": hardware.get("logical_cores"),
             "physical_cores": hardware.get("physical_cores"),
             "ram_total_bytes": int(float(ram_gb) * 1024**3) if finite_number(ram_gb) and ram_gb >= 0 else None,
             "gpu_vram_bytes": int(float(vram_mb) * 1024**2) if finite_number(vram_mb) and vram_mb >= 0 else None,
-            "driver_version": hardware.get("driver_version"),
+            "driver_version": _safe_label(hardware.get("driver_version")) if hardware.get("driver_version") else None,
             "gpu_name": gpu_name,
-            "gpu_vendor": hardware.get("gpu_vendor"),
-            "gpu_backend": hardware.get("backend"),
+            "gpu_vendor": _safe_label(hardware.get("gpu_vendor")) if hardware.get("gpu_vendor") else None,
+            "gpu_backend": _safe_label(hardware.get("backend")) if hardware.get("backend") else None,
         },
         "capabilities": capabilities,
         "benchmarks": benchmarks,
