@@ -14,21 +14,15 @@ This checklist separates automated source checks from real-device and release-ow
 - [x] iOS Simulator app builds and is packaged.
 - [x] Browser, desktop and native report exports satisfy schema 1.2 and keep `uploaded=false`.
 
-## CI evidence (2026-12-17)
+## CI evidence (2026-12-18)
 
-Historical successful baseline:
-- Python matrix and CPU-only model tests: [workflow run 50035012366](https://github.com/rayyan-anwar/CACE/actions/runs/50035012366) passed all seven jobs on its recorded commit.
-- Cross-platform source packaging: [workflow run 50035012018](https://github.com/rayyan-anwar/CACE/actions/runs/50035012018) passed on Ubuntu and macOS on its recorded commit.
-- Android debug APK/unit tests and iOS Simulator build: [workflow run 49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735) passed; artifacts were retained until 2026-12-31.
-- Browser/PWA deployment: [workflow run 49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337) passed.
-
-Latest main validation rechecked on 2026-12-17:
-- Current main commit: `59288fe4932fdefe26077436d5e720041f74bc18`.
-- Python test workflow [50067482433](https://github.com/rayyan-anwar/CACE/actions/runs/50067482433) is still pending; GitHub has not exposed job results for this run. It is not counted as a pass.
-- Cross-platform source packaging workflow [50067482443](https://github.com/rayyan-anwar/CACE/actions/runs/50067482443): Ubuntu passed; macOS remains queued. The workflow is not green until macOS completes.
-- Earlier complete Python matrix [50035012366](https://github.com/rayyan-anwar/CACE/actions/runs/50035012366), package checks [50035012018](https://github.com/rayyan-anwar/CACE/actions/runs/50035012018), and native mobile build [49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735) remain historical successful evidence on their respective commits, not proof for current main.
-- Do not publish v0.5.0-beta until the current commit's required checks complete successfully and release artifacts are verified.
-
+Latest verified main commit before this documentation refresh: `ca62d43fd4642277234ccb5bc150f6a83359d2c5`.
+- Python test workflow [50069632313](https://github.com/rayyan-anwar/CACE/actions/runs/50069632313) completed successfully: Windows, macOS and Ubuntu on Python 3.11 and 3.12, plus the CPU-only safe-model test. The Windows Python 3.11 job also built and verified the portable ZIP, SHA-256 checksum, launchers and unsigned beta installer.
+- Cross-platform source packaging workflow [50069632130](https://github.com/rayyan-anwar/CACE/actions/runs/50069632130) completed successfully on Ubuntu and macOS and uploaded both source archives.
+- Android debug build/unit tests and iOS Simulator build passed on the earlier recorded run [49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735); this is simulator/CI evidence, not physical-device validation.
+- Browser/PWA deployment passed on its recorded run [49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337).
+- These successful workflows establish automated source validation for their respective commits. They do not certify physical hardware, signed distribution or real-world install/uninstall behavior.
+- Do not publish v0.5.0-beta until release-owner validation and release asset/checksum review are complete. Keep v1.0.0 blocked until broader compatibility evidence exists.
 ## Physical device checks
 For every test, record device make/model, OS version, app build/commit, date, tester, outcome and any issue. Do not upload private diagnostic reports without explicit consent.
 
