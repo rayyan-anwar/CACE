@@ -34,12 +34,12 @@ Copyright (c) 2026 Rayyan Anwar.
 - Reports remain local unless the user explicitly shares or exports them. Browser JSON downloads use the shared `cace.device-report` schema 1.2; browser memory is labelled as an estimate, not exact physical RAM.
 
 ## Automated CI evidence
-- Main-branch Python tests, CPU-only safe-model test, Windows portable ZIP/checksum/installer packaging and Python 3.11/3.12 matrix passed on [run 50224036477](https://github.com/rayyan-anwar/CACE/actions/runs/50224036477).
-- Linux and macOS source archive packaging passed on [run 50224036148](https://github.com/rayyan-anwar/CACE/actions/runs/50224036148).
-- Android debug build/unit tests and iOS Simulator build passed on [run 49946927735](https://github.com/rayyan-anwar/CACE/actions/runs/49946927735).
+- Main-branch Python tests, CPU-only safe-model test, Windows portable ZIP/checksum/installer packaging and Python 3.11/3.12 matrix passed on [run 50224812030](https://github.com/rayyan-anwar/CACE/actions/runs/50224812030).
+- Linux and macOS source archive packaging passed on [run 50224811976](https://github.com/rayyan-anwar/CACE/actions/runs/50224811976).
+- Android debug build/unit tests and iOS Simulator build passed on [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154).
 - Browser/PWA deployment passed on [run 49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337).
 
 CI and simulator builds are not proof of successful installation or operation on physical hardware. These clients are not yet feature-equivalent: the Android/iOS native clients are intentionally smaller than the Python desktop dashboard. Do not claim a platform as fully validated until representative physical-device tests are recorded. iOS App Store distribution requires Apple signing and account processes.
 
 ## Validation record
-Use the [beta validation checklist](beta-validation-checklist.md) and [v1.0.0 release gate](v1.0.0-release-gate.md) to record CI, clean-install, physical-device, privacy and tester-feedback evidence.
+Use the [support policy](support-policy.md), [known limitations](known-limitations.md), [beta validation checklist](beta-validation-checklist.md) and [v1.0.0 release gate](v1.0.0-release-gate.md) to record CI, clean-install, physical-device, privacy and tester-feedback evidence.
