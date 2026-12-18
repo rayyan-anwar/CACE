@@ -98,4 +98,6 @@ jobs:
         run: |
           $installer = Get-ChildItem dist/CACE-Setup-*.exe | Select-Object -First 1
           if (!$installer) { throw "Windows installer asset missing" }
-          gh release upload "$env:RELEASE_TAG" $installer.FullName "$($installer.FullName).sha256" dist/cace-*-sbom.cdx.json --clobber
+          $sboms = Get-ChildItem "dist/cace-*-sbom.cdx.json" | ForEach-Object { $_.FullName }
+          $assets = @($installer.FullName, "$($installer.FullName).sha256") + $sboms
+          gh release upload "$env:RELEASE_TAG" @assets --clobber
