@@ -3,7 +3,7 @@ name: Build CACE Windows installer
 
 concurrency:
   group: cace-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 on:
   workflow_dispatch:
