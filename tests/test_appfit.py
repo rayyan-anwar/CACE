@@ -157,3 +157,12 @@ def test_requirement_assessment_keeps_nonfinite_values_unknown():
     )
     assert [item["status"] for item in result["checks"]] == ["unknown", "unknown", "pass"]
     assert result["status"] == "needs_more_info"
+
+
+def test_apk_rejects_bom_prefixed_dtd_and_entities(tmp_path):
+    path = tmp_path / "bom-entity.apk"
+    manifest = b"\xef\xbb\xbf<!DOCTYPE manifest [<!ENTITY payload 'expanded'>]><manifest/>"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", manifest)
+    with pytest.raises(ValueError, match="DTD and entity"):
+        inspect_apk(path)
