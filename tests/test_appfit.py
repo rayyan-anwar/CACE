@@ -95,3 +95,65 @@ def test_apk_rejects_duplicate_manifests(tmp_path):
         archive.writestr("AndroidManifest.xml", b"<manifest/>")
     with pytest.raises(ValueError, match="duplicate"):
         inspect_apk(path)
+
+
+def test_binary_string_pool_rejects_unbounded_string_count():
+    from core.appfit import MAX_AXML_STRINGS, _axml_strings
+
+    data = bytearray(36)
+    struct.pack_into("<HHI", data, 0, 0x0001, 28, 36)
+    struct.pack_into("<5I", data, 8, MAX_AXML_STRINGS + 1, 0, 0x100, 28, 0)
+    with pytest.raises(ValueError, match="string pool"):
+        _axml_strings(bytes(data), 0, 28, 36)
+
+
+def test_binary_string_pool_rejects_out_of_range_string_offsets():
+    from core.appfit import _axml_strings
+
+    data = bytearray(36)
+    struct.pack_into("<HHI", data, 0, 0x0001, 28, 36)
+    struct.pack_into("<5I", data, 8, 1, 0, 0x100, 32, 0)
+    struct.pack_into("<I", data, 28, 4)
+    with pytest.raises(ValueError, match="string offset"):
+        _axml_strings(bytes(data), 0, 28, 36)
+
+
+def test_apk_rejects_dtd_and_entity_declarations(tmp_path):
+    path = tmp_path / "entity.apk"
+    manifest = b'<!DOCTYPE manifest [<!ENTITY payload "expanded">]><manifest package="&payload;"/>'
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", manifest)
+    with pytest.raises(ValueError, match="DTD and entity"):
+        inspect_apk(path)
+
+
+def test_apk_rejects_excessive_zip_entry_count(tmp_path, monkeypatch):
+    import core.appfit as appfit
+
+    path = tmp_path / "many-entries.apk"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<manifest/>")
+        archive.writestr("classes.dex", b"")
+        archive.writestr("resources.arsc", b"")
+    monkeypatch.setattr(appfit, "MAX_APK_ENTRIES", 2)
+    with pytest.raises(ValueError, match="too many ZIP entries"):
+        inspect_apk(path)
+
+
+def test_apk_rejects_excessive_archive_size_before_opening(tmp_path, monkeypatch):
+    import core.appfit as appfit
+
+    path = tmp_path / "oversized.apk"
+    path.write_bytes(b"not a zip")
+    monkeypatch.setattr(appfit, "MAX_APK_BYTES", 4)
+    with pytest.raises(ValueError, match="512 MiB inspection limit"):
+        inspect_apk(path)
+
+
+def test_requirement_assessment_keeps_nonfinite_values_unknown():
+    result = assess_requirements(
+        {"ram_gb": float("nan"), "storage_gb": 1, "cpu_cores": 2},
+        {"ram_gb": 8, "storage_gb": float("inf"), "cpu_cores": 4},
+    )
+    assert [item["status"] for item in result["checks"]] == ["unknown", "unknown", "pass"]
+    assert result["status"] == "needs_more_info"
