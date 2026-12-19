@@ -166,3 +166,12 @@ def test_apk_rejects_bom_prefixed_dtd_and_entities(tmp_path):
         archive.writestr("AndroidManifest.xml", manifest)
     with pytest.raises(ValueError, match="DTD and entity"):
         inspect_apk(path)
+
+
+def test_requirement_assessment_handles_extremely_large_integers():
+    result = assess_requirements(
+        {"ram_gb": 10 ** 1000, "storage_gb": 1, "cpu_cores": 2},
+        {"ram_gb": 8, "storage_gb": 10, "cpu_cores": 4},
+    )
+    assert result["checks"][0]["status"] == "unknown"
+    assert result["status"] == "needs_more_info"
