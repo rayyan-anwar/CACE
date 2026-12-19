@@ -236,7 +236,7 @@ def inspect_apk(path: str | os.PathLike) -> dict:
 
         # Android manifests do not need DTDs or entity declarations. Reject them
         # instead of allowing untrusted XML entity expansion during parsing.
-        is_text_xml = manifest.lstrip(b"\\xef\\xbb\\xbf \\t\\r\\n").startswith(b"<")
+        is_text_xml = manifest.lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"<")
         if is_text_xml and (b"<!DOCTYPE" in manifest.upper() or b"<!ENTITY" in manifest.upper()):
             raise ValueError("DTD and entity declarations are not supported in Android manifests")
 
