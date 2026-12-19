@@ -35,8 +35,8 @@ Copyright (c) 2026 Rayyan Anwar.
 
 ## Latest automated CI evidence (2026-12-19)
 
-- Python 3.11/3.12 tests on Windows, macOS and Ubuntu, CPU-only safe-model test, Windows portable ZIP/checksum and unsigned installer: [run 50488729732](https://github.com/rayyan-anwar/CACE/actions/runs/50488729732), all seven jobs successful on main commit `8d730971860cfe25bde81a186df6521336070b99`.
-- Linux/macOS source archive packaging: [run 50488729339](https://github.com/rayyan-anwar/CACE/actions/runs/50488729339), both jobs successful on the same commit.
+- Python 3.11/3.12 tests on Windows, macOS and Ubuntu, CPU-only safe-model test, Windows portable ZIP/checksum and unsigned installer: [run 50489208522](https://github.com/rayyan-anwar/CACE/actions/runs/50489208522), all seven jobs successful on main commit `fe19e70694004e80f506c6c5b6e4aacae064f4a0`.
+- Linux/macOS source archive packaging: [run 50489208516](https://github.com/rayyan-anwar/CACE/actions/runs/50489208516), both jobs successful on the same commit.
 - Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on unchanged native source.
 - Python dependency audit and CycloneDX SBOM: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
 
