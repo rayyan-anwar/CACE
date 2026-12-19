@@ -88,7 +88,7 @@ def test_report_rejects_path_like_hardware_labels(tmp_path):
         directory=tmp_path,
         hardware={
             "cpu_model": "C:/Users/private-user/CPU",
-            "gpu_name": "/home/private-user/adapter",
+            "gpu_name": "Adapter /home/private-user/adapter",
             "driver_version": "31.0.101.5333",
             "backend": "CPU/NumPy",
         },
