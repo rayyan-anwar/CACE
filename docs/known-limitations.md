@@ -22,7 +22,7 @@ This document records current product boundaries. It is intended to prevent the 
 ## Mobile
 
 - Android/iOS clients are intentionally smaller than the Python desktop dashboard.
-- Android APK inspection reads selected package metadata and does not install or execute the package.
+- Android APK inspection reads selected package metadata and does not install or execute the package. AppFit rejects archives above 512 MiB, more than 100,000 ZIP entries, encrypted manifests and manifests above 8 MiB; unsupported or malformed binary XML remains unreadable.
 - iOS sandboxing prevents unrestricted installed-app inventory, arbitrary package inspection and several low-level hardware measurements.
 - CI debug APK and simulator builds are not equivalent to signed store-ready apps or physical-device validation.
 

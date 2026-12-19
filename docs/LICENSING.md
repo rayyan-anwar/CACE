@@ -26,3 +26,10 @@ distributed under the MIT License.
 Users may inspect the source, report issues and contribute improvements through
 the public GitHub repository. No paid support or service-level agreement is offered
 by this project at this time.
+
+
+## Third-party dependencies
+
+The MIT License applies to CACE's own repository code. Python packages, AndroidX/Jetpack Compose, Kotlin tooling, test libraries, build tools and platform SDKs retain their own licences and notices.
+
+The dependency-audit workflow generates CycloneDX inventories for the CPU and optional AI Python dependency sets. These inventories are useful for release review but are not, by themselves, a complete legal review of every native/transitive dependency. Before a stable release, verify the exact dependency graph and required notices for the shipped artifacts, including optional DirectML and Android dependencies. Do not infer a dependency's licence from its name or from CACE's MIT licence.

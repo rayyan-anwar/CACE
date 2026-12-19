@@ -33,13 +33,14 @@ Copyright (c) 2026 Rayyan Anwar.
 - WebGPU is optional and depends on browser, OS, driver and secure context.
 - Reports remain local unless the user explicitly shares or exports them. Browser JSON downloads use the shared `cace.device-report` schema 1.2; browser memory is labelled as an estimate, not exact physical RAM.
 
-## Automated CI evidence
-- Main-branch Python tests, CPU-only safe-model test, Windows portable ZIP/checksum/installer packaging and Python 3.11/3.12 matrix passed on [run 50224812030](https://github.com/rayyan-anwar/CACE/actions/runs/50224812030).
-- Linux and macOS source archive packaging passed on [run 50224811976](https://github.com/rayyan-anwar/CACE/actions/runs/50224811976).
-- Android debug build/unit tests and iOS Simulator build passed on [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154).
-- Browser/PWA deployment passed on [run 49946894337](https://github.com/rayyan-anwar/CACE/actions/runs/49946894337).
+## Latest automated CI evidence (2026-12-19)
 
-CI and simulator builds are not proof of successful installation or operation on physical hardware. These clients are not yet feature-equivalent: the Android/iOS native clients are intentionally smaller than the Python desktop dashboard. Do not claim a platform as fully validated until representative physical-device tests are recorded. iOS App Store distribution requires Apple signing and account processes.
+- Python 3.11/3.12 tests on Windows, macOS and Ubuntu, CPU-only safe-model test, Windows portable ZIP/checksum and unsigned installer: [run 50488729732](https://github.com/rayyan-anwar/CACE/actions/runs/50488729732), all seven jobs successful on main commit `8d730971860cfe25bde81a186df6521336070b99`.
+- Linux/macOS source archive packaging: [run 50488729339](https://github.com/rayyan-anwar/CACE/actions/runs/50488729339), both jobs successful on the same commit.
+- Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on unchanged native source.
+- Python dependency audit and CycloneDX SBOM: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
+
+CI and simulator builds are not proof of successful operation on physical hardware. The Android/iOS clients are intentionally smaller than the Python desktop dashboard. Do not claim a platform as fully validated until representative physical-device tests are recorded. iOS distribution requires Apple signing and account processes.
 
 ## Validation record
 Use the [support policy](support-policy.md), [known limitations](known-limitations.md), [beta validation checklist](beta-validation-checklist.md) and [v1.0.0 release gate](v1.0.0-release-gate.md) to record CI, clean-install, physical-device, privacy and tester-feedback evidence.

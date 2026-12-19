@@ -13,6 +13,7 @@ All notable user-facing changes to CACE are recorded here. Dates use ISO 8601. T
 - Portable Windows source ZIP with SHA-256 checksum and unsigned installer packaging.
 - Linux and macOS source archives.
 - Privacy allowlist for exported device reports and explicit platform capability limitations.
+- Bounded AppFit APK archive/binary-XML parsing, DTD/entity rejection and path-like hardware-label redaction with regression coverage.
 
 ### Changed
 - Product positioning is Compute Analysis & Evaluation, CPU-first and cross-platform, rather than CUDA-first Windows tooling.

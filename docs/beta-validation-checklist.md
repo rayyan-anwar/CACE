@@ -6,17 +6,16 @@ This checklist distinguishes automated checks from physical-device and release-o
 
 ## Latest automated CI evidence (2026-12-19)
 
-Verified main commit: `bbd2e5169701a0e716cbcdff4418286a8cd6699f`.
+Verified main commit: `8d730971860cfe25bde81a186df6521336070b99`.
 
-- [x] Python 3.11/3.12 test matrix on Windows, macOS and Ubuntu: [run 50464732327](https://github.com/rayyan-anwar/CACE/actions/runs/50464732327), all seven jobs successful, including the CPU-only safe-model test.
-- [x] Windows portable ZIP, SHA-256 verification and unsigned installer build: included in the Windows Python 3.11 test job above.
-- [x] Linux and macOS source archive packaging: [run 50464732274](https://github.com/rayyan-anwar/CACE/actions/runs/50464732274), both jobs successful.
-- [x] Native Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on the unchanged native source baseline.
-- [x] Python dependency vulnerability audit and CycloneDX SBOM generation: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
-- [x] Browser/PWA report schema and JavaScript timeout tests are included in the Python test workflow.
+- [x] Python 3.11/3.12 test matrix on Windows, macOS and Ubuntu, CPU-only safe-model test, Windows portable ZIP/checksum and unsigned installer: [run 50488729732](https://github.com/rayyan-anwar/CACE/actions/runs/50488729732), all seven jobs successful.
+- [x] Linux/macOS source archive packaging: [run 50488729339](https://github.com/rayyan-anwar/CACE/actions/runs/50488729339), both jobs successful.
+- [x] Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on unchanged native source.
+- [x] Python dependency vulnerability audit and CycloneDX SBOM: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
+- [x] APK archive/XML parser hardening and report-path redaction regression tests passed in the latest Python matrix.
 - [x] Accessibility and responsive review procedure: [accessibility checklist](accessibility-review-checklist.md).
 
-Automated CI does not certify physical hardware, signed distribution, accessibility on real assistive technology, or clean-machine install/uninstall behavior. The PWA deployment has not been re-run because the latest commits changed documentation only.
+Automated CI does not certify physical hardware, signed distribution, accessibility on real assistive technology, or clean-machine install/uninstall behavior. The PWA deployment has not been re-run because the latest commits changed native parser/report code and documentation only.
 
 ## Physical device checks
 

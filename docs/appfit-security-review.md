@@ -1,0 +1,47 @@
+# AppFit package-inspection security review
+
+Copyright (c) 2026 Rayyan Anwar.
+
+## Scope
+
+AppFit performs local, read-only metadata inspection of Android APK and Windows PE files. It does not install, execute, extract, emulate or certify inspected packages. This document records implemented defensive controls and the remaining review boundary. It is not an independent security certification.
+
+## Android APK controls
+
+- Reject APK archives larger than 512 MiB before opening them.
+- Reject archives with more than 100,000 ZIP entries.
+- Require exactly one `AndroidManifest.xml`; duplicate or missing manifests are rejected.
+- Reject encrypted manifests and manifests larger than 8 MiB.
+- Read only the manifest stream. Other package entries are not extracted or executed.
+- Reject DTD and entity declarations in text XML, including UTF-8 BOM-prefixed manifests.
+- Bound Android binary XML string/style counts, chunk counts and attribute counts.
+- Validate XML total size, chunk headers/sizes, string-pool offsets, string lengths, attribute offsets/sizes, typed-value sizes and string references before reading.
+- Malformed or unsupported manifest data remains unreadable/unknown; it is not silently converted into an empty permission list.
+
+## Windows PE controls
+
+- Read only the 64-byte DOS header and six bytes at the validated PE header offset.
+- Require the MZ and PE signatures and verify the header offset is inside the file.
+- Report architecture metadata only. Do not load, execute, extract or inspect installer actions.
+
+## Input and report handling
+
+- Requirement comparisons accept finite non-negative numeric values; invalid or non-finite values remain unknown.
+- Report hardware labels reject path-like strings and URLs. Reports continue to use a documented allowlist and omit host identifiers and private diagnostic evidence.
+
+## Automated regression coverage
+
+`tests/test_appfit.py` covers text and binary manifests, package metadata, duplicate/missing/oversized manifests, malformed string-pool counts and offsets, excessive ZIP entries, archive-size limits, DTD/entity rejection (including BOM-prefixed XML), PE header validation and unknown requirement values.
+
+`tests/test_reports.py` covers report redaction and path-like hardware labels.
+
+Latest automated test evidence is recorded in [the release gate](v1.0.0-release-gate.md).
+
+## Residual risks and release requirements
+
+- Python's ZIP implementation parses central-directory metadata before AppFit can enforce its entry-count limit. The 512 MiB archive cap reduces exposure but does not eliminate risks in the underlying ZIP parser.
+- The parser has not undergone independent third-party review or dedicated coverage-guided fuzzing.
+- Unsupported Android binary XML structures may remain unreadable; this is preferable to guessing permissions or requirements.
+- Metadata inspection is not malware detection, signature verification, installer behavior analysis or a safety verdict.
+
+**Status:** defensive bounds and regression tests implemented. Independent adversarial review/fuzzing remains a P0 release gate.
