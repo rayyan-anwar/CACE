@@ -100,12 +100,13 @@ def _parse_binary_manifest(data: bytes) -> dict:
         raise ValueError("AndroidManifest.xml exceeds the 8 MiB inspection limit")
     _require_range(data, 0, 8)
     xml_type, xml_header_size, total_size = struct.unpack_from("<HHI", data, 0)
-    if xml_type != 0x0003 or xml_header_size < 8 or total_size < xml_header_size or total_size > len(data):
+    if xml_type != 0x0003 or xml_header_size < 8 or total_size < xml_header_size or total_size != len(data):
         raise ValueError("Unsupported or malformed Android binary XML header")
 
     strings: list[str] | None = None
     permissions: set[str] = set()
     package_name = min_sdk = target_sdk = None
+    saw_manifest = False
     offset = xml_header_size
     chunk_count = 0
 
@@ -137,6 +138,8 @@ def _parse_binary_manifest(data: bytes) -> dict:
             _require_range(data, offset + 16, 20, chunk_end)
             name_index = struct.unpack_from("<I", data, offset + 20)[0]
             element_name = string_at(name_index, "element name")
+            if element_name == "manifest":
+                saw_manifest = True
             attr_start, attr_size, attr_count = struct.unpack_from("<HHH", data, offset + 24)
             if attr_size < 20 or attr_count > MAX_AXML_ATTRIBUTES or attr_start < 20:
                 raise ValueError("Invalid Android manifest attribute table")
@@ -178,6 +181,8 @@ def _parse_binary_manifest(data: bytes) -> dict:
 
     if offset != total_size:
         raise ValueError("Android binary XML has trailing malformed data")
+    if strings is None or not saw_manifest:
+        raise ValueError("Android binary XML does not contain a manifest root")
     return {
         "package_name": package_name,
         "min_sdk": min_sdk,
@@ -231,7 +236,8 @@ def inspect_apk(path: str | os.PathLike) -> dict:
 
         # Android manifests do not need DTDs or entity declarations. Reject them
         # instead of allowing untrusted XML entity expansion during parsing.
-        if b"<!DOCTYPE" in manifest.upper() or b"<!ENTITY" in manifest.upper():
+        is_text_xml = manifest.lstrip().startswith(b"<")
+        if is_text_xml and (b"<!DOCTYPE" in manifest.upper() or b"<!ENTITY" in manifest.upper()):
             raise ValueError("DTD and entity declarations are not supported in Android manifests")
 
         try:
