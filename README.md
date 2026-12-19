@@ -85,7 +85,7 @@ A lightweight, permission-based local agent could eventually let the website req
 
 ## Stable release status
 
-CACE v1.0.0 is **not yet released**. The latest main commit `bbd2e5169701a0e716cbcdff4418286a8cd6699f` passed the [Windows/macOS/Linux Python test matrix and Windows packaging checks](https://github.com/rayyan-anwar/CACE/actions/runs/50464732327) and [Linux/macOS source packaging](https://github.com/rayyan-anwar/CACE/actions/runs/50464732274). Stable release remains blocked on physical-device validation, executed accessibility/security reviews, signing, external beta feedback and exact release-artifact verification. Do not treat CI or simulator builds as proof of stable cross-platform support. Track the mandatory evidence in [docs/v1.0.0-release-gate.md](docs/v1.0.0-release-gate.md).
+CACE v1.0.0 is **not yet released**. The latest verified code commit `8d730971860cfe25bde81a186df6521336070b99` passed the [Windows/macOS/Linux Python test matrix and Windows packaging checks](https://github.com/rayyan-anwar/CACE/actions/runs/50488729732) and [Linux/macOS source packaging](https://github.com/rayyan-anwar/CACE/actions/runs/50488729339). Stable release remains blocked on physical-device validation, independent parser review, executed accessibility/security reviews, signing, external beta feedback and exact release-artifact verification. Do not treat CI or simulator builds as proof of stable cross-platform support. Track the mandatory evidence in [docs/v1.0.0-release-gate.md](docs/v1.0.0-release-gate.md).
 
 ## Download and use
 
