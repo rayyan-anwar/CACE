@@ -80,3 +80,23 @@ def test_portable_report_handles_unknown_hardware_as_unknown(tmp_path):
     assert report["capabilities"]["cuda"] is None
     assert report["capabilities"]["directml"] is None
     assert report["privacy"]["uploaded"] is False
+
+
+def test_report_rejects_path_like_hardware_labels(tmp_path):
+    path = export_report(
+        {"results": []},
+        directory=tmp_path,
+        hardware={
+            "cpu_model": "C:/Users/private-user/CPU",
+            "gpu_name": "/home/private-user/adapter",
+            "driver_version": "31.0.101.5333",
+            "backend": "CPU/NumPy",
+        },
+    )
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["hardware"]["cpu_model"] == "Unknown"
+    assert data["hardware"]["gpu_name"] == "Unknown"
+    assert data["hardware"]["driver_version"] == "31.0.101.5333"
+    assert data["hardware"]["backend"] == "CPU/NumPy"
+    encoded = path.read_text(encoding="utf-8")
+    assert "private-user" not in encoded
