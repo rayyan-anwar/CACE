@@ -297,14 +297,22 @@ def inspect_pe(path: str | os.PathLike) -> dict:
     }
 
 
+def _is_finite_nonnegative(value) -> bool:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value) and value >= 0
+    except (OverflowError, TypeError, ValueError):
+        return False
+
+
 def assess_requirements(requirements: dict, device: dict) -> dict:
     """Compare publisher/user-supplied requirements with measured device facts."""
     checks = []
     for key, label in (("ram_gb", "RAM"), ("storage_gb", "Free storage"), ("cpu_cores", "Logical CPU cores")):
         required, available = requirements.get(key), device.get(key)
         values_valid = all(
-            isinstance(value, (int, float)) and not isinstance(value, bool)
-            and math.isfinite(float(value)) and value >= 0
+            _is_finite_nonnegative(value)
             for value in (required, available) if value is not None
         )
         if not values_valid:
