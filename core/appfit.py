@@ -278,7 +278,7 @@ def inspect_pe(path: str | os.PathLike) -> dict:
             raise ValueError("Invalid or truncated PE header.")
         executable.seek(offset)
         pe_header = executable.read(6)
-    if len(pe_header) != 6 or pe_header[:4] != b"PE\\x00\\x00":
+    if len(pe_header) != 6 or pe_header[:4] != b"PE\x00\x00":
         raise ValueError("Invalid or truncated PE header.")
     machine = struct.unpack_from("<H", pe_header, 4)[0]
     return {
