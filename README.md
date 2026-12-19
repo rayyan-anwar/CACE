@@ -85,7 +85,7 @@ A lightweight, permission-based local agent could eventually let the website req
 
 ## Stable release status
 
-CACE v1.0.0 is **not yet released**. Automated CI has passed for the latest recorded main commit, but stable release remains blocked on physical-device validation, signing, external beta feedback, and the remaining gates in [docs/v1.0.0-release-gate.md](docs/v1.0.0-release-gate.md). Do not treat CI or simulator builds as proof of stable cross-platform support.
+CACE v1.0.0 is **not yet released**. The latest main commit `bbd2e5169701a0e716cbcdff4418286a8cd6699f` passed the [Windows/macOS/Linux Python test matrix and Windows packaging checks](https://github.com/rayyan-anwar/CACE/actions/runs/50464732327) and [Linux/macOS source packaging](https://github.com/rayyan-anwar/CACE/actions/runs/50464732274). Stable release remains blocked on physical-device validation, executed accessibility/security reviews, signing, external beta feedback and exact release-artifact verification. Do not treat CI or simulator builds as proof of stable cross-platform support. Track the mandatory evidence in [docs/v1.0.0-release-gate.md](docs/v1.0.0-release-gate.md).
 
 ## Download and use
 
@@ -223,44 +223,17 @@ To install without optional PDF report support, use `pipx install .`. To update 
 
 ## Pending task tracker
 
-Tasks are split by what can be completed in code/CI and what requires physical hardware or a code-signing certificate. Simulated CI is not physical-device certification.
+The implementation backlog for the current beta is tracked in Git history and the [changelog](CHANGELOG.md). The remaining stable-release work is evidence-driven and is not silently treated as complete:
 
-### Software tasks
-- [x] Add detailed per-device capability report with CPU/RAM, adapter/vendor, backend availability and detection evidence.
-- [x] Add local AppFit inspection for Android APK manifests/permissions and Windows PE architecture, with declared-requirement comparison and explicit unknown states.
-- [x] Bound AppFit manifest decompression, reject duplicate manifests and read only the PE header to keep untrusted package inspection memory-bounded.
-- [x] Add conservative CPU/CUDA/DirectML system-memory preflight checks and accelerator failure reporting with CPU fallback.
-- [x] Cache dashboard hardware discovery for 120 seconds, lower benchmark defaults for low-resource systems, and pause new benchmark/inference runs below 768 MiB available RAM.
-- [x] Add process-isolated CPU, optional CUDA and DirectML benchmark workers with hard parent-enforced timeouts and regression tests.
-- [x] Add a safe local CACE MLP v1 `.safetensors` loader with fixed architecture, tensor-key/shape/finite-value validation, 128 MiB file cap, parameter/memory caps, CPU fallback and explicit unload. Arbitrary model architectures and pickle formats remain unsupported.
-- [x] Add exportable local hardware/benchmark report with schema version and explicit unavailable values.
-- [x] Restrict exported hardware fields and exclude diagnostic notes/host identifiers. Reports remain local; sharing is manual.
-- [x] Include OS, OS release, machine architecture, Python version, source revision when Git metadata is available, hardware/backend and benchmark workload metadata.
-- [x] Add tests for missing native tools, malformed NVIDIA output, multiple adapters, CUDA-unavailable fallback, preflight and report schema. Physical hardware coverage remains separate.
-- [x] Add Windows portable source-package build automation; it retains the source-run option and does not claim to be a native installer.
-- [x] Build and publish the `v0.2.0-beta` portable ZIP, unsigned Windows installer and SHA-256 checksums through GitHub Actions.
-- [x] Make the installer workflow derive its version and asset names from the release tag, so future beta and stable releases do not inherit a hard-coded version.
+- [x] Core CPU-first device diagnostics, CLI and dashboard paths.
+- [x] Device Health, workload readiness, GameFit, ModelFit and DriverFit.
+- [x] Local AppFit APK/PE metadata inspection with bounded parsing; inspected packages are never executed.
+- [x] Browser/PWA client, shared report schema 1.2 and native Android/iOS client source.
+- [x] Python test matrix, CPU-only model test, Windows portable ZIP/checksum/unsigned installer and Linux/macOS source-package CI.
+- [x] Automated Python dependency audit and CycloneDX SBOM generation.
+- [ ] Physical-device testing, executed accessibility review, adversarial parser review, native dependency/license inventory, signed distribution, external beta feedback and final artifact verification.
 
-### Hardware and release validation
-
-NVIDIA CUDA testing is optional and is not required to use or release the CPU-first application.
-- [ ] Validate browser CPU benchmark on real Windows, Linux, macOS, Android and iOS devices/browsers where available.
-- [ ] Validate WebGPU on real supported integrated and discrete GPUs; record browser, OS and driver versions.
-- [x] NVIDIA CUDA hardware validation is not a release requirement for CPU-first use; it remains optional and untested without NVIDIA hardware.
-- [ ] Verify AMD, Intel and Apple GPU inventory against additional real devices; do not claim compute execution unless a supported backend is implemented and tested.
-- [ ] Test thermal throttling, low-memory conditions, interrupted runs and driver/tool absence on physical devices.
-- [x] Add automated unsigned Windows installer build and SHA-256 artifact. Code signing remains pending until a valid certificate and protected signing secret are supplied.
-- [x] Add a repeatable physical-device validation record template; actual device rows remain pending until testing occurs on physical hardware.
-- [x] Publish the `v0.3.0-beta` GitHub Release and verify uploaded ZIP, installer and checksum assets.
-- [ ] Run clean-machine install/uninstall and first-launch checks before declaring v1.0.0 stable.
-
-### Later, conditional work
-- [x] Add optional Windows DirectML acceleration for AI inference and isolated matrix/vector benchmarks, with verified device allocation and CPU fallback.
-- [ ] Validate DirectML matrix/vector benchmarks on physical AMD/Intel hardware.
-- [x] Add best-effort Windows GPU 3D-engine utilization telemetry for non-NVIDIA adapters.
-- [ ] Add vendor-specific AMD/Intel temperature, power and VRAM telemetry; certify on physical hardware.
-- [ ] Add opt-in, privacy-reviewed compatibility data collection only after consent, retention and deletion rules are defined.
-- [ ] Consider hosted model/API integrations only after funding, privacy, security and usage-cost controls are ready.
+The authoritative task-by-task status and evidence are in the [v1.0.0 release gate](docs/v1.0.0-release-gate.md), [beta validation checklist](docs/beta-validation-checklist.md) and [platform support matrix](docs/platform-support.md). NVIDIA CUDA hardware is optional and is not required for the CPU-first release.
 
 ## Run browser version locally
 No package installation is needed. This serves the static browser experience only; it does not provide native operating-system diagnostics:
