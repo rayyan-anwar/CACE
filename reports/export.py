@@ -33,7 +33,14 @@ def _safe_label(value, default="Unknown"):
     if not isinstance(value, str):
         return default
     # Hardware labels must never smuggle local paths or URLs into an export.
-    if re.search(r"(?:^[A-Za-z]:[\\/]|^[/\\]{1,2}|^~[/\\]|^file://|^https?://|\b[A-Za-z]:[/\\])", value, re.IGNORECASE):
+    if (
+        "\\" in value
+        or "://" in value
+        or ":/" in value
+        or value.lstrip().startswith("/")
+        or re.search(r"\s/", value)
+        or re.search(r"/(?:Users|home|tmp|private|var|mnt|root|Windows|Program Files)/", value, re.IGNORECASE)
+    ):
         return default
     value = re.sub(r"[^A-Za-z0-9 ._+()/:-]", "", value)[:64].strip()
     return value or default
