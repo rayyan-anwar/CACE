@@ -10,29 +10,28 @@ import os
 import struct
 import sys
 import tempfile
-from pathlib import Path
 import zipfile
 import zlib
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from core.appfit import inspect_apk
-
 _FUZZ_PATH: str | None = None
+_INSPECT_APK = None
 
 
 def TestOneInput(data: bytes) -> None:
     """Feed arbitrary bytes through the complete read-only APK inspection path."""
     if len(data) > 1024 * 1024:
         return
-    if _FUZZ_PATH is None:
+    if _FUZZ_PATH is None or _INSPECT_APK is None:
         raise RuntimeError("Fuzz target was not initialized")
 
     with open(_FUZZ_PATH, "wb") as package:
         package.write(data)
 
     try:
-        inspect_apk(_FUZZ_PATH)
+        _INSPECT_APK(_FUZZ_PATH)
     except (
         ValueError,
         OSError,
@@ -50,13 +49,20 @@ def TestOneInput(data: bytes) -> None:
 
 
 def main() -> None:
-    global _FUZZ_PATH
+    global _FUZZ_PATH, _INSPECT_APK
     try:
         import atheris
     except ImportError as exc:
         raise SystemExit(
             "Atheris is optional. Install it with: python -m pip install atheris"
         ) from exc
+
+    # Import the parser under Atheris instrumentation so mutations are guided
+    # by coverage inside the actual parser rather than only the harness.
+    with atheris.instrument_imports():
+        from core.appfit import inspect_apk
+
+    _INSPECT_APK = inspect_apk
 
     with tempfile.TemporaryDirectory(prefix="cace-appfit-fuzz-") as temp_dir:
         _FUZZ_PATH = os.path.join(temp_dir, "input.apk")
