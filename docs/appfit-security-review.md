@@ -35,13 +35,20 @@ AppFit performs local, read-only metadata inspection of Android APK and Windows 
 
 `tests/test_reports.py` covers report redaction and path-like hardware labels.
 
-Latest automated test evidence is recorded in [the release gate](v1.0.0-release-gate.md).
+## Coverage-guided fuzzing
+
+- `tools/fuzz_appfit.py` feeds arbitrary byte sequences through the complete read-only APK inspection path, including ZIP metadata and Android manifest parsing.
+- `.github/workflows/appfit-fuzz.yml` runs a bounded 10-minute Atheris/libFuzzer campaign on changes to the AppFit parser and fuzz target, can be started manually, and runs weekly.
+- Crash reproductions are uploaded as a 30-day workflow artifact when produced.
+- A successful campaign is evidence of that bounded run only. It does not replace independent review, longer fuzzing, or physical release validation.
+
+Latest automated test and fuzz evidence is recorded in [the release gate](v1.0.0-release-gate.md).
 
 ## Residual risks and release requirements
 
 - Python's ZIP implementation parses central-directory metadata before AppFit can enforce its entry-count limit. The 512 MiB archive cap reduces exposure but does not eliminate risks in the underlying ZIP parser.
-- The parser has not undergone independent third-party review or dedicated coverage-guided fuzzing.
+- The parser has not undergone independent third-party review. Coverage-guided fuzzing is now automated, but the first campaign and independent adversarial review must be reviewed before release.
 - Unsupported Android binary XML structures may remain unreadable; this is preferable to guessing permissions or requirements.
 - Metadata inspection is not malware detection, signature verification, installer behavior analysis or a safety verdict.
 
-**Status:** defensive bounds and regression tests implemented. Independent adversarial review/fuzzing remains a P0 release gate.
+**Status:** defensive bounds and regression tests implemented; automated fuzz harness and CI campaign added. Independent adversarial review remains a P0 release gate.
