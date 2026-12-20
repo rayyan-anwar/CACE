@@ -2,6 +2,12 @@
 name: AppFit coverage-guided fuzzing
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "core/appfit.py"
+      - "tools/fuzz_appfit.py"
+      - ".github/workflows/appfit-fuzz.yml"
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * 1"
