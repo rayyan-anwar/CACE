@@ -42,12 +42,12 @@ AppFit performs local, read-only metadata inspection of Android APK and Windows 
 - Crash reproductions are uploaded as a 30-day workflow artifact when produced.
 - A successful campaign is evidence of that bounded run only. It does not replace independent review, longer fuzzing, or physical release validation.
 
-Latest automated test and fuzz evidence is recorded in [the release gate](v1.0.0-release-gate.md).
+Latest automated test and fuzz evidence: Python test matrix [run 50590716118](https://github.com/rayyan-anwar/CACE/actions/runs/50590716118) passed on `1b441269060193f22989b6f28d6158a23473bcb0`; the bounded 10-minute coverage-guided campaign [run 50590716028](https://github.com/rayyan-anwar/CACE/actions/runs/50590716028) also passed. These results are limited to automated coverage and do not constitute an independent security review. See [the release gate](v1.0.0-release-gate.md).
 
 ## Residual risks and release requirements
 
 - Python's ZIP implementation parses central-directory metadata before AppFit can enforce its entry-count limit. The 512 MiB archive cap reduces exposure but does not eliminate risks in the underlying ZIP parser.
-- The parser has not undergone independent third-party review. Coverage-guided fuzzing is now automated, but the first campaign and independent adversarial review must be reviewed before release.
+- The parser has not undergone independent third-party review. Coverage-guided fuzzing is now automated, but the successful bounded campaign must be reviewed and an independent adversarial review is still required before stable release.
 - Unsupported Android binary XML structures may remain unreadable; this is preferable to guessing permissions or requirements.
 - Metadata inspection is not malware detection, signature verification, installer behavior analysis or a safety verdict.
 
