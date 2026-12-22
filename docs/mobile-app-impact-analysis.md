@@ -77,3 +77,43 @@ Collect opt-in, privacy-reviewed measurements. Train and validate per-device-cla
 - iOS uses public APIs only and makes no cross-app monitoring claims.
 - Unit, instrumentation and physical-device tests cover supported Android API levels and multiple OEM families.
 - Play Store and App Store policy review completed before submission.
+
+
+## Lightweight and resource-efficiency requirements (mandatory)
+
+CACE must be an on-demand diagnostic companion, not a continuously running device monitor. The product must not materially compete with the apps it measures.
+
+### Runtime defaults
+- No periodic background polling, permanent service, boot receiver, wakelock, accessibility service, VPN, device-admin component or notification listener.
+- No automatic launch at boot and no always-on monitoring by default.
+- Collect a snapshot only after an explicit user action. Stop sampling immediately when the user ends the test, leaves the measurement screen, or the bounded test duration expires.
+- Any optional Android Usage Access feature must query only when the user opens the relevant screen or requests a refresh. Do not run a polling loop.
+- Do not request unrestricted package visibility. Use user-selected APKs and platform pickers.
+- No analytics, ad SDK, crash-report upload, telemetry upload or network call in the default build.
+- No bundled AI model, model daemon or GPU process. Resource estimates are deterministic local calculations until an optional, explicitly requested service is designed.
+- Use platform-provided device information rather than repeatedly scanning procfs/sysfs or probing hardware.
+- Avoid keeping device snapshots, APK byte arrays, benchmark buffers or report histories in memory longer than needed. Stream APK input to a bounded temporary file and delete it after inspection.
+- Keep UI work on the main thread minimal; run bounded parsing/benchmarks on a worker and cancel them when the user cancels or the screen is destroyed.
+- Avoid large image assets, heavyweight animation, excessive dependencies and unnecessary database engines. Use a compact local store only when history is enabled.
+
+### Explicit performance budgets
+These are engineering targets to measure on supported physical devices, not claims of current performance:
+- Idle background CPU: 0%; no recurring wakeups.
+- Background RAM attributable to CACE: 0 MB because the app process should not be kept alive intentionally. The OS may retain a cached process after use.
+- Foreground idle overhead: target median incremental CPU below 1% over a 60-second idle window on reference devices.
+- Device snapshot: target completion within 1 second, with no polling loop.
+- Routine foreground UI memory: target incremental PSS below 30 MB on Android reference devices; record actual measurements and disclose device/API variance.
+- APK metadata inspection: bounded file size and parsing; release the temporary file and buffers after completion.
+- Benchmark: explicit opt-in, bounded duration (default 5 seconds), thermal/charging warning, cancel control and cooldown recommendation; never run automatically.
+- Storage: target under 25 MB installed app size excluding OS-managed runtime components; local history capped at 10 MB by default with a user setting to clear it.
+- Network: 0 bytes in default offline diagnostics flows, excluding OS-level store/update traffic outside CACE control.
+
+### Lightweight acceptance tests
+- Verify the manifest contains no boot receiver, foreground service, wake lock, accessibility service, VPN or device-admin declaration unless a separately reviewed future feature requires it.
+- Use Android instrumentation / Macrobenchmark and dumpsys meminfo to measure PSS, CPU, startup time, battery statistics and wakeups on physical reference devices.
+- Test that all benchmark/inspection tasks stop on cancellation, screen exit and lifecycle destruction.
+- Test offline operation and confirm no app-initiated network traffic in default diagnostics.
+- Compare device battery level only in controlled observation windows and never claim exact CACE or third-party app energy attribution without a supported OS measurement.
+- Measure release APK size, cold start, warm start, foreground idle and post-exit process state.
+- Repeat tests on low-memory Android hardware; fail release if the app exceeds budgets without documented justification.
+- For iOS, use Instruments and Xcode energy diagnostics to profile CACE's own process. Do not imply it can monitor other apps' private resource consumption.
