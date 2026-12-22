@@ -14,6 +14,7 @@ object AssessmentHistory {
     private const val MAX_RECORDS = 40
     private const val MAX_RECORD_CHARS = 64 * 1024
 
+    @Synchronized
     fun load(context: Context): List<HistoryRecord> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_RECORDS, "[]") ?: "[]"
         return runCatching {
@@ -28,6 +29,7 @@ object AssessmentHistory {
         }.getOrDefault(emptyList())
     }
 
+    @Synchronized
     fun save(context: Context, title: String, content: String) {
         if (title.isBlank() || content.isBlank()) return
         val records = (listOf(HistoryRecord(title.take(100), Instant.now().toString(), content.take(MAX_RECORD_CHARS))) +
@@ -40,9 +42,10 @@ object AssessmentHistory {
                 .put("content", record.content))
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString(KEY_RECORDS, array.toString()).apply()
+            .edit().putString(KEY_RECORDS, array.toString()).commit()
     }
 
+    @Synchronized
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_RECORDS).apply()
     }
