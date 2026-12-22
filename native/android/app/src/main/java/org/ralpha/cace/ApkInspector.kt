@@ -21,7 +21,11 @@ fun copyApkBounded(input: InputStream, output: OutputStream, maxBytes: Long = MA
         val count = input.read(buffer)
         if (count < 0) break
         if (count == 0) continue
-        if (total > maxBytes - count) throw IOException("APK exceeds the ${maxBytes / (1024 * 1024)} MiB inspection limit.")
+        val remaining = maxBytes - total
+        if (count.toLong() > remaining) {
+            if (remaining > 0) output.write(buffer, 0, remaining.toInt())
+            throw IOException("APK exceeds the ${maxBytes / (1024 * 1024)} MiB inspection limit.")
+        }
         output.write(buffer, 0, count)
         total += count
     }
