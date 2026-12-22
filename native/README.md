@@ -31,7 +31,7 @@ gradle -p native/android :app:assembleDebug :app:testDebugUnitTest
 - CPU benchmark is local and bounded; reports use the native share sheet.
 - The share sheet includes a portable schema 1.2 JSON report; platform-unavailable telemetry is left unknown.
 - iOS sandbox rules prevent unrestricted inspection of other apps or detailed hardware counters.
-- Persistent cross-app assessment history and backup/restore are not implemented yet.
+- Device snapshots and CPU benchmark summaries are stored in local UserDefaults history (maximum 40 records) and can be cleared in-app. They survive app updates but are removed on uninstall. Backup/restore and cross-app assessment history are not implemented.
 
 Generate and build with Xcode and XcodeGen:
 
