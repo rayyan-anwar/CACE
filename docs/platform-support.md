@@ -33,10 +33,11 @@ Copyright (c) 2026 Rayyan Anwar.
 - WebGPU is optional and depends on browser, OS, driver and secure context.
 - Reports remain local unless the user explicitly shares or exports them. Browser JSON downloads use the shared `cace.device-report` schema 1.2; browser memory is labelled as an estimate, not exact physical RAM.
 
-## Latest automated CI evidence (2026-12-19)
+## Latest automated CI evidence (2026-12-20)
 
-- Python 3.11/3.12 tests on Windows, macOS and Ubuntu, CPU-only safe-model test, Windows portable ZIP/checksum and unsigned installer: [run 50489208522](https://github.com/rayyan-anwar/CACE/actions/runs/50489208522), all seven jobs successful on main commit `fe19e70694004e80f506c6c5b6e4aacae064f4a0`.
-- Linux/macOS source archive packaging: [run 50489208516](https://github.com/rayyan-anwar/CACE/actions/runs/50489208516), both jobs successful on the same commit.
+- Python 3.11/3.12 test matrix on Windows, macOS and Ubuntu plus CPU-only safe-model test: [run 50590716118](https://github.com/rayyan-anwar/CACE/actions/runs/50590716118), all seven jobs successful on main commit `1b441269060193f22989b6f28d6158a23473bcb0`.
+- Linux/macOS source archive packaging: [run 50590716079](https://github.com/rayyan-anwar/CACE/actions/runs/50590716079), both jobs successful on the same commit.
+- AppFit coverage-guided fuzz campaign: [run 50590716028](https://github.com/rayyan-anwar/CACE/actions/runs/50590716028), bounded 10-minute campaign successful; this is not independent security certification.
 - Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on unchanged native source.
 - Python dependency audit and CycloneDX SBOM: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
 
