@@ -4,19 +4,19 @@ Copyright (c) 2026 Rayyan Anwar.
 
 This checklist distinguishes automated checks from physical-device and release-owner validation. Source compilation is not proof of real-device reliability.
 
-## Latest automated CI evidence (2026-12-20)
+## Latest automated CI evidence (2026-12-22)
 
-Verified main commit: `1b441269060193f22989b6f28d6158a23473bcb0`.
+Current main commit: `a745b64f367e58646f858ef7b842b839c5aa4bb3`.
 
-- [x] Python 3.11/3.12 test matrix on Windows, macOS and Ubuntu plus CPU-only safe-model test: [run 50590716118](https://github.com/rayyan-anwar/CACE/actions/runs/50590716118), all seven jobs successful.
-- [x] Linux/macOS source archive packaging: [run 50590716079](https://github.com/rayyan-anwar/CACE/actions/runs/50590716079), both jobs successful.
-- [x] Bounded 10-minute AppFit coverage-guided fuzz campaign: [run 50590716028](https://github.com/rayyan-anwar/CACE/actions/runs/50590716028), successful. This does not replace independent adversarial review.
+- [ ] Full Python 3.11/3.12 Windows/macOS/Ubuntu matrix plus CPU-only safe-model test: first attempt [run 51058902546](https://github.com/rayyan-anwar/CACE/actions/runs/51058902546) had successful Windows/Ubuntu jobs but macOS jobs were cancelled; a retry is queued. Do not mark the full matrix green until all six platform/version jobs pass.
+- [x] Linux/macOS source archive packaging: [run 51058902590](https://github.com/rayyan-anwar/CACE/actions/runs/51058902590), both jobs passed on current main.
+- [x] Corrected seeded 10-minute AppFit coverage-guided fuzz campaign: [run 51058818252](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252), successful on harness-fix commit `a90eef11f54736366d1b0e034720691c1a89028e`. The seed corpus is now passed to libFuzzer. This does not replace independent adversarial review.
 - [x] Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on unchanged native source.
 - [x] Python dependency vulnerability audit and CycloneDX SBOM: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
 - [x] APK archive/XML parser hardening and report-path redaction regression tests passed in the latest Python matrix.
 - [x] Accessibility and responsive review procedure: [accessibility checklist](accessibility-review-checklist.md).
 
-Automated CI does not certify physical hardware, signed distribution, accessibility on real assistive technology, or clean-machine install/uninstall behavior. The PWA deployment has not been re-run because the latest commits changed native parser/report code and documentation only.
+Automated CI does not certify physical hardware, signed distribution, accessibility on real assistive technology, or clean-machine install/uninstall behavior. The PWA deployment has not been re-run because the latest commits changed the fuzz harness and documentation only.
 
 ## Physical device checks
 

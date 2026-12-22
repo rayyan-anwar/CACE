@@ -33,11 +33,11 @@ Copyright (c) 2026 Rayyan Anwar.
 - WebGPU is optional and depends on browser, OS, driver and secure context.
 - Reports remain local unless the user explicitly shares or exports them. Browser JSON downloads use the shared `cace.device-report` schema 1.2; browser memory is labelled as an estimate, not exact physical RAM.
 
-## Latest automated CI evidence (2026-12-20)
+## Latest automated CI evidence (2026-12-22)
 
-- Python 3.11/3.12 test matrix on Windows, macOS and Ubuntu plus CPU-only safe-model test: [run 50590716118](https://github.com/rayyan-anwar/CACE/actions/runs/50590716118), all seven jobs successful on main commit `1b441269060193f22989b6f28d6158a23473bcb0`.
-- Linux/macOS source archive packaging: [run 50590716079](https://github.com/rayyan-anwar/CACE/actions/runs/50590716079), both jobs successful on the same commit.
-- AppFit fuzz harness is implemented. The first 10-minute run completed but did not consume its valid seed corpus (only two coverage points); the corrected seeded campaign is pending. See [AppFit security review](appfit-security-review.md).
+- Current main `a745b64f367e58646f858ef7b842b839c5aa4bb3`: Linux/macOS source archive packaging passed [run 51058902590](https://github.com/rayyan-anwar/CACE/actions/runs/51058902590).
+- Full Python 3.11/3.12 Windows/macOS/Ubuntu matrix and CPU-only safe-model test are being retried after macOS jobs were cancelled in the first attempt: [run 51058902546](https://github.com/rayyan-anwar/CACE/actions/runs/51058902546). Windows and Ubuntu jobs passed in that first attempt.
+- Corrected seeded 10-minute AppFit fuzz campaign passed [run 51058818252](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252) on harness-fix commit `a90eef11f54736366d1b0e034720691c1a89028e`. See [AppFit security review](appfit-security-review.md).
 - Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on unchanged native source.
 - Python dependency audit and CycloneDX SBOM: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
 

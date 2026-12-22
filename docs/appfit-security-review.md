@@ -42,13 +42,13 @@ AppFit performs local, read-only metadata inspection of Android APK and Windows 
 - Crash reproductions are uploaded as a 30-day workflow artifact when produced.
 - A successful campaign is evidence of that bounded run only. It does not replace independent review, longer fuzzing, or physical release validation.
 
-Latest automated test evidence: Python test matrix [run 50590716118](https://github.com/rayyan-anwar/CACE/actions/runs/50590716118) passed on `1b441269060193f22989b6f28d6158a23473bcb0`. The first 10-minute fuzz run [run 50590716028](https://github.com/rayyan-anwar/CACE/actions/runs/50590716028) completed 2,926,462 inputs but reported only two coverage points because its generated seed corpus was not passed to libFuzzer. It is **not counted as meaningful parser-coverage evidence**. The harness now explicitly passes the valid APK seed corpus; a corrected campaign is running after that fix. Neither automated fuzzing nor CI replaces independent security review. See [the release gate](v1.0.0-release-gate.md).
+Latest automated evidence (2026-12-22): the corrected seeded 10-minute coverage-guided campaign [run 51058818252](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252) completed successfully on harness-fix commit `a90eef11f54736366d1b0e034720691c1a89028e`. The fuzzer now receives the generated valid APK seed corpus. Current main's full Python matrix is being retried after macOS jobs were cancelled in the first attempt: [run 51058902546](https://github.com/rayyan-anwar/CACE/actions/runs/51058902546). Neither automated fuzzing nor CI replaces independent security review. See [the release gate](v1.0.0-release-gate.md).
 
 ## Residual risks and release requirements
 
 - Python's ZIP implementation parses central-directory metadata before AppFit can enforce its entry-count limit. The 512 MiB archive cap reduces exposure but does not eliminate risks in the underlying ZIP parser.
-- The parser has not undergone independent third-party review. Coverage-guided fuzzing is now automated, but the successful bounded campaign must be reviewed and an independent adversarial review is still required before stable release.
+- The parser has not undergone independent third-party review. Coverage-guided fuzzing is now automated, but the successful seeded bounded campaign must be reviewed and an independent adversarial review is still required before stable release.
 - Unsupported Android binary XML structures may remain unreadable; this is preferable to guessing permissions or requirements.
 - Metadata inspection is not malware detection, signature verification, installer behavior analysis or a safety verdict.
 
-**Status:** defensive bounds and regression tests implemented; fuzz harness seed-corpus invocation corrected and rerun pending. Independent adversarial review remains a P0 release gate.
+**Status:** defensive bounds and regression tests implemented; corrected seeded 10-minute fuzz campaign passed in run `51058818252`; independent adversarial review remains a P0 stable-release gate. Independent adversarial review remains a P0 release gate.
