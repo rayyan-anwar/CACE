@@ -37,7 +37,7 @@ Copyright (c) 2026 Rayyan Anwar.
 
 - Python 3.11/3.12 test matrix on Windows, macOS and Ubuntu plus CPU-only safe-model test: [run 50590716118](https://github.com/rayyan-anwar/CACE/actions/runs/50590716118), all seven jobs successful on main commit `1b441269060193f22989b6f28d6158a23473bcb0`.
 - Linux/macOS source archive packaging: [run 50590716079](https://github.com/rayyan-anwar/CACE/actions/runs/50590716079), both jobs successful on the same commit.
-- AppFit coverage-guided fuzz campaign: [run 50590716028](https://github.com/rayyan-anwar/CACE/actions/runs/50590716028), bounded 10-minute campaign successful; this is not independent security certification.
+- AppFit fuzz harness is implemented. The first 10-minute run completed but did not consume its valid seed corpus (only two coverage points); the corrected seeded campaign is pending. See [AppFit security review](appfit-security-review.md).
 - Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on unchanged native source.
 - Python dependency audit and CycloneDX SBOM: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
 
