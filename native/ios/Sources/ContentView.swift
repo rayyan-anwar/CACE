@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var benchmarkText = "Run a short local CPU workload to estimate compute throughput."
     @State private var isRunning = false
     @State private var showingShare = false
+    @State private var savedHistory: [String] = UserDefaults.standard.stringArray(forKey: "cace.history") ?? []
 
     var body: some View {
         NavigationStack {
@@ -19,7 +20,10 @@ struct ContentView: View {
                     LabeledContent("Storage free", value: report.storageFreeText)
                     LabeledContent("Storage capacity", value: report.storageTotalText)
                     LabeledContent("Battery", value: report.batteryText)
-                    Button("Refresh device information") { report = DeviceReport.collect() }
+                    Button("Refresh device information") {
+                        report = DeviceReport.collect()
+                        saveHistory(report.asText())
+                    }
                 }
                 Section("CPU benchmark") {
                     Text(benchmarkText)
@@ -31,6 +35,7 @@ struct ContentView: View {
                                 CpuBenchmark.run()
                             }.value
                             benchmarkText = result
+                            saveHistory("CPU benchmark: " + result)
                             isRunning = false
                         }
                     }
@@ -38,6 +43,17 @@ struct ContentView: View {
                 }
                 Section("Report") {
                     Button("Share local report") { showingShare = true }
+                }
+                Section("Saved on this device") {
+                    Text("\(savedHistory.count) recent records are stored locally and survive app updates.")
+                    if let latest = savedHistory.first { Text("Latest: " + latest).font(.footnote) }
+                    Button("Clear history", role: .destructive) {
+                        savedHistory = []
+                        UserDefaults.standard.removeObject(forKey: "cace.history")
+                    }
+                    .disabled(savedHistory.isEmpty)
+                    Text("History is not backed up or synced. iOS removes app data when CACE is uninstalled.")
+                        .font(.footnote)
                 }
                 Section("Privacy and limitations") {
                     Text("CACE uses public iOS APIs. iOS does not permit unrestricted inspection of other apps, installed package inventories, thermal sensors, or low-level hardware counters.")
@@ -50,6 +66,13 @@ struct ContentView: View {
                 ShareSheet(items: [report.asText() + "\n\nCPU benchmark: " + benchmarkText, report.asJSON(benchmarkText: benchmarkText)])
             }
         }
+    }
+
+    private func saveHistory(_ value: String) {
+        let entry = ISO8601DateFormatter().string(from: Date()) + " • " + value
+        savedHistory.insert(entry, at: 0)
+        savedHistory = Array(savedHistory.prefix(40))
+        UserDefaults.standard.set(savedHistory, forKey: "cace.history")
     }
 }
 
