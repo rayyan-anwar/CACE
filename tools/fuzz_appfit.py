@@ -72,7 +72,10 @@ def main() -> None:
         with zipfile.ZipFile(seed, "w", compression=zipfile.ZIP_STORED) as archive:
             archive.writestr("AndroidManifest.xml", b'<manifest package="cace.fuzz"/>')
 
-        atheris.Setup(sys.argv, TestOneInput, enable_python_coverage=True)
+        # Pass the generated seed corpus explicitly. Without this positional
+        # argument libFuzzer starts empty and never exercises a valid APK.
+        fuzz_args = [sys.argv[0], corpus, *sys.argv[1:]]
+        atheris.Setup(fuzz_args, TestOneInput, enable_python_coverage=True)
         atheris.Fuzz()
 
 
