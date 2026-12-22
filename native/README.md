@@ -11,8 +11,11 @@ These are native starter clients, separate from the installable PWA.
 - Device snapshot: model, Android version, logical CPU count, memory, app-accessible storage and battery when available.
 - CPU benchmark: bounded local square-root workload.
 - APK Inspector: user-selected APK metadata and declared permissions only. It never installs or executes the selected APK.
+- APK staging is capped at 512 MiB and rejects oversized input before writing beyond the limit.
+- Recent device snapshots, APK assessments and benchmark results are stored locally (maximum 40 records, 64 KiB per record). They survive app updates; users can clear history in the app.
+- Local history is not backed up or synced. Android removes private app data on uninstall or when app data is cleared. Export reports before uninstalling.
 - Exports a local JSON report using the shared `cace.device-report` schema 1.2 contract.
-- No runtime permissions, analytics SDK, account, or upload endpoint is included.
+- No runtime permissions, analytics SDK, account, background service or upload endpoint is included.
 
 Build with JDK 17, Android SDK platform 35 and Gradle 8.9:
 
@@ -28,6 +31,7 @@ gradle -p native/android :app:assembleDebug :app:testDebugUnitTest
 - CPU benchmark is local and bounded; reports use the native share sheet.
 - The share sheet includes a portable schema 1.2 JSON report; platform-unavailable telemetry is left unknown.
 - iOS sandbox rules prevent unrestricted inspection of other apps or detailed hardware counters.
+- Persistent cross-app assessment history and backup/restore are not implemented yet.
 
 Generate and build with Xcode and XcodeGen:
 
