@@ -13,6 +13,16 @@ import java.util.zip.ZipFile
 
 const val MAX_APK_BYTES = 512L * 1024 * 1024
 
+private val ANDROID_NATIVE_ABIS = setOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+
+/** Returns an ABI only for a conventional Android native-library ZIP path. */
+fun nativeAbiFromZipEntry(entryName: String): String? {
+    val parts = entryName.split('/', limit = 3)
+    if (parts.size != 3 || parts[0] != "lib") return null
+    if (parts[1] !in ANDROID_NATIVE_ABIS || !parts[2].endsWith(".so")) return null
+    return parts[1]
+}
+
 /** Copies a user-selected APK without allowing an unbounded cache-file write. */
 fun copyApkBounded(input: InputStream, output: OutputStream, maxBytes: Long = MAX_APK_BYTES): Long {
     require(maxBytes > 0) { "Maximum APK size must be positive." }
@@ -101,9 +111,8 @@ object ApkInspector {
                     break
                 }
                 val entry = entries.nextElement()
-                val parts = entry.name.split('/', limit = 3)
-                if (!entry.isDirectory && parts.size == 3 && parts[0] == "lib" && parts[1].isNotBlank()) {
-                    abis += parts[1]
+                if (!entry.isDirectory) {
+                    nativeAbiFromZipEntry(entry.name)?.let(abis::add)
                 }
             }
             if (complete) abis else null
