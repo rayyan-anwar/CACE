@@ -99,10 +99,13 @@ private fun CaceHome() {
                 Text("App-accessible storage: ${formatBytes(snapshot.freeStorageBytes)} free / ${formatBytes(snapshot.totalStorageBytes)}")
                 Text("Battery: ${snapshot.batteryPercent?.let { "$it%" } ?: "Unavailable"}")
                 OutlinedButton(onClick = {
-                    snapshot = DeviceSnapshot.collect(context)
+                    val refreshedSnapshot = DeviceSnapshot.collect(context)
+                    snapshot = refreshedSnapshot
+                    val reportText = refreshedSnapshot.asReport()
                     scope.launch(Dispatchers.IO) {
-                        AssessmentHistory.save(context, "Device snapshot", snapshot.asReport())
-                        withContext(Dispatchers.Main) { history = AssessmentHistory.load(context) }
+                        AssessmentHistory.save(context, "Device snapshot", reportText)
+                        val updatedHistory = AssessmentHistory.load(context)
+                        withContext(Dispatchers.Main) { history = updatedHistory }
                     }
                 }) { Text("Refresh device data") }
             }
