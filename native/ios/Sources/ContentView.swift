@@ -7,6 +7,8 @@ struct ContentView: View {
     @State private var benchmarkText = "Run a short local CPU workload to estimate compute throughput."
     @State private var isRunning = false
     @State private var showingShare = false
+    @State private var shareItems: [Any] = []
+    @State private var historyEnabled = UserDefaults.standard.object(forKey: "cace.history.enabled") as? Bool ?? true
     @State private var savedHistory: [String] = UserDefaults.standard.stringArray(forKey: "cace.history") ?? []
 
     var body: some View {
@@ -42,10 +44,22 @@ struct ContentView: View {
                     .disabled(isRunning)
                 }
                 Section("Report") {
-                    Button("Share local report") { showingShare = true }
+                    Button("Share local report") {
+                        shareItems = [report.asText() + "\n\nCPU benchmark: " + benchmarkText, report.asJSON(benchmarkText: benchmarkText)]
+                        showingShare = true
+                    }
                 }
                 Section("Saved on this device") {
                     Text("\(savedHistory.count) recent records are stored locally and survive app updates.")
+                    Toggle("Save history", isOn: $historyEnabled)
+                        .onChange(of: historyEnabled) { enabled in
+                            UserDefaults.standard.set(enabled, forKey: "cace.history.enabled")
+                        }
+                    Button("Export saved history") {
+                        shareItems = [savedHistory.joined(separator: "\n\n")]
+                        showingShare = true
+                    }
+                    .disabled(savedHistory.isEmpty)
                     if let latest = savedHistory.first { Text("Latest: " + latest).font(.footnote) }
                     Button("Clear history", role: .destructive) {
                         savedHistory = []
@@ -63,12 +77,13 @@ struct ContentView: View {
             }
             .navigationTitle("CACE")
             .sheet(isPresented: $showingShare) {
-                ShareSheet(items: [report.asText() + "\n\nCPU benchmark: " + benchmarkText, report.asJSON(benchmarkText: benchmarkText)])
+                ShareSheet(items: shareItems)
             }
         }
     }
 
     private func saveHistory(_ value: String) {
+        guard historyEnabled else { return }
         let entry = ISO8601DateFormatter().string(from: Date()) + " • " + value
         savedHistory.insert(entry, at: 0)
         savedHistory = Array(savedHistory.prefix(40))
