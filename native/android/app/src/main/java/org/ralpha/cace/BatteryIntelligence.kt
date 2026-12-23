@@ -83,8 +83,9 @@ data class BatteryIntelligence(
                 else -> "Unknown"
             }
             val plugged = intent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)?.let {
-                when (it) {
-                    0 -> false
+                when {
+                    it < 0 -> null
+                    it == 0 -> false
                     else -> true
                 }
             }
