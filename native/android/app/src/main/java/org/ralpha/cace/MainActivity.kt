@@ -133,6 +133,8 @@ private fun CaceHome() {
             OutlinedButton(onClick = {
                 val report = buildString {
                     append(snapshot.asReport())
+                    appendLine().appendLine("Battery Intelligence:")
+                    append(battery.asJson().toString(2))
                     benchmark?.let { appendLine().appendLine("CPU benchmark: ${it.operationsPerSecond} operations/s; ${it.elapsedMs} ms") }
                     apkReport?.let { appendLine().appendLine(it.asReport()) }
                 }
