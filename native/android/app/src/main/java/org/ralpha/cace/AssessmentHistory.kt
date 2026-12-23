@@ -10,9 +10,22 @@ data class HistoryRecord(val title: String, val createdAt: String, val content: 
 
 object AssessmentHistory {
     private const val PREFS = "cace_local_history"
-    private const val KEY_RECORDS = "records"\n    private const val KEY_ENABLED = "enabled"
+    private const val KEY_RECORDS = "records"
+    private const val KEY_ENABLED = "enabled"
     private const val MAX_RECORDS = 40
     private const val MAX_RECORD_CHARS = 64 * 1024
+
+    fun isEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true)
+
+    fun setEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, enabled).apply()
+    }
+
+    @Synchronized
+    fun export(context: Context): String = load(context).joinToString("\n\n") {
+        "\${it.createdAt} • \${it.title}\n\${it.content}"
+    }
 
     @Synchronized
     fun load(context: Context): List<HistoryRecord> {
