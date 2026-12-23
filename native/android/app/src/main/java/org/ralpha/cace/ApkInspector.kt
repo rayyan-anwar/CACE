@@ -109,5 +109,4 @@ object ApkInspector {
             if (complete) abis else null
         }
     }.getOrNull()
-    }
 }
