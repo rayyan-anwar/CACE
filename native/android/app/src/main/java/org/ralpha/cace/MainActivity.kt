@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
 private fun CaceHome() {
     val context = LocalContext.current
     var snapshot by remember { mutableStateOf(DeviceSnapshot.collect(context)) }
+    var battery by remember { mutableStateOf(BatteryIntelligence.collect(context)) }
     var benchmark by remember { mutableStateOf<BenchmarkResult?>(null) }
     var apkReport by remember { mutableStateOf<ApkReport?>(null) }
     var message by remember { mutableStateOf("All analysis stays on this device.") }
@@ -87,8 +88,20 @@ private fun CaceHome() {
                 Text("CPU logical cores: ${snapshot.cpuCores}")
                 Text("RAM: ${formatBytes(snapshot.availableRamBytes)} available / ${formatBytes(snapshot.totalRamBytes)}")
                 Text("App-accessible storage: ${formatBytes(snapshot.freeStorageBytes)} free / ${formatBytes(snapshot.totalStorageBytes)}")
-                Text("Battery: ${snapshot.batteryPercent?.let { "$it%" } ?: "Unavailable"}")
-                OutlinedButton(onClick = { snapshot = DeviceSnapshot.collect(context) }) { Text("Refresh device data") }
+                Text("Battery: ${battery.levelPercent?.let { "$it%" } ?: "Unavailable"}")
+                OutlinedButton(onClick = { snapshot = DeviceSnapshot.collect(context); battery = BatteryIntelligence.collect(context) }) { Text("Refresh device data") }
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Battery Intelligence", style = MaterialTheme.typography.titleLarge)
+                Text("Charging: ${battery.chargingStatus} · ${battery.healthStatus}")
+                Text("Temperature: ${battery.temperatureC?.let { String.format("%.1f °C", it) } ?: "Unavailable"}")
+                Text("Voltage: ${battery.voltageMv?.let { "$it mV" } ?: "Unavailable"}")
+                Text("Current: ${battery.currentMa?.let { String.format("%.0f mA", it) } ?: "Unavailable"}")
+                Text("Charge counter: ${battery.chargeCounterMah?.let { String.format("%.0f mAh", it) } ?: "Unavailable"}")
+                Text("Cycle count and battery capacity health: unavailable unless the device exposes supported capacity data.")
+                battery.recommendations().forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
             }
         }
         Card(Modifier.fillMaxWidth()) {
