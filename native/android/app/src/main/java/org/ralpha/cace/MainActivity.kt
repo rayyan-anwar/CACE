@@ -51,6 +51,7 @@ private fun CaceHome() {
     var message by remember { mutableStateOf("All analysis stays on this device.") }
     var busy by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf(AssessmentHistory.load(context)) }
+    var historyEnabled by remember { mutableStateOf(AssessmentHistory.isEnabled(context)) }
     var showClearHistory by remember { mutableStateOf(false) }
     var usageAccess by remember { mutableStateOf(AppUsage.hasAccess(context)) }
     var usageRecords by remember { mutableStateOf<List<AppUsageRecord>>(emptyList()) }
@@ -178,6 +179,20 @@ private fun CaceHome() {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Saved on this device", style = MaterialTheme.typography.titleLarge)
                 Text("${history.size} recent records stored locally. They remain through app updates and are removed if CACE is uninstalled or its app data is cleared.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        historyEnabled = !historyEnabled
+                        AssessmentHistory.setEnabled(context, historyEnabled)
+                    }) { Text(if (historyEnabled) "Pause history" else "Resume history") }
+                    OutlinedButton(enabled = history.isNotEmpty(), onClick = {
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "CACE assessment history")
+                            putExtra(Intent.EXTRA_TEXT, AssessmentHistory.export(context))
+                        }
+                        context.startActivity(Intent.createChooser(intent, "Export CACE history"))
+                    }) { Text("Export history") }
+                }
                 history.firstOrNull()?.let { Text("Latest: ${it.title} • ${it.createdAt}") }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(enabled = history.isNotEmpty(), onClick = { showClearHistory = true }) { Text("Clear history") }
