@@ -24,7 +24,7 @@ object AssessmentHistory {
 
     @Synchronized
     fun export(context: Context): String = load(context).joinToString("\n\n") {
-        "\${it.createdAt} • \${it.title}\n\${it.content}"
+        "${it.createdAt} • ${it.title}\n${it.content}"
     }
 
     @Synchronized
