@@ -105,7 +105,8 @@ data class BatteryIntelligence(
                 val value = manager.getLongProperty(id)
                 return value.takeIf { it > 0L && it != Long.MIN_VALUE }
             }
-            val currentUa = property(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+            val currentRaw = manager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+            val currentUa = currentRaw.takeIf { it != 0L && it != Long.MIN_VALUE }
             val chargeUah = property(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
             return BatteryIntelligence(
                 levelPercent = percent,
