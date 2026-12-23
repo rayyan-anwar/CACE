@@ -145,9 +145,9 @@ private fun CaceHome() {
                                 AssessmentHistory.save(
                                     context,
                                     "7-day app foreground usage",
-                                    records.joinToString("\\n") { "${it.packageName}: ${formatUsageDuration(it.foregroundMillis)}" }
+                                    records.joinToString("\n") { "${it.packageName}: ${formatUsageDuration(it.foregroundMillis)}" }
                                         .ifBlank { "No app foreground usage data was returned." } +
-                                        "\\nSource: Android UsageStatsManager; OS-reported foreground duration, not CPU/RAM/battery."
+                                        "\nSource: Android UsageStatsManager; OS-reported foreground duration, not CPU/RAM/battery."
                                 )
                             }
                             withContext(Dispatchers.Main) {
