@@ -37,19 +37,22 @@ data class BatteryIntelligence(
     val healthPercent: Double?
         get() = degradationPercent?.let { 100.0 - it }
 
-    fun recommendations(): List<String> = buildList {
-        if (temperatureC != null && temperatureC >= 45.0)
-            add("Battery temperature is elevated. Pause demanding workloads and let the device cool.")
-        if (temperatureC != null && temperatureC >= 50.0)
-            add("Battery temperature is high. Disconnect charging if safe and stop heavy use.")
-        if (degradationPercent != null && degradationPercent >= 20.0)
-            add("Measured capacity indicates notable battery wear. Consider a service assessment.")
-        if (levelPercent != null && levelPercent <= 15 && pluggedIn == false)
-            add("Battery is low. Enable the device's built-in battery saver if needed.")
-        if (currentMa != null && currentMa < 0)
-            add("The device reports battery discharge current. Check high-use apps in Android Settings.")
-        if (isCharging(chargingStatus) && temperatureC != null && temperatureC >= 40.0)
-            add("Charging while warm. Reduce workload and avoid covering the device.")
+    fun recommendations(): List<String> {
+        val wearPercent = degradationPercent
+        return buildList {
+            if (temperatureC != null && temperatureC >= 45.0)
+                add("Battery temperature is elevated. Pause demanding workloads and let the device cool.")
+            if (temperatureC != null && temperatureC >= 50.0)
+                add("Battery temperature is high. Disconnect charging if safe and stop heavy use.")
+            if (wearPercent != null && wearPercent >= 20.0)
+                add("Measured capacity indicates notable battery wear. Consider a service assessment.")
+            if (levelPercent != null && levelPercent <= 15 && pluggedIn == false)
+                add("Battery is low. Enable the device's built-in battery saver if needed.")
+            if (currentMa != null && currentMa < 0)
+                add("The device reports battery discharge current. Check high-use apps in Android Settings.")
+            if (isCharging(chargingStatus) && temperatureC != null && temperatureC >= 40.0)
+                add("Charging while warm. Reduce workload and avoid covering the device.")
+        }
     }
 
     fun asJson(): JSONObject = JSONObject()
