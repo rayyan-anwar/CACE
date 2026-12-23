@@ -10,7 +10,7 @@ data class HistoryRecord(val title: String, val createdAt: String, val content: 
 
 object AssessmentHistory {
     private const val PREFS = "cace_local_history"
-    private const val KEY_RECORDS = "records"
+    private const val KEY_RECORDS = "records"\n    private const val KEY_ENABLED = "enabled"
     private const val MAX_RECORDS = 40
     private const val MAX_RECORD_CHARS = 64 * 1024
 
@@ -31,7 +31,7 @@ object AssessmentHistory {
 
     @Synchronized
     fun save(context: Context, title: String, content: String) {
-        if (title.isBlank() || content.isBlank()) return
+        if (!isEnabled(context) || title.isBlank() || content.isBlank()) return
         val records = (listOf(HistoryRecord(title.take(100), Instant.now().toString(), content.take(MAX_RECORD_CHARS))) +
             load(context)).take(MAX_RECORDS)
         val array = JSONArray()
