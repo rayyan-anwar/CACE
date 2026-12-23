@@ -3,6 +3,7 @@ package org.ralpha.cace
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -51,6 +52,8 @@ private fun CaceHome() {
     var busy by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf(AssessmentHistory.load(context)) }
     var showClearHistory by remember { mutableStateOf(false) }
+    var usageAccess by remember { mutableStateOf(AppUsage.hasAccess(context)) }
+    var usageRecords by remember { mutableStateOf<List<AppUsageRecord>>(emptyList()) }
 
     val apkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -122,6 +125,45 @@ private fun CaceHome() {
                         }
                     }
                 }) { Text(if (busy) "Working…" else "Run CPU benchmark") }
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("App usage (optional)", style = MaterialTheme.typography.titleLarge)
+                Text("With your permission, Android reports approximate foreground time for apps over the last 7 days. This does not provide per-app CPU, RAM or exact battery consumption.")
+                Text(if (usageAccess) "Usage Access: enabled" else "Usage Access: not enabled")
+                OutlinedButton(onClick = {
+                    context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                }) { Text("Open Usage Access settings") }
+                Button(enabled = !busy, onClick = {
+                    usageAccess = AppUsage.hasAccess(context)
+                    if (usageAccess) {
+                        busy = true
+                        scope.launch(Dispatchers.IO) {
+                            val result = runCatching { AppUsage.lastSevenDays(context) }
+                            result.getOrNull()?.let { records ->
+                                AssessmentHistory.save(
+                                    context,
+                                    "7-day app foreground usage",
+                                    records.joinToString("\\n") { "${it.packageName}: ${formatUsageDuration(it.foregroundMillis)}" }
+                                        .ifBlank { "No app foreground usage data was returned." } +
+                                        "\\nSource: Android UsageStatsManager; OS-reported foreground duration, not CPU/RAM/battery."
+                                )
+                            }
+                            withContext(Dispatchers.Main) {
+                                usageRecords = result.getOrDefault(emptyList())
+                                history = AssessmentHistory.load(context)
+                                message = result.exceptionOrNull()?.message ?: "7-day app usage refreshed."
+                                busy = false
+                            }
+                        }
+                    } else {
+                        message = "Enable Usage Access in Android settings, return to CACE, then refresh."
+                    }
+                }) { Text("Check access & refresh 7-day usage") }
+                usageRecords.forEach { record ->
+                    Text("${record.packageName} • ${formatUsageDuration(record.foregroundMillis)}")
+                }
             }
         }
         Card(Modifier.fillMaxWidth()) {
