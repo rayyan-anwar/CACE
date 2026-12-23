@@ -214,7 +214,7 @@ private fun CaceHome() {
             }) { Text("Share report") }
         }
         Text(message, style = MaterialTheme.typography.bodySmall)
-        Text("Privacy: no account, analytics SDK, background upload, or special permission is required.", style = MaterialTheme.typography.bodySmall)
+        Text("Privacy: no account, analytics SDK or background upload. Core diagnostics need no special access; app-usage history is optional and requires your explicit Usage Access approval.", style = MaterialTheme.typography.bodySmall)
         Text("Saved history is private to this app and is not backed up or synced. Export reports before uninstalling CACE.", style = MaterialTheme.typography.bodySmall)
         Text("A benchmark is a short workload sample, not a guarantee of real-world performance.", style = MaterialTheme.typography.bodySmall)
     }
