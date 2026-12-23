@@ -9,6 +9,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.zip.ZipFile
 
 const val MAX_APK_BYTES = 512L * 1024 * 1024
 
@@ -38,14 +39,25 @@ data class ApkReport(
     val versionCode: Long,
     val minSdk: Int?,
     val targetSdk: Int?,
-    val permissions: List<String>
+    val permissions: List<String>,
+    val apkSizeBytes: Long,
+    val deviceSdk: Int,
+    val nativeAbis: Set<String>?
 ) {
+    val minSdkCompatibility: CompatibilityState
+        get() = evaluateMinSdkCompatibility(minSdk, deviceSdk)
+    val abiCompatibility: CompatibilityState
+        get() = evaluateAbiCompatibility(nativeAbis, Build.SUPPORTED_ABIS.toSet())
     fun asReport(): String = buildString {
         appendLine("CACE APK Inspection (metadata only)")
         appendLine("Package: $packageName")
         appendLine("Version: $versionName ($versionCode)")
         appendLine("Minimum SDK: ${minSdk ?: "Unknown"}")
         appendLine("Target SDK: ${targetSdk ?: "Unknown"}")
+        appendLine("APK download size: ${formatBytes(apkSizeBytes)}")
+        appendLine("Minimum Android API compatibility: $minSdkCompatibility (device API $deviceSdk)")
+        appendLine("Native ABIs: ${nativeAbis?.sorted()?.joinToString().orEmpty().ifBlank { if (nativeAbis == null) "Unknown" else "None declared" }}")
+        appendLine("Native ABI compatibility: $abiCompatibility")
         appendLine("Declared permissions (${permissions.size}):")
         permissions.forEach { appendLine("• $it") }
         appendLine("No installation, execution, malware scan, or upload was performed.")
@@ -69,7 +81,33 @@ object ApkInspector {
             versionCode = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong(),
             minSdk = app?.minSdkVersion,
             targetSdk = app?.targetSdkVersion,
-            permissions = info.requestedPermissions?.toList()?.sorted() ?: emptyList()
+            permissions = info.requestedPermissions?.toList()?.sorted() ?: emptyList(),
+            apkSizeBytes = apk.length(),
+            deviceSdk = Build.VERSION.SDK_INT,
+            nativeAbis = readNativeAbis(apk)
         )
+    }
+
+    /** Reads ZIP entry names only; no APK content is extracted or executed. */
+    private fun readNativeAbis(apk: File): Set<String>? = runCatching {
+        ZipFile(apk).use { zip ->
+            val abis = mutableSetOf<String>()
+            val entries = zip.entries()
+            var count = 0
+            var complete = true
+            while (entries.hasMoreElements()) {
+                if (++count > 100_000) {
+                    complete = false
+                    break
+                }
+                val entry = entries.nextElement()
+                val parts = entry.name.split('/', limit = 3)
+                if (!entry.isDirectory && parts.size == 3 && parts[0] == "lib" && parts[1].isNotBlank()) {
+                    abis += parts[1]
+                }
+            }
+            if (complete) abis else null
+        }
+    }.getOrNull()
     }
 }
