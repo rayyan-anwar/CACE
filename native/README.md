@@ -11,7 +11,7 @@ These are native starter clients, separate from the installable PWA.
 - Device snapshot: model, Android version, logical CPU count, memory, app-accessible storage and battery when available.
 - CPU benchmark: bounded local square-root workload.
 - APK Inspector: user-selected APK metadata and declared permissions only. It never installs or executes the selected APK.
-- APK staging is capped at 512 MiB and rejects oversized input before writing beyond the limit.
+- APK staging is capped at 512 MiB and rejects oversized input before writing beyond the limit.\n- Optional Android Usage Access reports OS-reported foreground duration over the last 7 days after the user enables it in Settings. It does not claim per-app CPU, RAM or exact battery use.
 - Recent device snapshots, APK assessments and benchmark results are stored locally (maximum 40 records, 64 KiB per record). They survive app updates; users can clear history in the app.
 - Local history is not backed up or synced. Android removes private app data on uninstall or when app data is cleared. Export reports before uninstalling.
 - Exports a local JSON report using the shared `cace.device-report` schema 1.2 contract.
