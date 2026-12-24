@@ -2,6 +2,7 @@
 package org.ralpha.cace
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,6 +35,13 @@ class BatteryIntelligenceTest {
         assertNull(zero.degradationPercent)
         assertNull(zero.healthPercent)
         assertNull(negative.degradationPercent)
+    }
+
+    @Test fun avoidsDuplicateWarmChargingWarningAtHighTemperature() {
+        val hotAndCharging = BatteryIntelligence(60, "Charging", true, 48.0, 3900, "Good", 500.0, 3000.0)
+        val recommendations = hotAndCharging.recommendations()
+        assertTrue(recommendations.any { it.contains("temperature is elevated", ignoreCase = true) })
+        assertFalse(recommendations.any { it.contains("Charging while warm", ignoreCase = true) })
     }
 
     @Test fun warnsOnHighTemperatureAndLowBattery() {
