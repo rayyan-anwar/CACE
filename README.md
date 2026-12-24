@@ -85,7 +85,16 @@ A lightweight, permission-based local agent could eventually let the website req
 
 ## Release status
 
-The current public release is still `v0.3.0-beta`. The codebase is being prepared for a **v0.5.0-beta public beta before 2027**, not represented as a finished or stable v1.0.0. Main commit `a745b64f367e58646f858ef7b842b839c5aa4bb3` has passed [Linux/macOS source packaging](https://github.com/rayyan-anwar/CACE/actions/runs/51058902590). The corrected seeded [10-minute AppFit fuzz campaign](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252) completed successfully on the harness-fix commit. The latest full test matrix is being retried because macOS jobs were cancelled in its first attempt ([run 51058902546](https://github.com/rayyan-anwar/CACE/actions/runs/51058902546)). Windows portable ZIP/installer packaging passed on the previous main baseline; it must be rerun on the final release candidate. Physical-device testing, independent AppFit review, accessibility checks on real assistive technology, native dependency/license review and final artifact verification remain open. The Windows installer is unsigned unless a valid signing certificate is configured. CI and simulator builds are not physical-device certification. See [platform support](docs/platform-support.md), [beta validation checklist](docs/beta-validation-checklist.md) and [v1.0.0 release gate](docs/v1.0.0-release-gate.md).
+As of 2026-12-24, CACE remains pre-1.0 and the latest published release is **v0.3.0-beta**. The v0.5.0-beta candidate is not published yet.
+
+Latest main: `efe5395856131a611dd17388c49fdacc1939a057`.
+Recently merged:
+- PR #55: mobile impact-analysis scope, data provenance and privacy/resource limits.
+- PR #56: bounded APK staging and metadata compatibility checks, optional Android Usage Access, and local assessment history.
+
+Battery Intelligence is being integrated with those merged mobile changes in [PR #58](https://github.com/rayyan-anwar/CACE/pull/58). Its combined Python, Android, iOS simulator and source-package checks have been triggered and are queued/in progress; they are not yet verified green. PR #57 was closed as superseded to avoid overwriting the mobile history changes.
+
+The remaining v0.5.0-beta gates include a fully green exact-candidate CI matrix, Windows portable ZIP/installer artifact verification, immutable release assets and checksums, physical Windows 11 and Android phone smoke tests, PWA production/install/offline verification, publishing the beta and checking its links. Physical device testing, signing/store compliance, independent parser review, executed accessibility review, dependency/native licence inventory and external beta feedback remain release gates. CI and simulator builds are not physical-device certification. See [platform support](docs/platform-support.md), [beta validation checklist](docs/beta-validation-checklist.md) and [v1.0.0 release gate](docs/v1.0.0-release-gate.md).
 
 ## Download and use
 
