@@ -21,7 +21,8 @@ struct ContentView: View {
                     LabeledContent("Physical memory", value: report.memoryText)
                     LabeledContent("Storage free", value: report.storageFreeText)
                     LabeledContent("Storage capacity", value: report.storageTotalText)
-                    LabeledContent("Battery", value: report.batteryText)
+                    LabeledContent("Battery level", value: report.batteryText)
+                    LabeledContent("Charging state", value: report.batteryStatusText)
                     Button("Refresh device information") {
                         report = DeviceReport.collect()
                         saveHistory(report.asText())
@@ -99,6 +100,7 @@ struct DeviceReport {
     let storageFreeText: String
     let storageTotalText: String
     let batteryText: String
+    let batteryStatusText: String
     let physicalMemoryBytes: Int64
     let storageFreeBytes: Int64?
     let storageTotalBytes: Int64?
@@ -107,6 +109,14 @@ struct DeviceReport {
         let process = ProcessInfo.processInfo
         UIDevice.current.isBatteryMonitoringEnabled = true
         let battery = UIDevice.current.batteryLevel
+        let batteryState = UIDevice.current.batteryState
+        let chargingState: String
+        switch batteryState {
+        case .charging: chargingState = "Charging"
+        case .full: chargingState = "Full"
+        case .unplugged: chargingState = "On battery"
+        default: chargingState = "Unavailable"
+        }
         let attributes = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
         let total = (attributes?[.systemSize] as? NSNumber)?.int64Value ?? 0
         let free = (attributes?[.systemFreeSize] as? NSNumber)?.int64Value ?? 0
@@ -118,6 +128,7 @@ struct DeviceReport {
             storageFreeText: free > 0 ? ByteCountFormatter.string(fromByteCount: free, countStyle: .file) : "Unavailable",
             storageTotalText: total > 0 ? ByteCountFormatter.string(fromByteCount: total, countStyle: .file) : "Unavailable",
             batteryText: battery >= 0 ? "\(Int((battery * 100).rounded()))%" : "Unavailable",
+            batteryStatusText: chargingState,
             physicalMemoryBytes: Int64(process.physicalMemory),
             storageFreeBytes: free > 0 ? free : nil,
             storageTotalBytes: total > 0 ? total : nil
@@ -184,6 +195,8 @@ struct DeviceReport {
         Storage free: \(storageFreeText)
         Storage capacity: \(storageTotalText)
         Battery: \(batteryText)
+        Charging state: \(batteryStatusText)
+        Battery health, temperature and cycle count: Not exposed through the public iOS APIs used by CACE.
         Collection: public iOS APIs; local only
         """
     }
