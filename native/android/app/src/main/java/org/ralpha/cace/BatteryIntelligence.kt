@@ -39,10 +39,10 @@ data class BatteryIntelligence(
     fun recommendations(): List<String> {
         val wearPercent = degradationPercent
         return buildList {
-            if (temperatureC != null && temperatureC >= 45.0)
-                add("Battery temperature is elevated. Pause demanding workloads and let the device cool.")
             if (temperatureC != null && temperatureC >= 50.0)
                 add("Battery temperature is high. Disconnect charging if safe and stop heavy use.")
+            else if (temperatureC != null && temperatureC >= 45.0)
+                add("Battery temperature is elevated. Pause demanding workloads and let the device cool.")
             if (wearPercent != null && wearPercent >= 20.0)
                 add("Measured capacity indicates notable battery wear. Consider a service assessment.")
             if (levelPercent != null && levelPercent <= 15 && pluggedIn == false)
@@ -109,7 +109,8 @@ data class BatteryIntelligence(
                 return value.takeIf { it > 0L && it != Long.MIN_VALUE }
             }
             val currentRaw = manager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-            val currentUa = currentRaw.takeIf { it != 0L && it != Long.MIN_VALUE }
+            // Zero is a valid instantaneous current reading; only the platform sentinel means unavailable.
+            val currentUa = currentRaw.takeIf { it != Long.MIN_VALUE }
             val chargeUah = property(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
             return BatteryIntelligence(
                 levelPercent = percent,
