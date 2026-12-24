@@ -33,15 +33,19 @@ Copyright (c) 2026 Rayyan Anwar.
 - WebGPU is optional and depends on browser, OS, driver and secure context.
 - Reports remain local unless the user explicitly shares or exports them. Browser JSON downloads use the shared `cace.device-report` schema 1.2; browser memory is labelled as an estimate, not exact physical RAM.
 
-## Latest automated CI evidence (2026-12-22)
+## Latest automated CI evidence (2026-12-24)
 
-- Current main `a745b64f367e58646f858ef7b842b839c5aa4bb3`: Linux/macOS source archive packaging passed [run 51058902590](https://github.com/rayyan-anwar/CACE/actions/runs/51058902590).
-- Full Python 3.11/3.12 Windows/macOS/Ubuntu matrix and CPU-only safe-model test are being retried after macOS jobs were cancelled in the first attempt: [run 51058902546](https://github.com/rayyan-anwar/CACE/actions/runs/51058902546). Windows and Ubuntu jobs passed in that first attempt.
-- Corrected seeded 10-minute AppFit fuzz campaign passed [run 51058818252](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252) on harness-fix commit `a90eef11f54736366d1b0e034720691c1a89028e`. See [AppFit security review](appfit-security-review.md).
-- Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on unchanged native source.
-- Python dependency audit and CycloneDX SBOM: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
+Current main: `55435e5f344a56408b5ec01d309127c717286973`.
 
-CI and simulator builds are not proof of successful operation on physical hardware. The Android/iOS clients are intentionally smaller than the Python desktop dashboard. Do not claim a platform as fully validated until representative physical-device tests are recorded. iOS distribution requires Apple signing and account processes.
+- [x] PR #55 mobile impact-analysis scope and privacy/resource limits merged.
+- [x] PR #56 Android APK bounds/compatibility, optional Usage Access and bounded local history merged.
+- [x] Corrected seeded AppFit fuzz campaign passed: [run 51058818252](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252).
+- [ ] Battery Intelligence integration is under review in [PR #60](https://github.com/rayyan-anwar/CACE/pull/60), latest head `68006866fcc25828a8a1573173f614a8a8823402`.
+- [ ] Latest Python, native Android/iOS simulator and source-package workflows remain pending/queued: [tests 51587103043](https://github.com/rayyan-anwar/CACE/actions/runs/51587103043), [native clients 51587103028](https://github.com/rayyan-anwar/CACE/actions/runs/51587103028), [source packaging 51587102985](https://github.com/rayyan-anwar/CACE/actions/runs/51587102985).
+- [x] Prior Android debug build/unit tests and iOS Simulator build passed on earlier unchanged native source: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154).
+- [x] Python dependency audit and CycloneDX SBOM passed on prior dependency manifests: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405).
+
+CI and simulator builds are not proof of successful operation on physical hardware. Keep platform physical-validation status pending until representative device tests are recorded.
 
 ## Validation record
 Use the [support policy](support-policy.md), [known limitations](known-limitations.md), [beta validation checklist](beta-validation-checklist.md) and [v1.0.0 release gate](v1.0.0-release-gate.md) to record CI, clean-install, physical-device, privacy and tester-feedback evidence.
