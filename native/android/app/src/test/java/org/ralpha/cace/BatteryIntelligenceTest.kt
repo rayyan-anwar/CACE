@@ -7,6 +7,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BatteryIntelligenceTest {
+    @Test fun acceptsZeroAndNegativeCurrentButRejectsUnavailableSentinels() {
+        assertEquals(0L, usableBatteryProperty(0L))
+        assertEquals(-500_000L, usableBatteryProperty(-500_000L))
+        assertNull(usableBatteryProperty(Int.MIN_VALUE.toLong()))
+        assertNull(usableBatteryProperty(Long.MIN_VALUE))
+    }
+
     @Test fun computesDegradationOnlyWhenBothCapacitiesExist() {
         val measured = BatteryIntelligence(80, "Discharging", false, 32.0, 3900, "Good", -450.0, 3200.0,
             cycleCount = 300, designCapacityMah = 4000.0, fullChargeCapacityMah = 3200.0)
