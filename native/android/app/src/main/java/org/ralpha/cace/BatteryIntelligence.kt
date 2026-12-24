@@ -9,6 +9,13 @@ import android.os.Build
 import org.json.JSONObject
 
 /**
+ * Android returns Integer.MIN_VALUE when a battery property is unavailable.
+ * Zero is valid for current/charge readings, and negative current is valid discharge.
+ */
+internal fun usableBatteryProperty(value: Long): Long? =
+    value.takeUnless { it == Long.MIN_VALUE || it == Int.MIN_VALUE.toLong() }
+
+/**
  * Best-effort battery snapshot from public Android APIs.
  * Unsupported values stay null; this class does not poll or run in the background.
  */
@@ -105,12 +112,11 @@ data class BatteryIntelligence(
             val manager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
             fun property(id: Int): Long? {
                 if (Build.VERSION.SDK_INT < 21) return null
-                val value = manager.getLongProperty(id)
-                return value.takeIf { it > 0L && it != Long.MIN_VALUE }
+                return usableBatteryProperty(manager.getLongProperty(id))?.takeIf { it >= 0L }
             }
-            val currentRaw = manager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-            // Zero is a valid instantaneous current reading; only the platform sentinel means unavailable.
-            val currentUa = currentRaw.takeIf { it != Long.MIN_VALUE }
+            val currentUa = if (Build.VERSION.SDK_INT >= 21) {
+                usableBatteryProperty(manager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW))
+            } else null
             val chargeUah = property(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
             return BatteryIntelligence(
                 levelPercent = percent,
