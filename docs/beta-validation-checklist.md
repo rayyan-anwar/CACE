@@ -12,8 +12,8 @@ Current main: `de51f66cbfddb3ae473ff2c04e4689ab024d1d8e`.
 - [x] PR #56 Android APK bounds/compatibility, optional Usage Access and bounded local history merged.
 - [x] Corrected seeded 10-minute AppFit coverage-guided fuzz campaign: [run 51058818252](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252). Automated fuzzing does not replace independent adversarial review.
 - [x] Python/Android checks passed on previous integration revisions, including prior Android build/unit tests and the Python 3.11/3.12 Windows/Ubuntu jobs.
-- [ ] Battery Intelligence integration is in [PR #61](https://github.com/rayyan-anwar/CACE/pull/60), latest head `f86b19b9811953c98ec15e9db9fa889713890a3b`. It includes fixes for Android battery property sentinels and Android report line breaks.
-- [ ] Latest-head workflows are pending/queued: [tests 51587404979](https://github.com/rayyan-anwar/CACE/actions/runs/51587404979), [native clients 51587405011](https://github.com/rayyan-anwar/CACE/actions/runs/51587405011), [source packaging 51587404989](https://github.com/rayyan-anwar/CACE/actions/runs/51587404989). Do not count earlier PR runs as validation of this latest commit.
+- [ ] Battery Intelligence integration is under review in the [current pull requests](https://github.com/rayyan-anwar/CACE/pulls). It includes fixes for Android battery property sentinels and Android report line breaks. The latest Python, native Android/iOS and source-package workflows must pass on the exact final candidate; do not count earlier PR runs as validation.
+
 - [ ] Windows portable ZIP/unsigned installer must be rebuilt and verified on the exact beta candidate.
 - [x] Device validation template and accessibility review procedure are documented; execution on physical devices and assistive technology remains pending.
 
