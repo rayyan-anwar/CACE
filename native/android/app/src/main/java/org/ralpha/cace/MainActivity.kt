@@ -46,6 +46,7 @@ private fun CaceHome() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var snapshot by remember { mutableStateOf(DeviceSnapshot.collect(context)) }
+    var battery by remember { mutableStateOf(BatteryIntelligence.collect(context)) }
     var benchmark by remember { mutableStateOf<BenchmarkResult?>(null) }
     var apkReport by remember { mutableStateOf<ApkReport?>(null) }
     var message by remember { mutableStateOf("All analysis stays on this device.") }
@@ -101,13 +102,26 @@ private fun CaceHome() {
                 OutlinedButton(onClick = {
                     val refreshedSnapshot = DeviceSnapshot.collect(context)
                     snapshot = refreshedSnapshot
-                    val reportText = refreshedSnapshot.asReport()
+                    battery = BatteryIntelligence.collect(context)
+                    val reportText = refreshedSnapshot.asReport() + "\\n\\nBattery Intelligence:\\n" + battery.asJson().toString(2)
                     scope.launch(Dispatchers.IO) {
                         AssessmentHistory.save(context, "Device snapshot", reportText)
                         val updatedHistory = AssessmentHistory.load(context)
                         withContext(Dispatchers.Main) { history = updatedHistory }
                     }
                 }) { Text("Refresh device data") }
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Battery Intelligence", style = MaterialTheme.typography.titleLarge)
+                Text("Charging: ${battery.chargingStatus} · ${battery.healthStatus}")
+                Text("Temperature: ${battery.temperatureC?.let { String.format("%.1f °C", it) } ?: "Unavailable"}")
+                Text("Voltage: ${battery.voltageMv?.let { "$it mV" } ?: "Unavailable"}")
+                Text("Current: ${battery.currentMa?.let { String.format("%.0f mA", it) } ?: "Unavailable"}")
+                Text("Charge counter: ${battery.chargeCounterMah?.let { String.format("%.0f mAh", it) } ?: "Unavailable"}")
+                Text("Cycle count and battery capacity health: unavailable unless the device exposes supported capacity data.")
+                battery.recommendations().forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
             }
         }
         Card(Modifier.fillMaxWidth()) {
@@ -206,6 +220,8 @@ private fun CaceHome() {
             OutlinedButton(onClick = {
                 val report = buildString {
                     append(snapshot.asReport())
+                    appendLine().appendLine("Battery Intelligence:")
+                    append(battery.asJson().toString(2))
                     benchmark?.let { appendLine().appendLine("CPU benchmark: ${it.operationsPerSecond} operations/s; ${it.elapsedMs} ms") }
                     apkReport?.let { appendLine().appendLine(it.asReport()) }
                 }
