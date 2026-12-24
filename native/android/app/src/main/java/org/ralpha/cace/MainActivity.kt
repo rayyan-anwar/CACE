@@ -103,7 +103,7 @@ private fun CaceHome() {
                     val refreshedSnapshot = DeviceSnapshot.collect(context)
                     snapshot = refreshedSnapshot
                     battery = BatteryIntelligence.collect(context)
-                    val reportText = refreshedSnapshot.asReport() + "\\n\\nBattery Intelligence:\\n" + battery.asJson().toString(2)
+                    val reportText = refreshedSnapshot.asReport() + "\n\nBattery Intelligence:\n" + battery.asJson().toString(2)
                     scope.launch(Dispatchers.IO) {
                         AssessmentHistory.save(context, "Device snapshot", reportText)
                         val updatedHistory = AssessmentHistory.load(context)
