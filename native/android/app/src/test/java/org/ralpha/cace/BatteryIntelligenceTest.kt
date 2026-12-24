@@ -20,6 +20,15 @@ class BatteryIntelligenceTest {
         assertNull(unknown.healthPercent)
     }
 
+    @Test fun zeroOrNegativeFullCapacityRemainsUnavailable() {
+        val zero = BatteryIntelligence(80, "Discharging", false, null, null, "Unknown", null, null,
+            designCapacityMah = 4000.0, fullChargeCapacityMah = 0.0)
+        val negative = zero.copy(fullChargeCapacityMah = -1.0)
+        assertNull(zero.degradationPercent)
+        assertNull(zero.healthPercent)
+        assertNull(negative.degradationPercent)
+    }
+
     @Test fun warnsOnHighTemperatureAndLowBattery() {
         val hot = BatteryIntelligence(10, "Discharging", false, 47.0, 3800, "Good", -500.0, null)
         val recommendations = hot.recommendations()
