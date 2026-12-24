@@ -87,13 +87,13 @@ A lightweight, permission-based local agent could eventually let the website req
 
 As of 2026-12-24, CACE remains pre-1.0. The latest published release is **v0.3.0-beta**; v0.5.0-beta has not been published.
 
-Latest main: `55435e5f344a56408b5ec01d309127c717286973`.
+Latest main: `de51f66cbfddb3ae473ff2c04e4689ab024d1d8e`.
 
 Recently merged:
 - PR #55: mobile impact-analysis scope, data provenance and privacy/resource limits.
 - PR #56: bounded APK staging and metadata compatibility checks, optional Android Usage Access, and local assessment history.
 
-Battery Intelligence is being integrated with those merged mobile changes in [PR #60](https://github.com/rayyan-anwar/CACE/pull/60). The current PR head is `68006866fcc25828a8a1573173f614a8a8823402`. It preserves mobile history, adds Android battery telemetry and iOS charging state, corrects Android battery-property sentinel handling, and fixes saved-report line breaks. Fresh Python, Android/iOS and source-package workflows are pending/queued; do not treat them as passed until every latest-head job completes.
+Battery Intelligence is being integrated with those merged mobile changes in [PR #61](https://github.com/rayyan-anwar/CACE/pull/60). The current PR head is `f86b19b9811953c98ec15e9db9fa889713890a3b`. It preserves mobile history, adds Android battery telemetry and iOS charging state, corrects Android battery-property sentinel handling, and fixes saved-report line breaks. Fresh Python, Android/iOS and source-package workflows are pending/queued; do not treat them as passed until every latest-head job completes.
 
 The v0.5.0-beta gates still include a fully green exact-candidate CI matrix, Windows portable ZIP/installer verification, immutable release assets and checksums, physical Windows 11 and Android smoke tests, PWA production/install/offline verification, and publication of the beta. Physical device testing, signing/store compliance, independent parser review, executed accessibility review, dependency/native licence inventory and external beta feedback remain release gates. CI and simulator builds are not physical-device certification. See [platform support](docs/platform-support.md), [beta validation checklist](docs/beta-validation-checklist.md) and [v1.0.0 release gate](docs/v1.0.0-release-gate.md).
 
