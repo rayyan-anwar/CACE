@@ -4,19 +4,20 @@ Copyright (c) 2026 Rayyan Anwar.
 
 This checklist distinguishes automated checks from physical-device and release-owner validation. Source compilation is not proof of real-device reliability.
 
-## Latest automated CI evidence (2026-12-22)
+## Latest automated CI evidence (2026-12-24)
 
-Current main commit: `a745b64f367e58646f858ef7b842b839c5aa4bb3`.
+Current main: `55435e5f344a56408b5ec01d309127c717286973`.
 
-- [ ] Full Python 3.11/3.12 Windows/macOS/Ubuntu matrix plus CPU-only safe-model test: first attempt [run 51058902546](https://github.com/rayyan-anwar/CACE/actions/runs/51058902546) had successful Windows/Ubuntu jobs but macOS jobs were cancelled; a retry is queued. Do not mark the full matrix green until all six platform/version jobs pass.
-- [x] Linux/macOS source archive packaging: [run 51058902590](https://github.com/rayyan-anwar/CACE/actions/runs/51058902590), both jobs passed on current main.
-- [x] Corrected seeded 10-minute AppFit coverage-guided fuzz campaign: [run 51058818252](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252), successful on harness-fix commit `a90eef11f54736366d1b0e034720691c1a89028e`. The seed corpus is now passed to libFuzzer. This does not replace independent adversarial review.
-- [x] Android debug build/unit tests and iOS Simulator build: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154), successful on unchanged native source.
-- [x] Python dependency vulnerability audit and CycloneDX SBOM: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405), successful on unchanged dependency manifests.
-- [x] APK archive/XML parser hardening and report-path redaction regression tests passed in the latest Python matrix.
-- [x] Accessibility and responsive review procedure: [accessibility checklist](accessibility-review-checklist.md).
+- [x] PR #55 mobile impact-analysis scope and privacy/resource limits merged.
+- [x] PR #56 Android APK bounds/compatibility, optional Usage Access and bounded local history merged.
+- [x] Corrected seeded 10-minute AppFit coverage-guided fuzz campaign: [run 51058818252](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252). Automated fuzzing does not replace independent adversarial review.
+- [x] Python/Android checks passed on previous integration revisions, including prior Android build/unit tests and the Python 3.11/3.12 Windows/Ubuntu jobs.
+- [ ] Battery Intelligence integration is in [PR #60](https://github.com/rayyan-anwar/CACE/pull/60), latest head `68006866fcc25828a8a1573173f614a8a8823402`. It includes fixes for Android battery property sentinels and Android report line breaks.
+- [ ] Latest-head workflows are pending/queued: [tests 51587103043](https://github.com/rayyan-anwar/CACE/actions/runs/51587103043), [native clients 51587103028](https://github.com/rayyan-anwar/CACE/actions/runs/51587103028), [source packaging 51587102985](https://github.com/rayyan-anwar/CACE/actions/runs/51587102985). Do not count earlier PR runs as validation of this latest commit.
+- [ ] Windows portable ZIP/unsigned installer must be rebuilt and verified on the exact beta candidate.
+- [x] Device validation template and accessibility review procedure are documented; execution on physical devices and assistive technology remains pending.
 
-Automated CI does not certify physical hardware, signed distribution, accessibility on real assistive technology, or clean-machine install/uninstall behavior. The PWA deployment has not been re-run because the latest commits changed the fuzz harness and documentation only.
+CI does not certify physical hardware, signed distribution, accessibility on real assistive technology, or clean-machine install/uninstall behavior.
 
 ## Physical device checks
 
