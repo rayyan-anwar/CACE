@@ -42,3 +42,7 @@ xcodebuild -project CACEiOS.xcodeproj -scheme CACEiOS -sdk iphonesimulator -dest
 These first native clients are a functional baseline, not feature parity with the desktop Python application. Android and iOS report sharing includes the shared `cace.device-report` JSON schema 1.2 alongside a readable text report. Physical-device validation remains pending. The Android APK inspector reports only manifest metadata exposed by Android's package parser; it is not a malware scanner or safety verdict. iOS reports only information Apple makes available to ordinary apps.
 
 CI builds are not a substitute for installation and validation on physical devices. Record real-device model, OS version, test date and outcomes before describing a platform as fully validated. Do not upload diagnostic data automatically.
+
+## Mobile application impact analysis
+
+The next mobile product capability is specified in [Mobile Application Impact Analysis](../docs/mobile-app-impact-analysis.md). The specification separates pre-install compatibility checks from post-install observations and distinguishes measured, OS-reported, estimated and unavailable values. Android can optionally use user-granted Usage Access for foreground-time history; exact per-app battery energy and per-app memory are not universally exposed. iOS remains limited to public APIs and user-supplied requirements; arbitrary cross-app inspection is not available to ordinary iOS apps. This specification is a delivery contract, not a claim that these future capabilities are already implemented.
