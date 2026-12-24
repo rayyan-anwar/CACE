@@ -56,7 +56,8 @@ data class BatteryIntelligence(
                 add("Battery is low. Enable the device's built-in battery saver if needed.")
             if (currentMa != null && currentMa < 0)
                 add("The device reports battery discharge current. Check high-use apps in Android Settings.")
-            if (isCharging(chargingStatus) && temperatureC != null && temperatureC >= 40.0)
+            if (isCharging(chargingStatus) && temperatureC != null &&
+                temperatureC >= 40.0 && temperatureC < 45.0)
                 add("Charging while warm. Reduce workload and avoid covering the device.")
         }
     }
