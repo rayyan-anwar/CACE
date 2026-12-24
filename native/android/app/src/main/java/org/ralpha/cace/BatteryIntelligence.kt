@@ -7,7 +7,6 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import org.json.JSONObject
-import java.util.Locale
 
 /**
  * Best-effort battery snapshot from public Android APIs.
@@ -30,7 +29,7 @@ data class BatteryIntelligence(
         get() {
             val design = designCapacityMah ?: return null
             val full = fullChargeCapacityMah ?: return null
-            if (design <= 0 || full < 0) return null
+            if (design <= 0 || full <= 0) return null
             return ((design - full) / design * 100.0).coerceIn(0.0, 100.0)
         }
 
