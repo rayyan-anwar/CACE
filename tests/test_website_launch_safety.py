@@ -11,6 +11,8 @@ def test_public_website_does_not_claim_stable_release():
     assert "The current public download is v0.3.0-beta." in html
     assert "CACE v1.0.0 is not yet released." in html
     assert "./privacy.html" in html
+    assert "View current downloads" in html
+    assert "releases/latest/download/CACE-portable-source.zip\" target=\"_blank\"" not in html
 
 
 def test_privacy_notice_discloses_local_processing_and_external_font_host():
