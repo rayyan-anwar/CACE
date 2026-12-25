@@ -87,13 +87,13 @@ A lightweight, permission-based local agent could eventually let the website req
 
 As of 2026-12-24, CACE remains pre-1.0. The latest published release is **v0.3.0-beta**; v0.5.0-beta has not been published.
 
-Latest main: `55435e5f344a56408b5ec01d309127c717286973`.
+Latest main: `de51f66cbfddb3ae473ff2c04e4689ab024d1d8e`.
 
 Recently merged:
 - PR #55: mobile impact-analysis scope, data provenance and privacy/resource limits.
 - PR #56: bounded APK staging and metadata compatibility checks, optional Android Usage Access, and local assessment history.
 
-Battery Intelligence is being integrated with those merged mobile changes in [PR #60](https://github.com/rayyan-anwar/CACE/pull/60). The current PR head is `68006866fcc25828a8a1573173f614a8a8823402`. It preserves mobile history, adds Android battery telemetry and iOS charging state, corrects Android battery-property sentinel handling, and fixes saved-report line breaks. Fresh Python, Android/iOS and source-package workflows are pending/queued; do not treat them as passed until every latest-head job completes.
+Battery Intelligence is being integrated with those merged mobile changes in an open review: [view current pull requests](https://github.com/rayyan-anwar/CACE/pulls). The integration preserves mobile history, adds Android battery telemetry and iOS charging state, corrects Android battery-property sentinel handling, and fixes saved-report line breaks. Fresh Python, Android/iOS and source-package workflows must pass on the exact final candidate before merge.
 
 The v0.5.0-beta gates still include a fully green exact-candidate CI matrix, Windows portable ZIP/installer verification, immutable release assets and checksums, physical Windows 11 and Android smoke tests, PWA production/install/offline verification, and publication of the beta. Physical device testing, signing/store compliance, independent parser review, executed accessibility review, dependency/native licence inventory and external beta feedback remain release gates. CI and simulator builds are not physical-device certification. See [platform support](docs/platform-support.md), [beta validation checklist](docs/beta-validation-checklist.md) and [v1.0.0 release gate](docs/v1.0.0-release-gate.md).
 
@@ -127,7 +127,6 @@ The browser version uses browser-visible APIs. CPU vector-add runs in a cancella
 The portable release ZIP includes `start_cace.bat`. The one-click launcher is local hosting, not public cloud hosting. CACE is available while your computer and launcher are running; no NVIDIA GPU or CUDA is required for CPU mode.
 
 The local dashboard uses native operating-system tools where available to list graphics adapters: Windows PowerShell/CIM, Linux `lspci`, and macOS `system_profiler`. Each adapter is reported with its detection evidence. Missing tools are handled without guessing hardware details. NVIDIA CUDA is checked separately through PyTorch and `nvidia-smi`. On Windows, DirectML availability is verified with a real device allocation through torch-directml; AMD/Intel adapters are never mislabeled as CUDA. CPU workloads remain the fallback.
-
 
 Latest main validation (2026-12-20): the [7-job Python 3.11/3.12 Windows/macOS/Ubuntu matrix and CPU-only safe-model test](https://github.com/rayyan-anwar/CACE/actions/runs/50590716118), [Linux/macOS source packaging](https://github.com/rayyan-anwar/CACE/actions/runs/50590716079), passed. The first AppFit fuzz run completed but did not consume its valid seed corpus; a corrected seeded campaign is pending (see the [AppFit security review](docs/appfit-security-review.md)). Android debug build/unit tests and iOS Simulator build passed in [native CI](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154); dependency audit/SBOM passed in [audit CI](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405). These are automated checks, not physical-device certification. Physical-device testing, independent adversarial review, real assistive-technology accessibility review, external beta feedback and platform signing remain open. See the [AppFit security review](docs/appfit-security-review.md), [accessibility review checklist](docs/accessibility-review-checklist.md), [beta validation checklist](docs/beta-validation-checklist.md) and [v1.0.0 release gate](docs/v1.0.0-release-gate.md).
 
@@ -272,7 +271,6 @@ CACE is created and maintained by **Rayyan Anwar**. For project updates, collabo
 ## Free and open-source policy
 
 CACE is free to use and open source. There are no paid plans, subscriptions, checkout flows, payment collection or licence activation. The project is distributed under the MIT License. See [LICENSE](LICENSE). Authorship and attribution details are in [AUTHORSHIP.md](AUTHORSHIP.md). See the [changelog](CHANGELOG.md), [support policy](docs/support-policy.md), [known limitations](docs/known-limitations.md), and [security policy](SECURITY.md) before relying on a platform-specific capability.
-
 
 ## Install CACE on desktop and mobile
 

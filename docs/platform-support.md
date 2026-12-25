@@ -35,13 +35,13 @@ Copyright (c) 2026 Rayyan Anwar.
 
 ## Latest automated CI evidence (2026-12-24)
 
-Current main: `55435e5f344a56408b5ec01d309127c717286973`.
+Current main: `de51f66cbfddb3ae473ff2c04e4689ab024d1d8e`.
 
 - [x] PR #55 mobile impact-analysis scope and privacy/resource limits merged.
 - [x] PR #56 Android APK bounds/compatibility, optional Usage Access and bounded local history merged.
 - [x] Corrected seeded AppFit fuzz campaign passed: [run 51058818252](https://github.com/rayyan-anwar/CACE/actions/runs/51058818252).
-- [ ] Battery Intelligence integration is under review in [PR #60](https://github.com/rayyan-anwar/CACE/pull/60), latest head `68006866fcc25828a8a1573173f614a8a8823402`.
-- [ ] Latest Python, native Android/iOS simulator and source-package workflows remain pending/queued: [tests 51587103043](https://github.com/rayyan-anwar/CACE/actions/runs/51587103043), [native clients 51587103028](https://github.com/rayyan-anwar/CACE/actions/runs/51587103028), [source packaging 51587102985](https://github.com/rayyan-anwar/CACE/actions/runs/51587102985).
+- [ ] Battery Intelligence integration is under review in the [current pull requests](https://github.com/rayyan-anwar/CACE/pulls). It preserves the merged mobile history and adds battery telemetry where public platform APIs expose it.
+- [ ] The latest Python, native Android/iOS simulator and source-package workflows must pass on the exact final candidate.
 - [x] Prior Android debug build/unit tests and iOS Simulator build passed on earlier unchanged native source: [run 50224812154](https://github.com/rayyan-anwar/CACE/actions/runs/50224812154).
 - [x] Python dependency audit and CycloneDX SBOM passed on prior dependency manifests: [run 50225514405](https://github.com/rayyan-anwar/CACE/actions/runs/50225514405).
 
