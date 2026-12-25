@@ -33,9 +33,9 @@ Copyright (c) 2026 Rayyan Anwar.
 - WebGPU is optional and depends on browser, OS, driver and secure context.
 - Reports remain local unless the user explicitly shares or exports them. Browser JSON downloads use the shared `cace.device-report` schema 1.2; browser memory is labelled as an estimate, not exact physical RAM.
 
-## Latest automated CI evidence (2026-12-24)
+## Latest automated CI evidence (2026-12-25)
 
-Current main: `de51f66cbfddb3ae473ff2c04e4689ab024d1d8e`.
+Current main: `c4e3d872e0ea23302ed5695c13877c09c0d94a6a`.
 
 - [x] PR #55 mobile impact-analysis scope and privacy/resource limits merged.
 - [x] PR #56 Android APK bounds/compatibility, optional Usage Access and bounded local history merged.
