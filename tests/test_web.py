@@ -58,7 +58,8 @@ def test_release_download_is_prominent_and_source_repository_is_linked():
     html = (WEB / "index.html").read_text(encoding="utf-8")
     releases = "https://github.com/rayyan-anwar/CACE/releases"
     assert html.count(releases) >= 3
-    assert "Download portable CACE" in html
+    assert "Release status: pre-release" in html
+    assert "View current downloads" in html
     assert "CACE-portable-source.zip" in html
     assert "View all downloads" in html
     assert "Browse repository" in html
