@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Rayyan Anwar */
-const CACHE_NAME="cace-pwa-v2";
-const APP_SHELL=["./","./index.html","./styles.css","./premium.css","./app.js","./pwa.js","./favicon.svg","./pwa-icon.svg","./manifest.webmanifest"];
+const CACHE_NAME="cace-pwa-v3";
+const APP_SHELL=["./","./index.html","./styles.css","./premium.css","./app.js","./pwa.js","./favicon.svg","./pwa-icon.svg","./manifest.webmanifest","./privacy.html"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
