@@ -35,18 +35,40 @@ jobs:
       - name: Install audit tooling
         run: python -m pip install --upgrade pip pip-audit
       - name: Audit CPU runtime and desktop dependencies
+        id: cpu_audit
+        continue-on-error: true
         run: pip-audit -r requirements-cpu.txt --strict
       - name: Audit optional AI dependency set
+        id: ai_audit
+        continue-on-error: true
         run: pip-audit -r requirements-ai.txt --strict --vulnerability-service osv
-      - name: Generate CPU and AI dependency inventories
+      - name: Generate CPU dependency inventory
+        if: always()
+        continue-on-error: true
         run: |
           mkdir -p dist
-          pip-audit -r requirements-cpu.txt --format cyclonedx-json --output dist/cace-cpu-sbom.cdx.json
-          pip-audit -r requirements-ai.txt --vulnerability-service osv --format cyclonedx-json --output dist/cace-ai-sbom.cdx.json
+          pip-audit -r requirements-cpu.txt --format cyclonedx-json --output dist/cace-cpu-sbom.cdx.json || test -s dist/cace-cpu-sbom.cdx.json
+      - name: Generate optional AI dependency inventory
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p dist
+          pip-audit -r requirements-ai.txt --vulnerability-service osv --format cyclonedx-json --output dist/cace-ai-sbom.cdx.json || test -s dist/cace-ai-sbom.cdx.json
       - name: Upload dependency inventory
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: CACE-Python-dependency-SBOM
           path: dist/*.cdx.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
+      - name: Enforce dependency security gate
+        if: always()
+        env:
+          CPU_AUDIT_OUTCOME: ${{ steps.cpu_audit.outcome }}
+          AI_AUDIT_OUTCOME: ${{ steps.ai_audit.outcome }}
+        run: |
+          if [ "$CPU_AUDIT_OUTCOME" != "success" ] || [ "$AI_AUDIT_OUTCOME" != "success" ]; then
+            echo "Dependency audit found vulnerabilities or could not complete. See both audit outputs and the uploaded SBOMs."
+            exit 1
+          fi
