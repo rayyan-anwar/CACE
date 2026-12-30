@@ -10,6 +10,10 @@ struct ContentView: View {
     @State private var shareItems: [Any] = []
     @State private var historyEnabled = UserDefaults.standard.object(forKey: "cace.history.enabled") as? Bool ?? true
     @State private var savedHistory: [String] = UserDefaults.standard.stringArray(forKey: "cace.history") ?? []
+    @State private var appName = ""
+    @State private var requiredRamGiB = ""
+    @State private var requiredStorageGiB = ""
+    @State private var requiredLogicalCores = ""
 
     var body: some View {
         NavigationStack {
@@ -43,6 +47,28 @@ struct ContentView: View {
                         }
                     }
                     .disabled(isRunning)
+                }
+                Section("App compatibility (declared requirements)") {
+                    Text("Compare publisher-provided or user-entered requirements with this device. CACE does not inspect other App Store apps.")
+                        .font(.footnote)
+                    TextField("App name (optional)", text: $appName)
+                    TextField("Minimum RAM (GiB)", text: $requiredRamGiB).keyboardType(.decimalPad)
+                    TextField("Minimum free storage (GiB)", text: $requiredStorageGiB).keyboardType(.decimalPad)
+                    TextField("Minimum logical CPU cores", text: $requiredLogicalCores).keyboardType(.numberPad)
+                    LabeledContent("RAM", value: requirementStatus(requiredRamGiB, available: Double(report.physicalMemoryBytes) / 1_073_741_824))
+                    LabeledContent("Free storage", value: requirementStatus(requiredStorageGiB, available: report.storageFreeBytes.map { Double($0) / 1_073_741_824 }))
+                    LabeledContent("Logical CPU cores", value: requirementStatus(requiredLogicalCores, available: Double(report.logicalCores)))
+                    Button("Save comparison to local history") {
+                        let label = appName.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let summary = [
+                            "App: " + (label.isEmpty ? "User-supplied requirements" : label),
+                            "RAM: " + requirementStatus(requiredRamGiB, available: Double(report.physicalMemoryBytes) / 1_073_741_824),
+                            "Free storage: " + requirementStatus(requiredStorageGiB, available: report.storageFreeBytes.map { Double($0) / 1_073_741_824 }),
+                            "Logical CPU cores: " + requirementStatus(requiredLogicalCores, available: Double(report.logicalCores)),
+                            "Source: user-entered requirements compared with public iOS device information. Not a performance guarantee."
+                        ].joined(separator: "\n")
+                        saveHistory("App compatibility: " + (label.isEmpty ? "unnamed app" : label), summary)
+                    }
                 }
                 Section("Report") {
                     Button("Share local report") {
@@ -81,6 +107,16 @@ struct ContentView: View {
                 ShareSheet(items: shareItems)
             }
         }
+    }
+
+    private func requirementStatus(_ raw: String, available: Double?) -> String {
+        let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return "Not supplied" }
+        guard let required = Double(value), required.isFinite, required >= 0 else {
+            return "Invalid requirement"
+        }
+        guard let available, available.isFinite, available >= 0 else { return "Unavailable" }
+        return required <= available ? "Meets declared requirement" : "Below declared requirement"
     }
 
     private func saveHistory(_ value: String) {
