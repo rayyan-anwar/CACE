@@ -42,12 +42,18 @@ jobs:
         id: ai_audit
         continue-on-error: true
         run: pip-audit -r requirements-ai.txt --strict --vulnerability-service osv
-      - name: Generate CPU and AI dependency inventories
+      - name: Generate CPU dependency inventory
         if: always()
+        continue-on-error: true
         run: |
           mkdir -p dist
-          pip-audit -r requirements-cpu.txt --format cyclonedx-json --output dist/cace-cpu-sbom.cdx.json
-          pip-audit -r requirements-ai.txt --vulnerability-service osv --format cyclonedx-json --output dist/cace-ai-sbom.cdx.json
+          pip-audit -r requirements-cpu.txt --format cyclonedx-json --output dist/cace-cpu-sbom.cdx.json || test -s dist/cace-cpu-sbom.cdx.json
+      - name: Generate optional AI dependency inventory
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p dist
+          pip-audit -r requirements-ai.txt --vulnerability-service osv --format cyclonedx-json --output dist/cace-ai-sbom.cdx.json || test -s dist/cace-ai-sbom.cdx.json
       - name: Upload dependency inventory
         if: always()
         uses: actions/upload-artifact@v4
