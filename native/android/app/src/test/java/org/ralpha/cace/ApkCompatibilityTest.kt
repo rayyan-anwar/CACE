@@ -29,3 +29,18 @@ class ApkCompatibilityTest {
         )
     }
 }
+
+class DeclaredRequirementTest {
+    @Test fun preservesUnknownAndRejectsInvalidValues() {
+        assertEquals("Not supplied", evaluateDeclaredRequirement("", 8.0))
+        assertEquals("Invalid requirement", evaluateDeclaredRequirement("-1", 8.0))
+        assertEquals("Invalid requirement", evaluateDeclaredRequirement("NaN", 8.0))
+        assertEquals("Unavailable", evaluateDeclaredRequirement("4", null))
+    }
+
+    @Test fun comparesOnlyFiniteNonNegativeDeclaredValues() {
+        assertEquals("Meets declared requirement", evaluateDeclaredRequirement("4", 8.0))
+        assertEquals("Below declared requirement", evaluateDeclaredRequirement("12", 8.0))
+        assertEquals("Meets declared requirement", evaluateDeclaredRequirement("0", 0.0))
+    }
+}
