@@ -56,6 +56,10 @@ private fun CaceHome() {
     var showClearHistory by remember { mutableStateOf(false) }
     var usageAccess by remember { mutableStateOf(AppUsage.hasAccess(context)) }
     var usageRecords by remember { mutableStateOf<List<AppUsageRecord>>(emptyList()) }
+    var requirementAppName by remember { mutableStateOf("") }
+    var requiredRamGiB by remember { mutableStateOf("") }
+    var requiredStorageGiB by remember { mutableStateOf("") }
+    var requiredCpuCores by remember { mutableStateOf("") }
 
     val apkPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -143,6 +147,31 @@ private fun CaceHome() {
                         }
                     }
                 }) { Text(if (busy) "Working…" else "Run CPU benchmark") }
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("App requirements comparison", style = MaterialTheme.typography.titleLarge)
+                Text("Enter requirements from the app publisher. CACE compares them with this device profile; this is not a performance guarantee.")
+                OutlinedTextField(value = requirementAppName, onValueChange = { requirementAppName = it }, label = { Text("App name (optional)") }, singleLine = true)
+                OutlinedTextField(value = requiredRamGiB, onValueChange = { requiredRamGiB = it }, label = { Text("Minimum RAM (GiB)") }, singleLine = true)
+                OutlinedTextField(value = requiredStorageGiB, onValueChange = { requiredStorageGiB = it }, label = { Text("Minimum free storage (GiB)") }, singleLine = true)
+                OutlinedTextField(value = requiredCpuCores, onValueChange = { requiredCpuCores = it }, label = { Text("Minimum logical CPU cores") }, singleLine = true)
+                Text("RAM: ${evaluateDeclaredRequirement(requiredRamGiB, snapshot.totalRamBytes / 1_073_741_824.0)}")
+                Text("Free storage: ${evaluateDeclaredRequirement(requiredStorageGiB, snapshot.freeStorageBytes / 1_073_741_824.0)}")
+                Text("Logical CPU cores: ${evaluateDeclaredRequirement(requiredCpuCores, snapshot.cpuCores.toDouble())}")
+                OutlinedButton(onClick = {
+                    val name = requirementAppName.ifBlank { "User-supplied requirements" }
+                    val summary = listOf(
+                        "App: $name",
+                        "RAM: ${evaluateDeclaredRequirement(requiredRamGiB, snapshot.totalRamBytes / 1_073_741_824.0)}",
+                        "Free storage: ${evaluateDeclaredRequirement(requiredStorageGiB, snapshot.freeStorageBytes / 1_073_741_824.0)}",
+                        "Logical CPU cores: ${evaluateDeclaredRequirement(requiredCpuCores, snapshot.cpuCores.toDouble())}",
+                        "Source: user-entered requirements compared with Android device information. Not a performance guarantee."
+                    ).joinToString("\n")
+                    AssessmentHistory.save(context, "App compatibility: $name", summary)
+                    history = AssessmentHistory.load(context)
+                }) { Text("Save comparison to local history") }
             }
         }
         Card(Modifier.fillMaxWidth()) {
