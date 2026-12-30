@@ -175,3 +175,23 @@ def test_requirement_assessment_handles_extremely_large_integers():
     )
     assert result["checks"][0]["status"] == "unknown"
     assert result["status"] == "needs_more_info"
+
+
+def test_apk_rejects_xml_with_non_manifest_root(tmp_path):
+    path = tmp_path / "wrong-root.apk"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"<not-a-manifest package='org.demo'/>")
+    result = inspect_apk(path)
+    assert result["manifest_readable"] is False
+    assert result["package_name"] is None
+    assert "root element is not <manifest>" in result["notes"][0]
+
+
+def test_apk_ignores_unknown_native_library_directory_as_abi(tmp_path):
+    path = tmp_path / "unknown-abi.apk"
+    manifest = b"<manifest package='org.demo'/>"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", manifest)
+        archive.writestr("lib/not-an-android-abi/libdemo.so", b"")
+    assert inspect_apk(path)["abis"] == []
+
