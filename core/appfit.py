@@ -16,6 +16,7 @@ MAX_MANIFEST_BYTES = 8 * 1024 * 1024
 MAX_AXML_STRINGS = 100_000
 MAX_AXML_CHUNKS = 100_000
 MAX_AXML_ATTRIBUTES = 100_000
+ANDROID_ABIS = {"armeabi", "armeabi-v7a", "arm64-v8a", "x86", "x86_64", "mips", "mips64"}
 
 PERMISSION_RISK = {
     "android.permission.CAMERA": "Camera access",
@@ -107,6 +108,7 @@ def _parse_binary_manifest(data: bytes) -> dict:
     permissions: set[str] = set()
     package_name = min_sdk = target_sdk = None
     saw_manifest = False
+    saw_root_element = False
     offset = xml_header_size
     chunk_count = 0
 
@@ -138,6 +140,10 @@ def _parse_binary_manifest(data: bytes) -> dict:
             _require_range(data, offset + 16, 20, chunk_end)
             name_index = struct.unpack_from("<I", data, offset + 20)[0]
             element_name = string_at(name_index, "element name")
+            if not saw_root_element:
+                saw_root_element = True
+                if element_name != "manifest":
+                    raise ValueError("Android binary XML root element is not manifest")
             if element_name == "manifest":
                 saw_manifest = True
             attr_start, attr_size, attr_count = struct.unpack_from("<HHH", data, offset + 24)
@@ -222,7 +228,8 @@ def inspect_apk(path: str | os.PathLike) -> dict:
 
         result["abis"] = sorted({
             parts[1] for item in entries
-            if (parts := item.filename.split("/")) and len(parts) > 2 and parts[0] == "lib" and parts[1]
+            if (parts := item.filename.split("/")) and len(parts) > 2
+            and parts[0] == "lib" and parts[1] in ANDROID_ABIS
         })
         manifest_info = manifest_entries[0]
         if manifest_info.file_size > MAX_MANIFEST_BYTES:
@@ -242,6 +249,9 @@ def inspect_apk(path: str | os.PathLike) -> dict:
 
         try:
             root = ElementTree.fromstring(manifest)
+            if root.tag != "manifest":
+                result["notes"].append("Manifest root element is not <manifest>.")
+                return result
             result["package_name"] = root.attrib.get("package")
             sdk = root.find("uses-sdk")
             if sdk is not None:
